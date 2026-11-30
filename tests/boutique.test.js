@@ -85,7 +85,7 @@ test('bonus passif : +% de quantité tant que l\'objet est dans l\'inventaire', 
 });
 
 test('équilibrage : le niveau 1 de l\'outil suivant bat le niveau max du précédent', () => {
-  const ligne = ['mains', 'pince', 'rateau', 'filet'];
+  const ligne = ['mains', 'pince', 'rateau', 'filet', 'tamis'];
   for (let i = 1; i < ligne.length; i++) {
     const prec = EQUILIBRAGE.outils[ligne[i - 1]].niveaux;
     const max = statsOutil({ outil: ligne[i - 1], niveau: prec.length });
@@ -98,7 +98,7 @@ test('équilibrage : le niveau 1 de l\'outil suivant bat le niveau max du préc�
 });
 
 test('équilibrage : chaque amélioration apporte un gain de débit plus petit que la précédente', () => {
-  for (const id of ['pince', 'rateau', 'filet']) {
+  for (const id of ['pince', 'rateau', 'filet', 'tamis']) {
     const n = EQUILIBRAGE.outils[id].niveaux.length;
     let gainPrec = Infinity;
     for (let k = 2; k <= n; k++) {

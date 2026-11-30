@@ -121,6 +121,21 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
       }
     },
 
+    /** Voyage : le radar détecte une île ; arrivée sur une île. */
+    voyage(etat, avant) {
+      // (comparaison par valeur : l'état est recopié à chaque action, les objets changent toujours)
+      if (etat.derniereDecouverte && etat.derniereDecouverte.ile !== avant.derniereDecouverte?.ile) {
+        const nom = EQUILIBRAGE.iles[etat.derniereDecouverte.ile].nom;
+        audio.jouer('palier');
+        confettis(Math.round(60 * niveau.confettis));
+        hud.annonce(`Radar : nouvelle île détectée — ${nom} ! Achète le bateau au kiosque`, { grande: true, icone: 'radar' });
+      }
+      if (etat.derniereArrivee && etat.derniereArrivee.temps !== avant.derniereArrivee?.temps) {
+        audio.jouer('ile', { volume: 0.7 });
+        hud.annonce(`Bienvenue sur ${EQUILIBRAGE.iles[etat.derniereArrivee.ile].nom} !`, { grande: true, icone: 'ile' });
+      }
+    },
+
     /** Automatisation : prévient quand la réserve se remplit ou que les machines tombent en panne. */
     automatisation(etat, avant) {
       const ile = etat.ileActuelle;

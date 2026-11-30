@@ -116,6 +116,22 @@ spéciaux liés à son thème. Catégories :
 - **Île 3** : **plein de biomes différents** (plage tropicale, port et ville, falaises,
   forêt et mangrove, etc.), chacun avec ses zones de déchets et son ambiance.
 - Plus de carte d'archipel à explorer ni de radar à niveaux.
+- Mise en œuvre (étape 6) :
+  - Logique : `src/logique/voyage.js` (radar `majDecouvertes` après chaque action,
+    `empechementDepart`, `dureeTrajet`, `avancerVoyage` dans le tick) ; actions
+    `acheterBateau`, `partir`. En mer, seuls `tick`, `rattraper`, `choisirEmplacement`
+    sont acceptés. Données : `voyage` (prix du bateau, trajets) et `iles.<id>.acces`.
+  - Île 2 = « Île aux Mouettes » (plage, galets, marais) ; son kiosque vend le Tamis,
+    l'automatisation et le « Contrat avec une usine ».
+  - Rendu : forme de chaque île dans `src/rendu/scene/formes.js` (relief, zones,
+    couleurs ; `typeVisuel` relie une zone à sable/dune/rochers pour les déchets) ;
+    recette visuelle de chaque île dans `ILES_VISUELLES` de `src/rendu/scene/decor.js`
+    (départ, quai, kiosque, emplacements, décor). `main.js` reconstruit le monde quand
+    l'île change (`construireIle`) ; traversée = pleine mer + barque (forme `mer`).
+  - Bateau amarré au bout du quai : **E** au pied du quai pour embarquer (carte avec
+    départ), **M** = carte des îles en lecture seule. Kiosque : onglet **Voyage**.
+  - Ajouter une île : données (`iles`, `boutiques`, `voyage.trajets`), forme dans
+    `formes.js`, recette dans `ILES_VISUELLES`, modèles éventuels au manifeste.
 
 ## 8. Gestion
 

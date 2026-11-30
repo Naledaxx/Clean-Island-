@@ -4,7 +4,7 @@
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { creerAutomatisation } from './automatisation.js';
 
-export const VERSION_ETAT = 3; // 2 : déchets portés par objet ; 3 : automatisation par île
+export const VERSION_ETAT = 4; // 2 : déchets portés par objet ; 3 : automatisation par île ; 4 : voyage
 
 export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineInitiale) {
   const iles = {};
@@ -13,7 +13,8 @@ export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineI
     for (const [idZone, zone] of Object.entries(ile.zones)) {
       zones[idZone] = { restant: zone.stock };
     }
-    iles[idIle] = { decouverte: idIle === donnees.ileDepart, zones, auto: creerAutomatisation(donnees) };
+    const depart = idIle === donnees.ileDepart;
+    iles[idIle] = { decouverte: depart, visitee: depart, zones, auto: creerAutomatisation(donnees) };
   }
   return {
     version: VERSION_ETAT,
@@ -33,6 +34,10 @@ export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineI
     dernierRamassage: null, // { quantite, zone, ile, temps } — lu par le rendu
     derniereVente: null, // { quantite, gain, temps } — lu par le rendu
     dernierRattrapage: null, // { secondes, ramasse, carburant } — progression hors ligne
+    bateau: false, // bateau de l'association acheté ?
+    voyage: null, // { de, vers, duree, ecoule } pendant une traversée
+    derniereDecouverte: null, // { ile, temps } — le radar a détecté une île
+    derniereArrivee: null, // { ile, temps } — arrivée sur une île
   };
 }
 

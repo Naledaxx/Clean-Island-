@@ -97,6 +97,17 @@ export const EQUILIBRAGE = Object.freeze({
         { min: 22, max: 29, recharge: 0.8, portee: 4.2, capacite: 390, prix: 4_500 }, //  31,88 /s (+1,25)
       ],
     },
+    tamis: {
+      nom: 'Tamis des pêcheurs',
+      icone: '🪣',
+      description: 'Un grand tamis : le sable passe, les déchets restent. Vendu sur l\'Île aux Mouettes.',
+      niveaux: [
+        { min: 32, max: 42, recharge: 0.75, portee: 4.4, capacite: 600, prix: 60_000, passif: { zone: 'plage', bonus: 0.10 } }, // 49,33 /s
+        { min: 36, max: 46, recharge: 0.75, portee: 4.4, capacite: 680, prix: 12_000, passif: { zone: 'plage', bonus: 0.10 } }, // 54,67 /s (+5,33)
+        { min: 39, max: 49, recharge: 0.75, portee: 4.6, capacite: 740, prix: 20_000, passif: { zone: 'plage', bonus: 0.12 } }, // 58,67 /s (+4,00)
+        { min: 41, max: 51, recharge: 0.75, portee: 4.6, capacite: 780, prix: 32_000, passif: { zone: 'plage', bonus: 0.15 } }, // 61,33 /s (+2,67)
+      ],
+    },
   },
 
   // --- Valorisation -----------------------------------------------------------
@@ -109,7 +120,7 @@ export const EQUILIBRAGE = Object.freeze({
       description: 'Verre, métal, plastiques, filets : chaque matière se revend mieux.' },
     { id: 'centre_recyclage', nom: 'Centre de recyclage', icone: '🏭', multiplicateur: 3, prix: 40_000, ile: 'village',
       description: 'L\'association ouvre son petit centre de recyclage au village.' },
-    { id: 'contrat_usine', nom: 'Contrat avec une usine', icone: '📜', multiplicateur: 5, prix: 750_000, ile: 'port',
+    { id: 'contrat_usine', nom: 'Contrat avec une usine', icone: '📜', multiplicateur: 5, prix: 750_000, ile: 'mouettes',
       description: 'Une usine rachète toute la matière triée à bon prix.' },
     { id: 'label_ecologique', nom: 'Label écologique', icone: '🌿', multiplicateur: 10, prix: 25_000_000, ile: 'oceanique',
       description: 'Le label reconnu dans tout l\'archipel : tes matières valent de l\'or.' },
@@ -171,6 +182,22 @@ export const EQUILIBRAGE = Object.freeze({
       outils: ['pince', 'gants', 'rateau', 'sac', 'filet'],
       automatisation: [], // île 1 = tutoriel manuel : automatisation bloquée (disponible dès l'île 2)
     },
+    mouettes: {
+      nom: 'Cabane des pêcheurs',
+      outils: ['tamis'],
+      automatisation: ['benevoles', 'local_repos', 'reserve', 'aspirateur', 'cribleuse'],
+    },
+  },
+
+  // --- Voyage entre les îles -----------------------------------------------------
+  // Le radar révèle une île quand l'île `acces.depuis` est nettoyée à `acces.seuil`
+  // (1 = 100 %). Le bateau s'achète une fois (prix fixe) ; trajet en secondes, plus
+  // court une fois l'île d'arrivée déjà visitée (voyage rapide).
+  voyage: {
+    prixBateau: 100_000,
+    trajets: [
+      { entre: ['village', 'mouettes'], duree: 30, dureeRapide: 6 },
+    ],
   },
 
   // --- Îles ----------------------------------------------------------------
@@ -186,6 +213,16 @@ export const EQUILIBRAGE = Object.freeze({
         sable: { nom: 'Sable', stock: 120_000 },
         dune: { nom: 'Dunes', stock: 48_000 },
         rochers: { nom: 'Rochers', stock: 32_000 },
+      },
+    },
+    mouettes: {
+      nom: 'Île aux Mouettes',
+      efficacite: { benevoles: 1, machines: 1 },
+      acces: { depuis: 'village', seuil: 1 }, // radar : île 1 propre à 100 %
+      zones: {
+        plage: { nom: 'Plage', stock: 450_000 },
+        galets: { nom: 'Galets', stock: 330_000 },
+        marais: { nom: 'Marais', stock: 220_000 },
       },
     },
   },

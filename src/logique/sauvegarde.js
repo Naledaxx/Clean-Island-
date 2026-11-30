@@ -52,12 +52,18 @@ export function completer(brut, donnees = EQUILIBRAGE) {
   e.dernierRamassage = null;
   e.derniereVente = null;
   e.dernierRattrapage = null;
+  e.derniereDecouverte = null;
+  e.derniereArrivee = null;
+  e.bateau = Boolean(brut.bateau);
+  // Une traversée interrompue (jeu fermé en mer) se termine à l'arrivée.
+  e.voyage = null;
 
   // Îles : stocks bornés par les données ; automatisation complétée.
   for (const [idIle, ile] of Object.entries(base.iles)) {
     const b = brut.iles?.[idIle];
     if (!b) continue;
     ile.decouverte = Boolean(b.decouverte) || ile.decouverte;
+    ile.visitee = Boolean(b.visitee) || ile.visitee;
     for (const [idZone, z] of Object.entries(ile.zones)) {
       const stock = donnees.iles[idIle].zones[idZone].stock;
       if (b.zones?.[idZone]) z.restant = Math.min(stock, Math.floor(nombre(b.zones[idZone].restant, stock)));
@@ -77,6 +83,11 @@ export function completer(brut, donnees = EQUILIBRAGE) {
     ile.auto = auto;
   }
   e.ileActuelle = base.iles[brut.ileActuelle] ? brut.ileActuelle : base.ileActuelle;
+  if (brut.voyage && base.iles[brut.voyage.vers]) {
+    e.ileActuelle = brut.voyage.vers;
+    e.iles[e.ileActuelle].visitee = true;
+    e.iles[e.ileActuelle].decouverte = true;
+  }
 
   // Inventaire : outils connus, niveaux et charges bornés, 5 emplacements maximum.
   const inv = (Array.isArray(brut.inventaire) ? brut.inventaire : [])

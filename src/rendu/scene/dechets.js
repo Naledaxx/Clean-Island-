@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import { geometrieInstanciable } from '../modeles/chargeur.js';
-import { hauteurAffichee as hauteur, zoneA } from './terrain.js';
+import { hauteurAffichee as hauteur, zoneA, typeVisuelZone } from './terrain.js';
 
 const TYPES = ['dechet_bouteille', 'dechet_sac', 'dechet_canette', 'dechet_filet', 'dechet_bouchon'];
 const CELLULE = 4; // mètres
@@ -41,7 +41,7 @@ function hash(a, b, c) {
 }
 
 function choisirType(zone, r) {
-  const poids = POIDS_TYPES[zone];
+  const poids = POIDS_TYPES[typeVisuelZone(zone)] ?? POIDS_TYPES.sable;
   const total = poids.reduce((s, p) => s + p, 0);
   let x = r * total;
   for (let i = 0; i < poids.length; i++) {
@@ -101,7 +101,7 @@ export function creerDechets(scene, qualite = 'moyenne') {
         if (!zone) continue;
         const restant = restants[zone] ?? 0;
         if (restant <= 0) continue;
-        if (hash(cx, cz, i * 3 + 3) >= (DENSITE_VISUELLE[zone] ?? 0.5) * Math.sqrt(densites[zone] ?? 0)) continue;
+        if (hash(cx, cz, i * 3 + 3) >= (DENSITE_VISUELLE[typeVisuelZone(zone)] ?? 0.5) * Math.sqrt(densites[zone] ?? 0)) continue;
         const cle = `${cx},${cz},${i}`;
         const retour = ramasses.get(cle);
         if (retour !== undefined) {
@@ -142,6 +142,18 @@ export function creerDechets(scene, qualite = 'moyenne') {
         if (d > 0.8 && d < dMin) { dMin = d; plusProche = { x: v.x, y: hauteur(v.x, v.z), z: v.z }; }
       }
       return { visibles: n, aPortee: proches, plusProche };
+    },
+
+    /** Changement d'île : on oublie les déchets affichés et ramassés de l'île précédente. */
+    reinitialiser() {
+      ramasses.clear();
+      visibles.clear();
+      for (const im of maillages) { im.count = 0; im.userData.cles.length = 0; }
+      sale = true;
+    },
+    /** Pendant une traversée, aucun déchet n'est affiché. */
+    afficher(oui) {
+      for (const im of maillages) im.visible = oui;
     },
 
     /** Qualité graphique : rayon d'affichage des déchets et ombres portées. */

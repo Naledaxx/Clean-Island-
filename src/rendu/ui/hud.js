@@ -47,6 +47,7 @@ export function creerHud() {
     annonces: $('annonces'),
   };
   const zonesEl = new Map();
+  let ileZones = null; // île dont les zones sont affichées
   let capsulesAvant = null;
 
   function zoneElement(z) {
@@ -93,6 +94,11 @@ export function creerHud() {
         ? `${formaterNombre(p.ile.restant)} restants · ${formaterPourcentage(p.ile.ramasses, p.ile.initial, 2)}`
         : 'Île propre !');
       ecrire(el.ileBarre, 'width', `${(p.ile.ramasses / Math.max(1, p.ile.initial)) * 100}%`);
+      if (ileZones !== etat.ileActuelle) { // nouvelle île : nouvelles zones
+        ileZones = etat.ileActuelle;
+        zonesEl.clear();
+        el.zones.innerHTML = '';
+      }
       for (const z of p.zones) {
         const ze = zoneElement(z);
         const t = `${z.nom} ${z.restant > 0 ? formaterNombre(z.restant) : 'propre'}`;

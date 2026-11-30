@@ -36,6 +36,11 @@ const DESSINS = {
   carburant: `<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16" ${A}/><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M8 7h4M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/>`,
   energie: `<path d="M13 2L4 14h7l-1 8 9-12h-7z" ${A}/><path d="M13 2L4 14h7l-1 8 9-12h-7z"/>`,
 
+  // ---- Voyage ----
+  bateau: `<path d="M3 15h18l-2.5 5H5.5z" ${A}/><path d="M3 15h18l-2.5 5H5.5zM12 3v12M12 4l6 9h-6M12 6l-5 7h5"/><path d="M2 21.5c1.5 0 2-.8 3.5-.8s2 .8 3.5.8 2-.8 3.5-.8 2 .8 3.5.8 2-.8 3.5-.8"/>`,
+  radar: `<circle cx="12" cy="12" r="9" ${A}/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="16.5" cy="9" r="1.2"/>`,
+  carte: `<path d="M3 6l6-2.5 6 2.5 6-2.5v14.5l-6 2.5-6-2.5-6 2.5z" ${A}/><path d="M3 6l6-2.5 6 2.5 6-2.5v14.5l-6 2.5-6-2.5-6 2.5zM9 3.5v14.5M15 6v14.5"/>`,
+
   // ---- Interface ----
   fermer: `<path d="M6 6l12 12M18 6L6 18"/>`,
   verrou: `<rect x="5" y="10.5" width="14" height="10.5" rx="2" ${A}/><rect x="5" y="10.5" width="14" height="10.5" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3M12 14.5v3"/>`,

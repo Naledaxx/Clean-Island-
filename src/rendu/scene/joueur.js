@@ -9,7 +9,8 @@ const HAUTEUR_YEUX = 1.65;
 const VITESSE = 5.5; // m/s
 const SENSIBILITE = 0.0022;
 
-export function creerJoueur(camera, canvas, obstacles = []) {
+export function creerJoueur(camera, canvas, obstaclesDepart = []) {
+  let obstacles = obstaclesDepart;
   const position = new THREE.Vector3(0, 0, 40);
   let lacet = Math.PI; // rotation gauche/droite (départ : face à la mer, vers +Z)
   let tangage = -0.25; // rotation haut/bas
@@ -75,5 +76,21 @@ export function creerJoueur(camera, canvas, obstacles = []) {
     },
     liberer: () => document.exitPointerLock(),
     mettreAJour,
+    /** Arrivée sur une île : position de départ, regard, et obstacles de cette île. */
+    placer(x, z, regard, nouveauxObstacles) {
+      position.set(x, hauteur(x, z) + HAUTEUR_YEUX, z);
+      lacet = regard;
+      tangage = -0.2;
+      obstacles = nouveauxObstacles;
+      touches.clear();
+    },
+    /** Oriente le regard (ex. vers l'avant du bateau au départ). */
+    orienter(regard, inclinaison = -0.25) {
+      lacet = regard;
+      tangage = inclinaison;
+    },
+    /** Regard actuel (pour la traversée en bateau). */
+    get lacet() { return lacet; },
+    get tangage() { return tangage; },
   };
 }

@@ -13,7 +13,6 @@ import { stockInitialZone } from '../../logique/etat.js';
 // Purement visuel (pas de l'équilibrage) : combien d'unités on dessine au maximum.
 const MAX_VISIBLES = { benevoles: 12, aspirateur: 6, cribleuse: 4 };
 const VITESSE = { benevoles: 1.3, aspirateur: 0.9, cribleuse: 1.4 }; // m/s à l'écran
-const RAYONS_TOUR = { aspirateur: 47, cribleuse: 43 }; // les machines longent la plage
 const MODELES = { benevoles: 'benevole', aspirateur: 'aspirateur_plage', cribleuse: 'cribleuse' };
 
 function hasard(n) {
@@ -21,18 +20,20 @@ function hasard(n) {
   return x - Math.floor(x);
 }
 
-/** Point de plage au hasard autour du village (là où le joueur commence). */
-function pointDePlage(graine) {
+/** Point de plage au hasard, dans le secteur de l'île défini par sa recette (decor.js). */
+function pointDePlage(plage, graine) {
   for (let i = 0; i < 30; i++) {
-    const a = Math.PI * (0.15 + hasard(graine + i) * 0.7); // côté sud de l'île
-    const d = 26 + hasard(graine * 3 + i) * 24;
+    const a = plage.angleMin + hasard(graine + i) * (plage.angleMax - plage.angleMin);
+    const d = plage.dMin + hasard(graine * 3 + i) * (plage.dMax - plage.dMin);
     const x = Math.cos(a) * d, z = Math.sin(a) * d;
     if (estMarchable(x, z) && zoneA(x, z) !== 'rochers') return new THREE.Vector3(x, 0, z);
   }
   return new THREE.Vector3(0, 0, 36);
 }
 
-export function creerAutomatisationVisible(scene, decor, dechets) {
+export function creerAutomatisationVisible(decor, dechets) {
+  const scene = decor.groupe; // les unités disparaissent avec l'île
+  const { plage, toursMachines, reposSansLocal } = decor.conf;
   const unites = { benevoles: [], aspirateur: [], cribleuse: [] };
   let graine = 1;
   let ramasseVu = null;
@@ -42,10 +43,10 @@ export function creerAutomatisationVisible(scene, decor, dechets) {
     const objet = obtenirModele(MODELES[type]);
     const u = { type, objet, cible: null, pause: 0, angle: hasard(graine++) * Math.PI * 2, sens: hasard(graine++) < 0.5 ? 1 : -1, graine: graine++ };
     if (type === 'benevoles') {
-      const p = pointDePlage(u.graine);
+      const p = pointDePlage(plage, u.graine);
       objet.position.set(p.x, hauteur(p.x, p.z), p.z);
     } else {
-      const r = RAYONS_TOUR[type];
+      const r = toursMachines[type];
       objet.position.set(Math.cos(u.angle) * r, 0, Math.sin(u.angle) * r);
     }
     scene.add(objet);
@@ -90,7 +91,7 @@ export function creerAutomatisationVisible(scene, decor, dechets) {
       const repos = decor.emplacements.localRepos;
       const pointRepos = (auto.niveaux.local_repos ?? 0) > 0
         ? new THREE.Vector3(repos.x, 0, repos.z - 3.2)
-        : new THREE.Vector3(-1, 0, 27); // sans local : à l'ombre des palmiers du village
+        : new THREE.Vector3(reposSansLocal.x, 0, reposSansLocal.z); // sans local : à l'ombre
 
       // Bénévoles : vont d'un déchet à l'autre, se penchent pour ramasser, ou se reposent.
       unites.benevoles.forEach((u, i) => {
@@ -111,7 +112,7 @@ export function creerAutomatisationVisible(scene, decor, dechets) {
         o.scale.y = 1;
         if (!u.cible) {
           const dechet = dechets.plusProcheDe(o.position, 9);
-          u.cible = dechet ? new THREE.Vector3(dechet.x, 0, dechet.z) : pointDePlage(u.graine += 7);
+          u.cible = dechet ? new THREE.Vector3(dechet.x, 0, dechet.z) : pointDePlage(plage, u.graine += 7);
         }
         if (marcher(u, u.cible, VITESSE.benevoles, dt)) { u.cible = null; u.pause = 1.2 + hasard(u.graine) * 1.2; }
       });
@@ -120,7 +121,7 @@ export function creerAutomatisationVisible(scene, decor, dechets) {
       for (const type of ['aspirateur', 'cribleuse']) {
         for (const u of unites[type]) {
           if (auto.panne || plein) continue;
-          const r = RAYONS_TOUR[type] + Math.sin(u.angle * 3) * 2;
+          const r = toursMachines[type] + Math.sin(u.angle * 3) * 2;
           u.angle += (u.sens * VITESSE[type] * dt) / r;
           const x = Math.cos(u.angle) * r, z = Math.sin(u.angle) * r;
           orienter(u.objet, x - u.objet.position.x, z - u.objet.position.z);

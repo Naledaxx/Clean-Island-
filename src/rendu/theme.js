@@ -41,6 +41,14 @@ export const PALETTE = Object.freeze({
   nuage: '#fdfcf8',
   nuageOmbre: '#dfe8ef',
 
+  // Île aux Mouettes : galets et marais
+  galet: '#bdb7aa',
+  galetClair: '#d6d0c2',
+  galetFonce: '#918b7f',
+  marais: '#86a05c',
+  maraisFonce: '#5f7d45',
+  vase: '#8c7b58',
+
   // Bois et village
   bois: '#a9794a',
   boisFonce: '#6e4a2c',

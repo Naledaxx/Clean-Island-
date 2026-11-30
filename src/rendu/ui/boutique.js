@@ -10,6 +10,7 @@ import {
 import {
   debitsAuto, prochainNiveauAuto, prerequisManquants, capaciteReserve, dureeRepos, niveauAuto,
 } from '../../logique/automatisation.js';
+import { conditionRadar } from '../../logique/voyage.js';
 import { formaterNombre, formaterDecimal } from '../../logique/format.js';
 import { texteFourchette, textePassif, remplirEmplacement } from './inventaire.js';
 import { icone } from './icones.js';
@@ -180,6 +181,35 @@ export function creerBoutique({ envoyer, surFermeture }) {
     });
   }
 
+  // --------------------------------------------------------------- voyage
+  function cartesVoyage(etat) {
+    const prixBateau = EQUILIBRAGE.voyage.prixBateau;
+    const bateau = etat.bateau
+      ? carteArticle({ icone: 'bateau', nom: 'Bateau de l\'association', sous: 'amarré au bout du quai',
+        description: 'Va au bout du quai et appuie sur E pour choisir ta destination.', etat: 'acquis' })
+      : carteArticle({
+        icone: 'bateau', nom: 'Bateau de l\'association', sous: 'achat unique',
+        description: 'Une barque solide pour rejoindre les îles détectées par le radar. Elle t\'attendra au bout du quai.',
+        etat: etatPrix(prixBateau, etat.capsules), prix: prixBateau, capsules: etat.capsules,
+        texteBouton: 'Acheter', action: { type: 'acheterBateau' },
+      });
+    const radars = Object.keys(EQUILIBRAGE.iles).filter((id) => EQUILIBRAGE.iles[id].acces).map((id) => {
+      const c = conditionRadar(etat, id);
+      const depuis = EQUILIBRAGE.iles[c.depuis].nom;
+      if (etat.iles[id].decouverte) {
+        return carteArticle({ icone: 'radar', nom: `Radar : ${EQUILIBRAGE.iles[id].nom}`, sous: 'île détectée',
+          description: 'Ouvre la carte (M) pour la voir, et prends le bateau pour y aller.', etat: 'acquis' });
+      }
+      return carteArticle({
+        icone: 'radar', nom: 'Radar', sous: 'cherche une nouvelle île',
+        description: `Nettoie « ${depuis} » à ${Math.round(c.seuil * 100)} % : le radar détectera la prochaine île.`,
+        comparaison: ligneComparaison(`${depuis} nettoyée`, null, `${formaterDecimal(c.fraction * 100, 2)} %`),
+        etat: 'verrouille', raison: `Nettoie « ${depuis} » à ${Math.round(c.seuil * 100)} %`,
+      });
+    });
+    return bateau + radars.join('');
+  }
+
   function rendre(etat) {
     const b = boutiqueIle(etat.ileActuelle);
     $('boutique-nom').textContent = b?.nom ?? 'Kiosque';
@@ -195,6 +225,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
     $('boutique-vente').classList.toggle('vide', portes <= 0);
     if (onglet === 'outils') contenu.innerHTML = (b?.outils ?? []).map((id) => carteOutil(etat, id)).join('');
     else if (onglet === 'valorisation') contenu.innerHTML = cartesValorisation(etat);
+    else if (onglet === 'voyage') contenu.innerHTML = cartesVoyage(etat);
     else if (!(b?.automatisation ?? []).length) {
       // Île 1 : tutoriel manuel, automatisation pas encore disponible.
       contenu.innerHTML = `<div class="info-bloquee">${icone('verrou')}
@@ -272,6 +303,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
       if (sourisEnfoncee || t - dernierRendu < 330) return;
       const auto = etat.iles[etat.ileActuelle].auto;
       const sig = JSON.stringify([onglet, Math.floor(etat.capsules), etat.inventaire, etat.valorisations, etat.emplacementActif,
+        etat.bateau, etat.ileActuelle, onglet === 'voyage' ? Math.floor(etat.totalRamasse / 20) : 0,
         auto.niveaux, auto.reserve, auto.enRepos, auto.panne, Math.round(auto.energie * 50)]);
       if (sig === signature) return;
       signature = sig;

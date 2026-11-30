@@ -240,8 +240,10 @@ export function creerEnvironnement(scene, renderer, qualite = 'moyenne') {
 
   let mer = creerMer(reg.anneauxMer, reg.secteursMer);
   scene.add(mer.mer);
-  const { ecume, materiau: matEcume } = creerEcume(360);
+  // L'écume suit le rivage de l'île active (aucune en pleine mer).
+  let { ecume, materiau: matEcume } = creerEcume(360);
   scene.add(ecume);
+  ecume.visible = hauteur(0, 0) > 0;
 
   function appliquerQualite(q) {
     const r = REGLAGES[q] ?? REGLAGES.moyenne;
@@ -266,11 +268,35 @@ export function creerEnvironnement(scene, renderer, qualite = 'moyenne') {
   }
   mer.anneaux = reg.anneauxMer;
   appliquerQualite(qualite);
+  let reglageMer = reg;
+
+  /** Changement d'île (ou départ en mer) : couleurs de l'eau et écume recalculées. */
+  function changerIle() {
+    scene.remove(mer.mer);
+    mer.mer.geometry.dispose();
+    const anneaux = mer.anneaux;
+    const r = Object.values(REGLAGES).find((x) => x.anneauxMer === anneaux) ?? reglageMer;
+    mer = creerMer(r.anneauxMer, r.secteursMer);
+    mer.anneaux = r.anneauxMer;
+    scene.add(mer.mer);
+    scene.remove(ecume);
+    ecume.geometry.dispose();
+    ({ ecume, materiau: matEcume } = creerEcume(360));
+    ecume.visible = hauteur(0, 0) > 0;
+    scene.add(ecume);
+    // Pleine mer : eau opaque (pas de fond visible au travers).
+    const pleineMer = hauteur(0, 0) < 0;
+    mer.mer.material.transparent = !pleineMer;
+    mer.mer.material.opacity = pleineMer ? 1 : 0.84;
+    mer.mer.material.depthWrite = pleineMer;
+    mer.mer.material.needsUpdate = true;
+  }
 
   let temps = 0;
   return {
     soleil,
     appliquerQualite,
+    changerIle,
     mettreAJour(dt, positionJoueur) {
       temps += dt;
       mer.animer(temps);

@@ -6,6 +6,7 @@
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { creerRng } from './rng.js';
 import { avancerAutomatisation, prochainNiveauAuto, prerequisManquants } from './automatisation.js';
+import { majDecouvertes, avancerVoyage, empechementDepart, dureeTrajet } from './voyage.js';
 import {
   outilActif, statsOutil, multiplicateurGain, bonusZone, boutiqueIle, prochaineValorisation, inventairePlein,
   placeRestante,
@@ -35,6 +36,7 @@ const GESTIONNAIRES = {
     etat.temps += dt;
     etat.recharge = Math.max(0, etat.recharge - dt);
     avancerAutomatisation(etat, dt, donnees);
+    avancerVoyage(etat, dt);
     return etat;
   },
 
@@ -169,6 +171,23 @@ const GESTIONNAIRES = {
     return etat;
   },
 
+  /** Achète le bateau de l'association (une seule fois, prix fixe). */
+  acheterBateau(etat, _a, { donnees }) {
+    if (etat.bateau || etat.voyage) return etat;
+    if (!payer(etat, donnees.voyage.prixBateau)) return etat;
+    etat.bateau = true;
+    return etat;
+  },
+
+  /** Part en bateau vers une île découverte. Le trajet avance avec le temps (tick). */
+  partir(etat, { vers }, { donnees }) {
+    if (empechementDepart(etat, vers, donnees)) return etat;
+    const duree = dureeTrajet(etat, vers, donnees);
+    etat.voyage = { de: etat.ileActuelle, vers, duree, ecoule: 0 };
+    etat.recharge = 0;
+    return etat;
+  },
+
   dev_ajouterCapsules(etat, { quantite }, { dev }) {
     if (dev && quantite > 0) etat.capsules += quantite;
     return etat;
@@ -181,14 +200,18 @@ const GESTIONNAIRES = {
 };
 
 export const TYPES_ACTIONS = Object.keys(GESTIONNAIRES);
+const EN_MER_AUTORISEES = new Set(['tick', 'rattraper', 'choisirEmplacement']);
 
 export function appliquerAction(etat, action, ctx = {}) {
   const gestion = GESTIONNAIRES[action?.type];
   if (!gestion) return etat;
   const donnees = ctx.donnees ?? EQUILIBRAGE;
   const rng = ctx.rng ?? creerRng(etat.graine);
+  // En mer, on ne ramasse, n'achète et ne vend rien : seuls le temps et le choix d'objet avancent.
+  if (etat.voyage && !EN_MER_AUTORISEES.has(action.type) && !action.type.startsWith('dev_')) return etat;
   const copie = structuredClone(etat);
   const resultat = gestion(copie, action, { rng, donnees, dev: Boolean(ctx.dev) });
+  majDecouvertes(resultat, donnees); // radar : une île propre révèle la suivante
   resultat.graine = rng.etat();
   return resultat;
 }
