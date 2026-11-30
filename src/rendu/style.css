@@ -101,9 +101,13 @@ button.icone-seule .icone { width: 18px; height: 18px; }
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 12px;
 }
 
-/* Capsules (haut gauche) */
+/* Capsules et déchets à vendre (haut gauche) */
+#haut-gauche { justify-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+#portes-boite { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 9px; border-radius: 99px; font-size: 15px; font-weight: 900; }
+#portes-boite .icone { width: 18px; height: 18px; color: var(--bleu); }
+#portes-boite .petit { font-size: var(--taille-xs); font-weight: 700; }
 #capsules-boite {
-  justify-self: start; display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 8px;
   padding: 7px 14px 7px 10px; font-size: 22px; font-weight: 900; border-radius: 99px;
 }
 #capsules-boite .icone { width: 26px; height: 26px; color: var(--accent); }
@@ -300,7 +304,7 @@ button.icone-seule .icone { width: 18px; height: 18px; }
   padding: 3px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.10); color: var(--texte-doux);
 }
 .article .badge .icone { width: 12px; height: 12px; }
-.article:not(.etat-disponible) .tete { padding-right: 92px; } /* place pour le badge */
+.article:not(.etat-disponible) .tete { padding-right: 112px; } /* place pour le badge */
 
 .comparaison {
   display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: center; column-gap: 6px; row-gap: 3px;
@@ -400,3 +404,61 @@ body.mode-galerie #hud { display: none; }
 .galerie-etiquette.ecart { outline: 2px solid var(--accent-2); }
 .galerie-etiquette .alerte { color: var(--accent-2); font-weight: 800; }
 body:not(.mode-dev) .dev-seulement { display: none; }
+
+/* ---- Déchets portés par objet et vente au kiosque ---- */
+.emplacement .jauge { position: absolute; left: 7px; right: 7px; bottom: 9px; height: 3px; border-radius: 99px; background: rgba(0, 0, 0, 0.35); overflow: hidden; }
+.emplacement .jauge i { display: block; height: 100%; background: var(--bleu); border-radius: 99px; }
+.emplacement.plein { border-color: var(--rouge); }
+.emplacement.plein .jauge i { background: var(--rouge); }
+.emplacement.plein.actif { box-shadow: 0 6px 18px rgba(232, 81, 63, 0.35); animation: plein 1.2s ease-in-out infinite; }
+@keyframes plein { 50% { box-shadow: 0 6px 22px rgba(232, 81, 63, 0.65); } }
+#outil-detail .charge { color: var(--texte); font-weight: 800; }
+#outil-detail .charge.plein { color: var(--rouge); }
+.annonce.alerte { border-color: var(--rouge); }
+.annonce.alerte .icone { color: var(--rouge); }
+
+.vente {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--rayon);
+  background: linear-gradient(90deg, rgba(58, 166, 216, 0.22), rgba(95, 211, 141, 0.16)); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.vente > .icone { width: 30px; height: 30px; color: var(--bleu); }
+.vente-texte { flex: 1; font-size: 15px; }
+.vente-texte .prix { font-size: 16px; color: var(--accent); }
+#vente-bouton { padding: 9px 22px; font-size: 15px; }
+.vente.vide { opacity: 0.7; }
+
+/* ---- Automatisation ---- */
+#auto-boite { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 9px; border-radius: 99px; font-size: var(--taille-s); font-weight: 700; }
+#auto-boite.cache { display: none; }
+#auto-boite .icone { width: 18px; height: 18px; color: var(--vert); }
+#auto-boite .repos { color: var(--accent); }
+#auto-boite .alerte { color: var(--rouge); font-weight: 900; }
+
+.statut-auto {
+  grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;
+  padding: 12px; border-radius: var(--rayon); background: rgba(0, 0, 0, 0.2);
+}
+.statut-auto .bloc { display: flex; flex-direction: column; gap: 4px; }
+.statut-auto .titre-bloc { display: flex; align-items: center; gap: 6px; font-weight: 800; }
+.statut-auto .titre-bloc .icone { color: var(--bleu); }
+.statut-auto .valeur { font-size: 18px; font-weight: 900; }
+.statut-auto .barre { height: 5px; }
+.statut-auto .alerte { color: var(--rouge); font-weight: 800; }
+.statut-auto .ok { color: var(--vert); font-weight: 800; }
+.statut-auto .attente { color: var(--accent); font-weight: 800; }
+.info-bloquee {
+  grid-column: 1 / -1; display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px;
+  border-radius: var(--rayon); background: rgba(0, 0, 0, 0.2); line-height: 1.5;
+}
+.info-bloquee > .icone { width: 34px; height: 34px; color: var(--accent); }
+.info-bloquee p { margin: 4px 0 0; color: var(--texte-doux); }
+
+/* ---- Sauvegarde (écran d'accueil / pause) ---- */
+.bienvenue { margin: -8px 0 16px; padding: 10px 14px; border-radius: var(--rayon); background: rgba(95, 211, 141, 0.15); border: 1px solid rgba(95, 211, 141, 0.4); text-align: left; line-height: 1.45; }
+.bienvenue.cache { display: none; }
+.partie { display: flex; flex-direction: column; gap: 6px; align-items: center; margin-top: 14px; }
+.partie .boutons { display: flex; gap: 6px; }
+.partie button { font-size: var(--taille-s); padding: 6px 12px; }
+.partie button.confirmer { background: var(--rouge); color: var(--texte); }
+.partie .alerte { color: var(--rouge); font-weight: 800; }
+#partie-etat { max-width: 400px; overflow-wrap: anywhere; }

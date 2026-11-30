@@ -1,7 +1,8 @@
 // Interface par-dessus la vue 3D. Lit l'état, ne le modifie jamais.
 
 import { formaterNombre, formaterEntier, formaterPourcentage } from '../../logique/format.js';
-import { progression, fractionRecharge } from '../../logique/etat.js';
+import { progression, fractionRecharge, aVendre } from '../../logique/etat.js';
+import { capaciteReserve, dureeRepos } from '../../logique/automatisation.js';
 import { icone } from './icones.js';
 
 const $ = (id) => document.getElementById(id);
@@ -28,6 +29,9 @@ export function creerHud() {
   const el = {
     capsules: $('capsules'),
     capsulesBoite: $('capsules-boite'),
+    portes: $('portes'),
+    autoBoite: $('auto-boite'),
+    autoTexte: $('auto-texte'),
     ileNom: $('ile-nom'),
     ilePourcent: $('ile-pourcent'),
     ileBarre: $('ile-barre'),
@@ -67,6 +71,21 @@ export function creerHud() {
         el.capsulesBoite.classList.add('gagne');
       }
       capsulesAvant = etat.capsules;
+      ecrire(el.portes, 'texte', formaterNombre(aVendre(etat)));
+
+      // Association (bénévoles, machines, réserve de l'île), dès le premier achat
+      const auto = etat.iles[etat.ileActuelle].auto;
+      const nb = auto.niveaux.benevoles ?? 0;
+      el.autoBoite.classList.toggle('cache', nb === 0);
+      if (nb > 0) {
+        const cap = capaciteReserve(etat, etat.ileActuelle);
+        const etatB = auto.enRepos
+          ? `<span class="repos">au repos ${Math.ceil((1 - auto.energie) * dureeRepos(etat, etat.ileActuelle))} s</span>`
+          : 'au travail';
+        const alerte = auto.reserve >= cap ? ' · <span class="alerte">réserve pleine</span>'
+          : auto.panne ? ' · <span class="alerte">machines en panne</span>' : '';
+        ecrire(el.autoTexte, 'html', `${nb} bénévole${nb >= 2 ? 's' : ''} ${etatB} · réserve ${formaterNombre(auto.reserve)}/${formaterNombre(cap)}${alerte}`);
+      }
 
       // Île actuelle
       ecrire(el.ileNom, 'texte', p.ile.nom);
@@ -106,20 +125,20 @@ export function creerHud() {
       el.recharge.classList.add('refus');
     },
 
-    /** « +X » qui monte depuis le viseur, avec l'icône des capsules. */
-    bulle(texte) {
+    /** « +X » qui monte depuis le viseur, avec une icône (déchets ramassés, capsules gagnées). */
+    bulle(texte, ico = 'capsule') {
       const b = document.createElement('div');
       b.className = 'bulle';
-      b.innerHTML = `${texte}${icone('capsule')}`;
+      b.innerHTML = `${texte}${icone(ico)}`;
       b.style.left = `${(Math.random() - 0.5) * 40}px`;
       el.bulles.appendChild(b);
       setTimeout(() => b.remove(), 1150);
     },
 
     /** Annonce en haut de l'écran (au-dessus des menus). `grande` : moment fort. */
-    annonce(texte, { grande = false, icone: ico = 'etoile' } = {}) {
+    annonce(texte, { grande = false, alerte = false, icone: ico = 'etoile' } = {}) {
       const a = document.createElement('div');
-      a.className = 'annonce' + (grande ? ' grande' : '');
+      a.className = 'annonce' + (grande ? ' grande' : '') + (alerte ? ' alerte' : '');
       a.innerHTML = icone(ico);
       a.append(texte);
       el.annonces.appendChild(a);

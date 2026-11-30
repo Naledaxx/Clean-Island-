@@ -1,6 +1,9 @@
-# Plage Propre — règles du projet
+# Clean Island — règles du projet
 
 Jeu incrémental de nettoyage en 3D, application Windows (.exe) de bureau.
+**Nom du jeu : « Clean Island »** *(décision de l'utilisateur du 30/11/2026 ; ancien nom
+« Plage Propre »). Les textes du jeu restent en français. Les anciennes sauvegardes au
+format `plage-propre` restent lisibles.*
 Technologies : **Electron + Three.js**, JavaScript pur, **sans framework d'interface**.
 Tout le jeu (textes, interface, noms) est **en français**.
 
@@ -11,24 +14,38 @@ Tout le jeu (textes, interface, noms) est **en français**.
 - Le joueur est un jeune qui ramasse des déchets sur une petite plage, vue à la
   **première personne**.
 - Petit à petit : il crée une association, achète de meilleurs outils, embauche des
-  bénévoles, achète des machines, puis voyage en bateau sur un archipel pour nettoyer
-  toutes les îles et l'océan.
+  bénévoles, achète des machines, puis voyage en bateau vers deux autres îles (la
+  dernière, gigantesque, à plusieurs biomes) pour tout nettoyer.
 - Progression **en ligne droite** : **PAS de système de prestige**. Le jeu a une
   **vraie fin**. Durée visée : **environ 20 heures** de jeu.
 - Ton **positif et écologique**.
 
 ## 2. Objectif
 
-- **5 500 000 000** déchets à ramasser au total, répartis entre les îles.
+- **5 500 000 000** déchets à ramasser au total, répartis entre **3 îles** *(décision de
+  l'utilisateur du 30/11/2026 : plus d'archipel)* :
+  1. **Île 1 — plage du village** : **200 000** déchets. **Automatisation bloquée** : tout
+     à la main. Sert de **tutoriel** (ramasser, vendre, outils, valorisation).
+  2. **Île 2** : **1 000 000** déchets. **L'automatisation devient disponible**
+     (bénévoles, machines…). Deuxième partie du tutoriel.
+  3. **Île 3 — île gigantesque à plusieurs biomes** : **tout le reste**, soit
+     **5 498 800 000** déchets. C'est là que se joue vraiment le jeu.
 - Le jeu se termine quand tous sont ramassés.
 - Chaque île a un **stock fini**. Une île nettoyée est terminée, mais ses machines et
   bénévoles continuent de compter (leurs bonus restent actifs).
 
 ## 3. Économie
 
-- Une seule monnaie : les **« capsules »**. 1 déchet ramassé = 1 capsule de base.
-- Gain par déchet = `1 × produit des multiplicateurs de « Valorisation » achetés`.
-  Ce gain ne change **jamais** autrement.
+- Une seule monnaie : les **« capsules »**. 1 déchet **vendu** = 1 capsule de base.
+- **Ramasser ne rapporte pas de capsules** : les déchets ramassés sont **portés** par
+  l'objet qui les a ramassés, puis **vendus au kiosque** de l'île (touche B, bouton
+  « Tout vendre », possible depuis n'importe où sur l'île). *(Décision de l'utilisateur
+  du 30/11/2026, remplace « 1 déchet ramassé = 1 capsule ».)*
+- Gain par déchet vendu = `1 × produit des multiplicateurs de « Valorisation » achetés`
+  **au moment de la vente**. Ce gain ne change **jamais** autrement.
+- **Pas de limite d'argent** : les capsules n'ont aucun plafond.
+- Les déchets ramassés plus tard par les bénévoles et les machines iront eux aussi dans
+  un stock à vendre (pas de capsules directes).
 - Compteurs : **« total de déchets ramassés »** (ne diminue jamais) et
   **« déchets restants »**. Les capsules sont séparées et peuvent dépasser 5,5 milliards.
 - Affichage lisible des grands nombres : **K, M, Md** (puis Bn, Bd… si besoin).
@@ -41,12 +58,19 @@ Tout le jeu (textes, interface, noms) est **en français**.
   action, avec un **délai de recharge** entre deux actions.
 - Clic ignoré pendant la recharge ; **barre de recharge visible**.
 - Le joueur utilise l'**outil actif** choisi dans son inventaire.
+- **Chaque objet a sa propre limite** (`capacite` par niveau dans `equilibrage.js`) : il
+  porte les déchets qu'il a ramassés, séparément des autres objets. **Objet plein =
+  ramassage refusé** avec cet objet (rappel « vends au kiosque ») ; il faut vendre ou
+  changer d'objet. Chaque niveau augmente un peu la capacité.
+- Le « total de déchets ramassés » et le stock des îles changent **au ramassage** ;
+  seules les capsules attendent la vente.
 
 ## 5. Inventaire (5 emplacements maximum)
 
 - 5 emplacements pour les objets de ramassage (icône, niveau, statistiques).
 - Inventaire plein : acheter un nouvel objet oblige à en **remplacer un** (le joueur
-  choisit lequel).
+  choisit lequel). Les déchets que portait l'objet remplacé sont **vendus
+  automatiquement** (rien n'est perdu).
 - Certains objets ont un **bonus passif** (ex. « +10 % sur le sable »).
 - Bénévoles et machines ont un **écran séparé**.
 
@@ -69,24 +93,29 @@ spéciaux liés à son thème. Catégories :
      et saisons.
    - **Drones et robots** : cadence énorme. Contrainte : batterie.
    - **Usine de recyclage automatisée** : fin de jeu. Contrainte : énergie.
+   - **Bloquée sur l'île 1** (tutoriel manuel), disponible à partir de l'île 2.
    - Niveaux à prix fixes. L'efficacité varie selon l'île. Les bénévoles donnent un petit
      bonus aux catégories suivantes. Chaque île visitée garde ses bénévoles et machines,
      qui continuent à nettoyer quand le joueur est ailleurs.
 - Sur chaque article : afficher le **gain avant/après achat**.
 
-## 7. Archipel, bateau et exploration
+## 7. Trois îles, bateau et îles secrètes
 
-- Carte de l'archipel avec **brouillard** : seules les îles découvertes sont visibles.
-  Île de départ : plage de village. Ensuite : île touristique, île-port, côte à falaises,
-  île océanique, etc.
-- Le bateau est un **véhicule 3D**. Le joueur y monte et choisit une destination sur la
-  carte ; le trajet est un **déplacement calculé avec un temps de trajet** (pas de
-  simulation complexe), puis **voyage rapide** après la première visite.
-- Bateau améliorable (niveaux à prix fixes) : vitesse, autonomie, soute, équipement.
-- Chaque shop d'île vend un **radar** (niveaux à prix fixes) qui révèle l'emplacement des
-  prochaines îles, avec une portée croissante.
-- **Secrets en mer** : améliorations permanentes, coffres, événements, et **mini-îles
-  cachées** avec des shops d'objets encore meilleurs mais très chers.
+*(Remplace l'archipel — décision de l'utilisateur du 30/11/2026.)*
+
+- **Passage à l'île suivante** : le **radar** vers l'île suivante se débloque quand l'île
+  actuelle est **entièrement nettoyée** (seuil réglable dans `equilibrage.js`, 100 % par
+  défaut). Il faut ensuite **acheter le bateau** (prix fixe) pour partir. On peut revenir
+  sur les îles précédentes.
+- Le **bateau** est un véhicule 3D **simple, qui sert seulement à se déplacer** entre les
+  îles : on monte dedans au quai, on choisit l'île, court trajet animé avec temps de
+  trajet, puis voyage rapide. **Pas d'améliorations du bateau.**
+- **Îles secrètes** : petites îles cachées avec des **objets spéciaux** (shops d'objets
+  meilleurs mais très chers). Elles se **trouvent au hasard** (générateur à graine de la
+  logique), elles ne sont pas visibles d'avance.
+- **Île 3** : **plein de biomes différents** (plage tropicale, port et ville, falaises,
+  forêt et mangrove, etc.), chacun avec ses zones de déchets et son ambiance.
+- Plus de carte d'archipel à explorer ni de radar à niveaux.
 
 ## 8. Gestion
 
@@ -227,6 +256,24 @@ Règles :
 - Sauvegarde automatique dans un fichier du dossier de données de l'application
   (`app.getPath('userData')`), avec **copie de secours**, plus export/import.
 - Progression hors ligne **avec plafond**, en tenant compte de toutes les îles.
+- Mise en œuvre (étape 5) :
+  - `src/logique/sauvegarde.js` (pur) : `serialiser`, `relire` (vérifie, complète une
+    sauvegarde ancienne ou abîmée avec des valeurs sûres, messages d'erreur en
+    français), `dureeHorsLigne` ; action `rattraper` (plafond et pas dans
+    `equilibrage.js` → `horsLigne`). Format `clean-island` (ancien `plage-propre` accepté).
+  - Electron (`main.cjs`) : `sauvegarde.json` + `sauvegarde-secours.json` dans `userData`,
+    écriture atomique, export/import par boîtes de dialogue. Variable
+    `PLAGE_PROPRE_DONNEES` = dossier de données séparé pour les tests automatiques.
+  - Navigateur (le jeu peut aussi tourner dans un navigateur via un petit serveur
+    local) : `src/rendu/stockage.js` utilise le stockage local du navigateur, avec copie
+    de secours, export par téléchargement et import par choix de fichier.
+  - Sauvegarde automatique toutes les 30 s, 2 s après chaque achat/vente, en quittant.
+- **Lancer le jeu sans Electron** (pour soi ou pour d'autres joueurs, Smart App Control
+  pouvant bloquer `electron.exe`) : `npm run jouer` (`tools/serveur.mjs` : serveur sans
+  dépendance, 127.0.0.1 uniquement, ne sert que `src/`, `assets/` et
+  `node_modules/three/`, ouvre le navigateur) ou double-clic sur `Jouer.bat` (Windows).
+  Installation joueur : `npm install --omit=dev` (three.js seulement). Mode d'emploi
+  dans `README.md`.
 - `npm run dev` : lancement en développement. `npm run dist` : création du .exe Windows
   avec electron-builder. Fenêtre propre (nom, icône), **outils de développement
   désactivés dans la version finale**.
@@ -245,11 +292,14 @@ continuer** à l'étape suivante :
 2. Shop, outils, valorisation, inventaire de 5 objets.
 3. Système de modèles : chargeur par identifiant, formes provisoires, MANIFEST.json,
    mode développeur.
-4. Bénévoles, puis machines (visibles dans le décor).
+4. Bénévoles, puis machines (visibles dans le décor). *(Fait ; bloqués sur l'île 1,
+   disponibles à partir de l'île 2.)*
 5. Sauvegarde dans un fichier, hors ligne, grands nombres.
-6. Carte de l'archipel et bateau entre 2 îles.
-7. Plus d'îles, un shop par île, objets spéciaux.
-8. Radar, brouillard, secrets, mini-îles.
+6. Île 2 (1 M de déchets, automatisation), radar débloqué à 100 % de l'île 1, bateau
+   simple entre les îles.
+7. Île 3 gigantesque à plusieurs biomes (reste des déchets), son shop et ses objets.
+8. Îles secrètes trouvées au hasard, avec objets spéciaux.
+*(Plan révisé le 30/11/2026 : 3 îles au lieu d'un archipel.)*
 9. Gestion (énergie, saisons, événements) et succès.
 10. (Modèles Blender dans une session séparée.) Sons et musique.
 11. Création du .exe et publication sur GitHub Releases.
@@ -262,6 +312,7 @@ npm run dev        # lancer le jeu (mode développeur : F12 outils, F3 débogage
 npm test           # tests de la logique (Node, sans affichage)
 npm run dist       # créer le .exe Windows (electron-builder)
 npm run sons       # régénérer les sons (assets/sons/)
+npm run jouer      # jouer dans le navigateur (petit serveur local + ouverture du jeu)
 ```
 
 ## 16. Arborescence

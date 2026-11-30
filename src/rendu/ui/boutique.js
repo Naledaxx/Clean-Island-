@@ -5,11 +5,15 @@
 import { EQUILIBRAGE } from '../../donnees/equilibrage.js';
 import {
   statsOutil, debitMoyen, multiplicateurGain, boutiqueIle, prochaineValorisation, inventairePlein, outilActif,
+  chargeTotale, valeurVente, aVendre, reserveIle,
 } from '../../logique/etat.js';
+import {
+  debitsAuto, prochainNiveauAuto, prerequisManquants, capaciteReserve, dureeRepos, niveauAuto,
+} from '../../logique/automatisation.js';
 import { formaterNombre, formaterDecimal } from '../../logique/format.js';
 import { texteFourchette, textePassif, remplirEmplacement } from './inventaire.js';
 import { icone } from './icones.js';
-import { carteArticle, ligneComparaison, lignePassif, ligneReference, etatPrix } from './cartes.js';
+import { carteArticle, ligneComparaison, lignePassif, ligneReference, etatPrix, prix } from './cartes.js';
 
 const $ = (id) => document.getElementById(id);
 const parSeconde = (x) => `${formaterDecimal(x)}/s`;
@@ -24,6 +28,10 @@ export function creerBoutique({ envoyer, surFermeture }) {
   let signature = '';
   let etatCourant = null;
   let achatEnAttente = null; // { outil } en attente du choix de l'emplacement
+  let dernierRendu = 0;
+  let sourisEnfoncee = false;
+  ecran.addEventListener('pointerdown', () => { sourisEnfoncee = true; });
+  window.addEventListener('pointerup', () => { sourisEnfoncee = false; });
 
   // --------------------------------------------------------------- outils
   function carteOutil(etat, id) {
@@ -40,6 +48,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
         return carteArticle({
           ...base, etat: 'max',
           comparaison: ligneComparaison('Par action', null, texteFourchette(s)) +
+            ligneComparaison('Capacité', null, `${s.capacite} déchets`) +
             ligneComparaison('Débit', null, parSeconde(debitMoyen(s))) +
             (s.passif ? lignePassif(textePassif(s.passif)) : ''),
         });
@@ -51,6 +60,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
         comparaison: ligneReference(`Amélioration niveau ${s.niveau} → ${n.niveau}`) +
           ligneComparaison('Par action', texteFourchette(s), texteFourchette(n)) +
           ligneComparaison('Recharge', secondes(s.recharge), secondes(n.recharge)) +
+          ligneComparaison('Capacité', `${s.capacite}`, `${n.capacite}`, variation(s.capacite, n.capacite)) +
           ligneComparaison('Débit', parSeconde(debitMoyen(s)), parSeconde(debitMoyen(n)), variation(debitMoyen(s), debitMoyen(n))) +
           (n.passif ? lignePassif(s.passif && textePassif(s.passif) !== textePassif(n.passif)
             ? `${textePassif(s.passif)} → ${textePassif(n.passif)}` : textePassif(n.passif)) : ''),
@@ -69,6 +79,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
       comparaison: (actif ? ligneReference(`Comparé à ton objet actif : ${actif.nom} niv. ${actif.niveau}`) : '') +
         ligneComparaison('Par action', actif ? texteFourchette(actif) : null, texteFourchette(n)) +
         ligneComparaison('Recharge', actif ? secondes(actif.recharge) : null, secondes(n.recharge)) +
+        ligneComparaison('Capacité', actif ? `${actif.capacite}` : null, `${n.capacite}`, actif ? variation(actif.capacite, n.capacite) : null) +
         ligneComparaison('Débit', actif ? parSeconde(debitMoyen(actif)) : null, parSeconde(debitMoyen(n)),
           actif ? variation(debitMoyen(actif), debitMoyen(n)) : null) +
         (n.passif ? lignePassif(`Passif : ${textePassif(n.passif)}`) : ''),
@@ -91,7 +102,8 @@ export function creerBoutique({ envoyer, surFermeture }) {
         return carteArticle({ ...base, etat: 'acquis', comparaison: ligneComparaison('Multiplicateur', null, `× ${formaterDecimal(v.multiplicateur)}`) });
       }
       const comparaison = ligneComparaison('Gain par déchet', `${formaterDecimal(actuel)}`, `${formaterDecimal(apres)}`, variation(actuel, apres)) +
-        ligneComparaison('Objet actif', `${formaterDecimal(debit * actuel)}/s`, `${formaterDecimal(debit * apres)}/s`);
+        ligneComparaison('Objet actif', `${formaterDecimal(debit * actuel)}/s`, `${formaterDecimal(debit * apres)}/s`) +
+        ligneReference('S\'applique à la vente : vends après l\'achat pour en profiter.');
       if (!ici) return carteArticle({ ...base, etat: 'verrouille', prix: v.prix, comparaison, raison: 'Vendu sur une autre île' });
       if (!estProchaine) return carteArticle({ ...base, etat: 'verrouille', prix: v.prix, comparaison, raison: 'Achète d\'abord le palier précédent' });
       return carteArticle({
@@ -101,14 +113,95 @@ export function creerBoutique({ envoyer, surFermeture }) {
     }).join('');
   }
 
+  // --------------------------------------------------------------- automatisation
+  const parMinute = (x) => `${formaterDecimal(x * 60, x * 60 >= 100 ? 0 : 1)}/min`;
+
+  function statutAutomatisation(etat) {
+    const ile = etat.ileActuelle;
+    const auto = etat.iles[ile].auto;
+    const d = debitsAuto(etat, ile);
+    const cap = capaciteReserve(etat, ile);
+    const nb = niveauAuto(etat, ile, 'benevoles');
+    const plein = auto.reserve >= cap;
+    const etatBenevoles = nb === 0 ? '<span class="petit">Aucun bénévole pour l\'instant</span>'
+      : auto.enRepos
+        ? `<span class="attente">Au repos — retour dans ${Math.ceil((1 - auto.energie) * dureeRepos(etat, ile))} s</span>`
+        : `<span class="ok">Au travail — énergie ${Math.round(auto.energie * 100)} %</span>`;
+    const machines = d.entretien > 0
+      ? (auto.panne ? '<span class="alerte">En panne : plus de capsules pour le carburant</span>'
+        : `<span class="ok">En marche</span> · carburant ${formaterDecimal(d.entretien * 60, 1)} capsules/min`)
+      : '<span class="petit">Aucune machine pour l\'instant</span>';
+    return `<div class="statut-auto">
+      <div class="bloc"><span class="titre-bloc">${icone('benevoles')}Bénévoles : ${nb}</span>${etatBenevoles}
+        <div class="barre"><div class="remplissage" style="width:${auto.energie * 100}%"></div></div></div>
+      <div class="bloc"><span class="titre-bloc">${icone('aspirateur')}Machines</span>${machines}</div>
+      <div class="bloc"><span class="titre-bloc">${icone('reserve')}Réserve de l'île</span>
+        <span class="valeur">${formaterNombre(auto.reserve)} / ${formaterNombre(cap)}</span>
+        ${plein ? '<span class="alerte">Pleine : vends pour relancer le ramassage</span>' : `<span class="petit">≈ ${parMinute(d.moyen)} en moyenne</span>`}
+        <div class="barre"><div class="remplissage" style="width:${Math.min(100, (auto.reserve / cap) * 100)}%"></div></div></div>
+    </div>`;
+  }
+
+  function carteAutomatisation(etat, id) {
+    const ile = etat.ileActuelle;
+    const def = EQUILIBRAGE.automatisation[id];
+    const n = niveauAuto(etat, ile, id);
+    const suivant = prochainNiveauAuto(etat, ile, id);
+    const base = { icone: id === 'benevoles' ? 'benevoles' : id, nom: def.nom, niveau: n, niveauMax: def.niveaux.length, description: def.description };
+    const niveaux = etat.iles[ile].auto.niveaux;
+    const apresNiveaux = { ...niveaux, [id]: n + 1 };
+    const av = debitsAuto(etat, ile, EQUILIBRAGE, niveaux);
+    const ap = debitsAuto(etat, ile, EQUILIBRAGE, apresNiveaux);
+    let comparaison = '';
+    if (id === 'benevoles' || id === 'aspirateur' || id === 'cribleuse') {
+      base.sous = `${n} ${def.unite}${n >= 2 ? 's' : ''}`;
+      comparaison = ligneComparaison('Nombre', `${n}`, `${n + 1}`) +
+        ligneComparaison('Ramassage moyen', parMinute(av.moyen), parMinute(ap.moyen), variation(av.moyen, ap.moyen));
+      if (def.entretien) comparaison += ligneComparaison('Carburant', `${formaterDecimal(av.entretien * 60, 1)}/min`, `${formaterDecimal(ap.entretien * 60, 1)}/min`);
+      if (id === 'benevoles') comparaison += ligneReference(`Chaque bénévole : +${Math.round(EQUILIBRAGE.bonusBenevole * 100)} % de cadence aux machines`);
+    } else if (id === 'local_repos') {
+      const reposAv = dureeRepos(etat, ile);
+      const reposAp = suivant ? suivant.repos : reposAv;
+      comparaison = ligneComparaison('Repos des bénévoles', `${reposAv} s`, `${reposAp} s`, variation(reposAv, reposAp)) +
+        ligneComparaison('Ramassage moyen', parMinute(av.moyen), parMinute(ap.moyen), variation(av.moyen, ap.moyen));
+    } else if (id === 'reserve') {
+      const capAv = capaciteReserve(etat, ile);
+      comparaison = ligneComparaison('Capacité de la réserve', formaterNombre(capAv), formaterNombre(suivant ? suivant.capacite : capAv), suivant ? variation(capAv, suivant.capacite) : null);
+    }
+    if (!suivant) return carteArticle({ ...base, etat: 'max', comparaison: '' });
+    const manque = prerequisManquants(etat, ile, id);
+    if (Object.keys(manque).length) {
+      const raison = 'Il faut ' + Object.entries(manque).map(([r, k]) => `${k} ${EQUILIBRAGE.automatisation[r].unite ?? EQUILIBRAGE.automatisation[r].nom}${k >= 2 ? 's' : ''}`).join(' et ');
+      return carteArticle({ ...base, etat: 'verrouille', comparaison, raison });
+    }
+    return carteArticle({
+      ...base, etat: etatPrix(suivant.prix, etat.capsules), prix: suivant.prix, capsules: etat.capsules,
+      texteBouton: n === 0 ? 'Acheter' : `Niveau ${suivant.niveau}`, action: { type: 'acheterAutomatisation', id }, comparaison,
+    });
+  }
+
   function rendre(etat) {
     const b = boutiqueIle(etat.ileActuelle);
     $('boutique-nom').textContent = b?.nom ?? 'Kiosque';
     $('boutique-ile').textContent = EQUILIBRAGE.iles[etat.ileActuelle]?.nom ?? '';
     $('boutique-capsules').querySelector('.chiffre').textContent = formaterNombre(etat.capsules);
-    contenu.innerHTML = onglet === 'outils'
-      ? (b?.outils ?? []).map((id) => carteOutil(etat, id)).join('')
-      : cartesValorisation(etat);
+    // Bandeau de vente : déchets portés par l'inventaire + réserve de l'île → capsules.
+    const portes = aVendre(etat);
+    const reserve = reserveIle(etat);
+    $('vente-quantite').textContent = `${formaterNombre(portes)} déchet${portes >= 2 ? 's' : ''}` +
+      (reserve > 0 ? ` (dont ${formaterNombre(reserve)} en réserve)` : '');
+    $('vente-valeur').innerHTML = prix(valeurVente(etat));
+    $('vente-bouton').disabled = portes <= 0;
+    $('boutique-vente').classList.toggle('vide', portes <= 0);
+    if (onglet === 'outils') contenu.innerHTML = (b?.outils ?? []).map((id) => carteOutil(etat, id)).join('');
+    else if (onglet === 'valorisation') contenu.innerHTML = cartesValorisation(etat);
+    else if (!(b?.automatisation ?? []).length) {
+      // Île 1 : tutoriel manuel, automatisation pas encore disponible.
+      contenu.innerHTML = `<div class="info-bloquee">${icone('verrou')}
+        <div><b>Pas encore de bénévoles ni de machines ici.</b>
+        <p>Sur cette première île, tout se fait à la main : apprends à ramasser, vendre et choisir tes outils.
+        L'association pourra recruter des bénévoles et acheter des machines sur la deuxième île.</p></div></div>`;
+    } else contenu.innerHTML = statutAutomatisation(etat) + b.automatisation.map((id) => carteAutomatisation(etat, id)).join('');
   }
 
   // --------------------------------------------------------------- remplacement
@@ -152,6 +245,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
     });
   }
   $('boutique-fermer').addEventListener('click', () => surFermeture(true));
+  $('vente-bouton').addEventListener('click', () => envoyer({ type: 'vendre' }));
 
   return {
     get ouverte() { return !ecran.classList.contains('cache'); },
@@ -159,6 +253,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
     ouvrir(etat) {
       etatCourant = etat;
       signature = '';
+      dernierRendu = 0;
       ecran.classList.remove('cache');
       this.afficher(etat);
     },
@@ -171,9 +266,16 @@ export function creerBoutique({ envoyer, surFermeture }) {
     afficher(etat) {
       etatCourant = etat;
       if (!this.ouverte) return;
-      const sig = JSON.stringify([onglet, Math.floor(etat.capsules), etat.inventaire, etat.valorisations, etat.emplacementActif]);
+      // L'automatisation change l'état en continu : on redessine au plus 3 fois par seconde,
+      // et jamais pendant un clic (sinon le bouton serait remplacé sous la souris).
+      const t = performance.now();
+      if (sourisEnfoncee || t - dernierRendu < 330) return;
+      const auto = etat.iles[etat.ileActuelle].auto;
+      const sig = JSON.stringify([onglet, Math.floor(etat.capsules), etat.inventaire, etat.valorisations, etat.emplacementActif,
+        auto.niveaux, auto.reserve, auto.enRepos, auto.panne, Math.round(auto.energie * 50)]);
       if (sig === signature) return;
       signature = sig;
+      dernierRendu = t;
       rendre(etat);
     },
   };

@@ -51,11 +51,30 @@ export function creerDecor(scene) {
   const cabanes = [[-10, -6, 0.3], [-2, -12, -0.2], [7, -8, -0.6], [-14, 4, 1.2]];
   for (const [x, z, r] of cabanes) poser('decor_cabane', x, z, r, 1, 2.0);
 
+  // Kiosque (shop de l'île) près du point de départ, face à la mer.
+  poser('shop_village', -7, 31, Math.PI, 1, 1.9);
+
+  // Emplacements prévus pour l'automatisation (les modèles apparaissent à l'achat).
+  const emplacements = {
+    localRepos: { x: 9, z: 29, rotation: Math.PI * 0.9, rayon: 2.4 },
+    bacs: { x: -2.5, z: 30.5, rotation: Math.PI, rayon: 1.1 },
+  };
+
   // Quai au sud, vers la mer (point d'arrivée du futur bateau).
   const quai = obtenirModele('decor_quai');
   quai.position.set(-6, 0, 55);
   quai.rotation.y = Math.PI;
   scene.add(quai);
 
-  return { obstacles };
+  /** Pose un modèle à un emplacement nommé (une seule fois) ; renvoie l'objet. */
+  const dejaPoses = new Map();
+  function poserA(nom, id) {
+    if (dejaPoses.has(nom)) return dejaPoses.get(nom);
+    const e = emplacements[nom];
+    const o = poser(id, e.x, e.z, e.rotation, 1, e.rayon);
+    dejaPoses.set(nom, o);
+    return o;
+  }
+
+  return { obstacles, emplacements, poserA };
 }

@@ -1,4 +1,4 @@
-# Crédits — Plage Propre
+# Crédits — Clean Island
 
 Chaque ressource (modèle, texture, son, police, icône) est listée ici avec sa source
 et sa licence. Règle du projet : uniquement des ressources **libres de droits** ou
@@ -14,7 +14,7 @@ et sa licence. Règle du projet : uniquement des ressources **libres de droits**
 
 | Fichier | Ressource | Auteur / source | Licence |
 |---|---|---|---|
-| `src/rendu/ui/icones.js` | Jeu d'icônes SVG (capsule, déchet, outils, valorisation, interface) | Créées pour Plage Propre | Propriété du projet |
+| `src/rendu/ui/icones.js` | Jeu d'icônes SVG (capsule, déchet, outils, valorisation, interface) | Créées pour Clean Island | Propriété du projet |
 
 ## Modèles 3D
 
@@ -30,7 +30,7 @@ Aucune texture image : les couleurs viennent de la palette (`src/rendu/theme.js`
 
 ## Sons et musique
 
-Tous les sons sont **créés pour Plage Propre** par synthèse, avec le script
+Tous les sons sont **créés pour Clean Island** par synthèse, avec le script
 `tools/generer-sons.mjs` (`npm run sons` les régénère à l'identique).
 Licence : propriété du projet. Pour remplacer un son par un fichier libre de droits,
 garder le même nom de fichier et mettre à jour cette table.
@@ -39,6 +39,7 @@ garder le même nom de fichier et mettre à jour cette table.
 |---|---|---|---|
 | `assets/sons/ramassage-1.wav`, `-2`, `-3` | ramassage (variantes) | synthèse maison (`tools/generer-sons.mjs`) | propriété du projet |
 | `assets/sons/achat.wav` | achat au kiosque | synthèse maison | propriété du projet |
+| `assets/sons/vente.wav` | vente des déchets au kiosque | synthèse maison | propriété du projet |
 | `assets/sons/palier.wav` | palier de valorisation, zone propre | synthèse maison | propriété du projet |
 | `assets/sons/ile.wav` | île propre | synthèse maison | propriété du projet |
 | `assets/sons/clic.wav` | clic d'interface | synthèse maison | propriété du projet |

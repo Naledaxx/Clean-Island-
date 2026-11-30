@@ -12,13 +12,16 @@ import { creerDecor } from './scene/decor.js';
 import { creerJoueur } from './scene/joueur.js';
 import { creerDechets } from './scene/dechets.js';
 import { creerParticules } from './scene/particules.js';
+import { creerAutomatisationVisible } from './scene/automatisation.js';
 import { creerAudio } from './audio.js';
 import { creerRetours } from './retours.js';
 import { creerGalerie } from './dev/galerie.js';
 import { creerHud } from './ui/hud.js';
 import { creerInventaire } from './ui/inventaire.js';
 import { creerBoutique } from './ui/boutique.js';
-import { outilActif, statsOutil, restantZone, stockInitialZone, jeuTermine } from '../logique/etat.js';
+import { creerStockage } from './stockage.js';
+import { chargerPartie, brancherPartie } from './ui/partie.js';
+import { outilActif, statsOutil, restantZone, stockInitialZone, jeuTermine, placeRestante } from '../logique/etat.js';
 
 appliquerThemeCss();
 remplirIcones();
@@ -52,15 +55,19 @@ await prechargerModeles();
 
 scene.add(creerTerrain(qualite));
 const environnement = creerEnvironnement(scene, renderer, qualite);
-const { obstacles } = creerDecor(scene);
-const joueur = creerJoueur(camera, canvas, obstacles);
+const decor = creerDecor(scene);
+const joueur = creerJoueur(camera, canvas, decor.obstacles);
 const dechets = creerDechets(scene, qualite);
 const particules = creerParticules(scene);
+const automatisationVisible = creerAutomatisationVisible(scene, decor, dechets);
 const audio = creerAudio();
 
 // ---------------------------------------------------------------- état
 const modeDev = Boolean(window.plateforme?.dev);
-const moteur = creerMoteur(undefined, { dev: modeDev });
+// Sauvegarde : fichier (Electron) ou stockage du navigateur ; copie de secours si besoin.
+const stockage = creerStockage();
+const partieChargee = await chargerPartie(stockage);
+const moteur = creerMoteur(partieChargee.etat ?? undefined, { dev: modeDev });
 const envoyer = (action) => moteur.envoyer(action);
 const hud = creerHud();
 const inventaire = creerInventaire({ envoyer });
@@ -72,7 +79,8 @@ moteur.abonner((etat, avant, action) => {
   hud.afficher(etat);
   inventaire.afficher(etat);
   boutique.afficher(etat);
-  if (action.type !== 'tick') retours.changement(etat, avant); // le temps seul ne déclenche aucun effet
+  if (action.type !== 'tick') retours.changement(etat, avant); // achats, ventes, paliers…
+  else retours.automatisation(etat, avant); // réserve pleine, panne
   if (jeuTermine(etat) && !jeuTermine(avant)) {
     document.getElementById('fin').classList.remove('cache');
     joueur.liberer();
@@ -192,6 +200,8 @@ canvas.addEventListener('mousedown', (e) => {
   if (e.button !== 0 || menuOuvert) return; // la galerie utilise la souris librement
   if (!joueur.actif) { joueur.verrouiller(); return; }
   if (moteur.etat.recharge > 0) { hud.refus(); retours.refus(); return; } // clic ignoré pendant la recharge
+  const objet = outilActif(moteur.etat);
+  if (placeRestante(objet) <= 0) { hud.refus(); retours.plein(statsOutil(objet).nom); return; } // objet plein
   if (!cible) return;
   const avant = moteur.etat;
   const apres = moteur.envoyer({ type: 'ramasser', zone: cible.zone });
@@ -199,7 +209,7 @@ canvas.addEventListener('mousedown', (e) => {
   if (apres.totalRamasse > avant.totalRamasse && r) {
     const { densites } = lectureZones(apres);
     const retires = dechets.retirer(cible, r.quantite, densites[cible.zone] ?? 1, horloge.getElapsed());
-    retours.ramassage(retires, r.gain);
+    retours.ramassage(retires, r.quantite);
     cible = null;
   }
 });
@@ -220,6 +230,7 @@ function boucle(t) {
   cible = joueur.actif && stats ? dechets.viser(camera, stats.portee) : null;
   hud.cible(Boolean(cible));
 
+  automatisationVisible.mettreAJour(etat, dt, horloge.getElapsed());
   particules.mettreAJour(dt);
   retours.ambiance(joueur.position, joueur.actif);
   environnement.mettreAJour(dt, joueur.position);
@@ -228,6 +239,10 @@ function boucle(t) {
   requestAnimationFrame(boucle);
 }
 requestAnimationFrame(boucle);
+
+// Sauvegarde automatique, export / import / nouvelle partie, progression hors ligne.
+const partie = brancherPartie({ moteur, stockage });
+partie.rattraper(partieChargee.enregistreLe, partieChargee.avertissement);
 
 // Accès de débogage pour les tests : lecture de l'état ; envoi d'actions
 // seulement en mode développeur (les actions dev_ sont refusées sinon).
@@ -240,5 +255,7 @@ window.__plagePropre = {
   dechets: modeDev ? dechets : undefined,
   retours: modeDev ? retours : undefined,
   galerie: galerie ?? undefined,
+  automatisation: modeDev ? automatisationVisible : undefined,
   envoyer: modeDev ? envoyer : undefined,
+  sauvegarder: modeDev ? () => partie.sauvegarder() : undefined,
 };

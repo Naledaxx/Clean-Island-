@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { ileNettoyee } from '../logique/etat.js';
+import { capaciteReserve } from '../logique/automatisation.js';
 import { formaterNombre, formaterDecimal } from '../logique/format.js';
 import { PALETTE, COULEURS_DECHETS } from './theme.js';
 import { hauteur } from './scene/terrain.js';
@@ -19,6 +20,7 @@ const NIVEAUX_EFFETS = {
 export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenne' }) {
   let niveau = NIVEAUX_EFFETS[qualite] ?? NIVEAUX_EFFETS.moyenne;
   let dernierClic = null; // position du dernier clic de souris (étincelles d'achat)
+  let dernierRappelPlein = -Infinity;
   const v = new THREE.Vector3();
 
   // Tout geste du joueur peut (re)démarrer le son, exigence du navigateur.
@@ -30,7 +32,7 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
   // Petit clic sur les boutons d'interface (les achats ont leur propre son).
   document.addEventListener('click', (e) => {
     const b = e.target.closest?.('button, .choix-emplacements .emplacement');
-    if (b && !b.disabled && !b.dataset.action) audio.jouer('clic', { volume: 0.7 });
+    if (b && !b.disabled && !b.dataset.action && !('sansClic' in b.dataset)) audio.jouer('clic', { volume: 0.7 });
   }, true);
   document.addEventListener('visibilitychange', () => audio.suspendre(document.hidden));
 
@@ -40,8 +42,8 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
   }
 
   return {
-    /** Déchets ramassés : son, gerbe de particules, icônes qui volent, « +X ». */
-    ramassage(retires, gain) {
+    /** Déchets ramassés : son, gerbe de particules, icônes qui volent vers l'objet, « +X déchets ». */
+    ramassage(retires, quantite) {
       audio.jouer('ramassage', { vitesse: 0.92 + Math.random() * 0.2 });
       const slot = document.querySelector('#inventaire .emplacement.actif');
       retires.forEach((d, i) => {
@@ -52,7 +54,16 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
           if (e.devant) envolerVers(e.x, e.y, slot, couleur, i * 45);
         }
       });
-      hud.bulle(`+${formaterNombre(gain)}`);
+      hud.bulle(`+${formaterNombre(quantite)}`, 'dechet');
+    },
+
+    /** Clic avec un objet plein : rappel (au plus toutes les 4 s) d'aller vendre. */
+    plein(nomObjet) {
+      audio.jouer('refus', { volume: 0.6 });
+      const t = performance.now();
+      if (t - dernierRappelPlein < 4000) return;
+      dernierRappelPlein = t;
+      hud.annonce(`${nomObjet} est plein ! Vends tes déchets au kiosque (B)`, { alerte: true, icone: 'dechet' });
     },
 
     appliquerQualite(q) {
@@ -65,6 +76,15 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
 
     /** Compare deux états successifs et déclenche les effets correspondants. */
     changement(etat, avant) {
+      // Vente : pièces, étincelles, « +X capsules »
+      if (etat.derniereVente && etat.derniereVente !== avant.derniereVente &&
+          etat.stats.vendus > avant.stats.vendus) {
+        const v = etat.derniereVente;
+        audio.jouer('vente');
+        if (dernierClic) etincelles(dernierClic, 16);
+        flash(document.getElementById('boutique-capsules'));
+        hud.annonce(`Vendu : ${formaterNombre(v.quantite)} déchets → ${formaterNombre(v.gain)} capsules`, { icone: 'capsule' });
+      }
       // Achats (outil, amélioration, palier)
       if (etat.stats.achats > avant.stats.achats) {
         audio.jouer('achat');
@@ -98,6 +118,22 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
         audio.jouer('ile');
         confettis(Math.round(140 * niveau.confettis));
         hud.annonce(`${EQUILIBRAGE.iles[ile].nom} est propre !`, { grande: true, icone: 'ile' });
+      }
+    },
+
+    /** Automatisation : prévient quand la réserve se remplit ou que les machines tombent en panne. */
+    automatisation(etat, avant) {
+      const ile = etat.ileActuelle;
+      const a = etat.iles[ile].auto, b = avant.iles[ile]?.auto;
+      if (!a || !b) return;
+      const cap = capaciteReserve(etat, ile);
+      if (a.reserve >= cap && b.reserve < cap) {
+        audio.jouer('refus', { volume: 0.5 });
+        hud.annonce('Réserve de l\'île pleine : vends au kiosque (B) pour relancer le ramassage', { alerte: true, icone: 'reserve' });
+      }
+      if (a.panne && !b.panne) {
+        audio.jouer('refus', { volume: 0.5 });
+        hud.annonce('Machines en panne : plus de capsules pour le carburant', { alerte: true, icone: 'carburant' });
       }
     },
 

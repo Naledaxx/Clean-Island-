@@ -1,3 +1,4 @@
+import { EQUILIBRAGE } from '../src/donnees/equilibrage.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -13,12 +14,17 @@ test('état initial sérialisable en JSON', () => {
   assert.equal(restantIle(e, 'village'), stockInitialIle('village'));
 });
 
-test('ramasser donne des capsules sans modifier l\'ancien état', () => {
+test('ramasser remplit l\'objet actif (pas de capsules avant la vente), sans modifier l\'ancien état', () => {
   const e0 = creerEtatInitial();
   const e1 = appliquerAction(e0, { type: 'ramasser', zone: 'sable' });
-  assert.equal(e0.capsules, 0);
-  assert.equal(e1.capsules, 1);
+  assert.equal(e0.inventaire[0].charge, 0);
+  assert.equal(e1.inventaire[0].charge, 1);
+  assert.equal(e1.capsules, 0);
   assert.equal(e1.totalRamasse, 1);
+  const e2 = appliquerAction(e1, { type: 'vendre' });
+  assert.equal(e2.capsules, 1);
+  assert.equal(e2.inventaire[0].charge, 0);
+  assert.deepEqual(e2.derniereVente, { quantite: 1, gain: 1, temps: 0 });
   assert.equal(e1.iles.village.zones.sable.restant, e0.iles.village.zones.sable.restant - 1);
 });
 
@@ -62,7 +68,7 @@ test('progression globale et par île', () => {
   assert.equal(p.ramasses, 1);
   assert.equal(p.restants, 5_500_000_000 - 1);
   assert.equal(p.ile.ramasses, 1);
-  assert.equal(p.zones.find((z) => z.id === 'dune').restant, 11_999);
+  assert.equal(p.zones.find((z) => z.id === 'dune').restant, EQUILIBRAGE.iles.village.zones.dune.stock - 1);
 });
 
 test('une zone vide ne rapporte plus rien ; île nettoyée quand tout est vide', () => {
@@ -70,21 +76,21 @@ test('une zone vide ne rapporte plus rien ; île nettoyée quand tout est vide',
   for (const z of Object.values(e.iles.village.zones)) z.restant = 0;
   e.iles.village.zones.sable.restant = 1;
   e = appliquerAction(e, { type: 'ramasser', zone: 'sable' });
-  assert.equal(e.capsules, 1);
+  assert.equal(e.inventaire[0].charge, 1);
   assert.equal(ileNettoyee(e, 'village'), true);
   e = appliquerAction(e, { type: 'tick', dt: 1 });
   const e2 = appliquerAction(e, { type: 'ramasser', zone: 'sable' });
-  assert.equal(e2.capsules, 1);
+  assert.equal(e2.inventaire[0].charge, 1);
   assert.equal(jeuTermine(e2), false);
 });
 
 test('les actions de développement sont refusées hors mode dev', () => {
   const e = creerEtatInitial();
   const refuse = appliquerAction(e, { type: 'dev_definirRestant', zone: 'sable', restant: 3 });
-  assert.equal(refuse.iles.village.zones.sable.restant, 30_000);
+  assert.equal(refuse.iles.village.zones.sable.restant, EQUILIBRAGE.iles.village.zones.sable.stock);
   const accepte = appliquerAction(e, { type: 'dev_definirRestant', zone: 'sable', restant: 3 }, { dev: true });
   assert.equal(accepte.iles.village.zones.sable.restant, 3);
-  assert.equal(accepte.totalRamasse, 29_997);
+  assert.equal(accepte.totalRamasse, EQUILIBRAGE.iles.village.zones.sable.stock - 3);
 });
 
 test('formaterDecimal garde les zéros de la partie entière', () => {

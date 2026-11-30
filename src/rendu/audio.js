@@ -11,6 +11,7 @@ const DOSSIER = '../../assets/sons/';
 const SONS = {
   ramassage: ['ramassage-1.wav', 'ramassage-2.wav', 'ramassage-3.wav'],
   achat: ['achat.wav'],
+  vente: ['vente.wav'],
   palier: ['palier.wav'],
   ile: ['ile.wav'],
   clic: ['clic.wav'],

@@ -1,5 +1,5 @@
 // ============================================================================
-// Plage Propre — THÈME VISUEL
+// Clean Island — THÈME VISUEL
 // Palette unique du jeu : toutes les couleurs de la 3D ET de l'interface
 // viennent d'ici. Pour changer l'ambiance, modifier ce fichier seulement.
 // (Purement visuel : aucune règle de jeu ici.)

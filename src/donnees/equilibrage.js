@@ -1,5 +1,5 @@
 // ============================================================================
-// Plage Propre — FICHIER UNIQUE D'ÉQUILIBRAGE
+// Clean Island — FICHIER UNIQUE D'ÉQUILIBRAGE
 // Toutes les valeurs de jeu (coûts, fourchettes, délais, cadences,
 // multiplicateurs, stocks par île, distances, secrets) vivent ici et nulle part
 // ailleurs. La logique et le rendu lisent ce fichier ; ils ne le modifient pas.
@@ -12,12 +12,20 @@ export const EQUILIBRAGE = Object.freeze({
   // Graine par défaut d'une nouvelle partie (le générateur est déterministe).
   graineInitiale: 20260601,
 
+  // --- Progression hors ligne ---------------------------------------------------
+  // Le temps d'absence est rattrapé (automatisation de toutes les îles), plafonné.
+  horsLigne: {
+    plafondHeures: 8, // au-delà, l'association s'est arrêtée
+    pas: 30, // secondes simulées par étape (précision du rattrapage)
+  },
+
   // --- Inventaire -----------------------------------------------------------
   emplacementsInventaire: 5,
 
   // --- Outils de ramassage manuel -----------------------------------------
   // Chaque niveau : fourchette min–max ramassée par action, recharge en
-  // secondes, portée en mètres, prix fixe en capsules (prix du niveau 1 =
+  // secondes, portée en mètres, capacité (déchets que l'objet peut porter avant
+  // d'aller les vendre au kiosque), prix fixe en capsules (prix du niveau 1 =
   // prix d'achat de l'outil ; niveaux suivants = prix de l'amélioration).
   // Règle : améliorer coûte peu pour un gain de plus en plus petit ; l'outil
   // suivant coûte très cher mais son niveau 1 bat le niveau max du précédent.
@@ -31,7 +39,7 @@ export const EQUILIBRAGE = Object.freeze({
       icone: '✋',
       description: 'Tes deux mains. Gratuites et toujours là.',
       niveaux: [
-        { min: 1, max: 1, recharge: 0.5, portee: 2.6, prix: 0 },
+        { min: 1, max: 1, recharge: 0.5, portee: 2.6, capacite: 15, prix: 0 },
       ],
     },
     pince: {
@@ -39,11 +47,11 @@ export const EQUILIBRAGE = Object.freeze({
       icone: '🥢',
       description: 'Une longue pince pour attraper sans se baisser.',
       niveaux: [
-        { min: 2, max: 3, recharge: 0.6, portee: 3.0, prix: 40 }, //     4,17 /s
-        { min: 2, max: 4, recharge: 0.58, portee: 3.0, prix: 12 }, //    5,17 /s (+1,01)
-        { min: 3, max: 4, recharge: 0.58, portee: 3.1, prix: 25 }, //    6,03 /s (+0,86)
-        { min: 3, max: 4, recharge: 0.54, portee: 3.1, prix: 45 }, //    6,48 /s (+0,45)
-        { min: 3, max: 4, recharge: 0.51, portee: 3.2, prix: 80 }, //    6,86 /s (+0,38)
+        { min: 2, max: 3, recharge: 0.6, portee: 3.0, capacite: 30, prix: 40 }, //     4,17 /s
+        { min: 2, max: 4, recharge: 0.58, portee: 3.0, capacite: 35, prix: 12 }, //    5,17 /s (+1,01)
+        { min: 3, max: 4, recharge: 0.58, portee: 3.1, capacite: 40, prix: 25 }, //    6,03 /s (+0,86)
+        { min: 3, max: 4, recharge: 0.54, portee: 3.1, capacite: 44, prix: 45 }, //    6,48 /s (+0,45)
+        { min: 3, max: 4, recharge: 0.51, portee: 3.2, capacite: 47, prix: 80 }, //    6,86 /s (+0,38)
       ],
     },
     gants: {
@@ -51,9 +59,9 @@ export const EQUILIBRAGE = Object.freeze({
       icone: '🧤',
       description: 'Pour fouiller les rochers sans se couper.',
       niveaux: [
-        { min: 2, max: 3, recharge: 0.5, portee: 2.8, prix: 300, passif: { zone: 'rochers', bonus: 0.10 } },
-        { min: 2, max: 4, recharge: 0.5, portee: 2.8, prix: 120, passif: { zone: 'rochers', bonus: 0.15 } },
-        { min: 3, max: 4, recharge: 0.5, portee: 2.8, prix: 260, passif: { zone: 'rochers', bonus: 0.20 } },
+        { min: 2, max: 3, recharge: 0.5, portee: 2.8, capacite: 25, prix: 300, passif: { zone: 'rochers', bonus: 0.10 } },
+        { min: 2, max: 4, recharge: 0.5, portee: 2.8, capacite: 30, prix: 120, passif: { zone: 'rochers', bonus: 0.15 } },
+        { min: 3, max: 4, recharge: 0.5, portee: 2.8, capacite: 34, prix: 260, passif: { zone: 'rochers', bonus: 0.20 } },
       ],
     },
     rateau: {
@@ -61,21 +69,21 @@ export const EQUILIBRAGE = Object.freeze({
       icone: '🧹',
       description: 'Ratisse le sable et regroupe les petits déchets.',
       niveaux: [
-        { min: 6, max: 9, recharge: 0.7, portee: 3.4, prix: 1_200, passif: { zone: 'sable', bonus: 0.10 } }, //  10,71 /s
-        { min: 7, max: 10, recharge: 0.7, portee: 3.4, prix: 250, passif: { zone: 'sable', bonus: 0.10 } }, //  12,14 /s (+1,43)
-        { min: 8, max: 10, recharge: 0.68, portee: 3.5, prix: 450, passif: { zone: 'sable', bonus: 0.12 } }, // 13,24 /s (+1,10)
-        { min: 8, max: 11, recharge: 0.68, portee: 3.5, prix: 700, passif: { zone: 'sable', bonus: 0.12 } }, // 13,97 /s (+0,74)
-        { min: 8, max: 11, recharge: 0.66, portee: 3.6, prix: 1_000, passif: { zone: 'sable', bonus: 0.15 } }, // 14,39 /s (+0,42)
+        { min: 6, max: 9, recharge: 0.7, portee: 3.4, capacite: 80, prix: 1_200, passif: { zone: 'sable', bonus: 0.10 } }, //  10,71 /s
+        { min: 7, max: 10, recharge: 0.7, portee: 3.4, capacite: 95, prix: 250, passif: { zone: 'sable', bonus: 0.10 } }, //  12,14 /s (+1,43)
+        { min: 8, max: 10, recharge: 0.68, portee: 3.5, capacite: 108, prix: 450, passif: { zone: 'sable', bonus: 0.12 } }, // 13,24 /s (+1,10)
+        { min: 8, max: 11, recharge: 0.68, portee: 3.5, capacite: 118, prix: 700, passif: { zone: 'sable', bonus: 0.12 } }, // 13,97 /s (+0,74)
+        { min: 8, max: 11, recharge: 0.66, portee: 3.6, capacite: 125, prix: 1_000, passif: { zone: 'sable', bonus: 0.15 } }, // 14,39 /s (+0,42)
       ],
     },
     sac: {
       nom: 'Grand sac de collecte',
       icone: '👜',
-      description: 'Un sac solide : on perd moins de temps à vider ses poches.',
+      description: 'Un grand sac solide : il peut contenir beaucoup de déchets avant d\'aller vendre.',
       niveaux: [
-        { min: 1, max: 2, recharge: 0.4, portee: 2.6, prix: 2_000, passif: { zone: 'partout', bonus: 0.05 } },
-        { min: 2, max: 3, recharge: 0.4, portee: 2.6, prix: 900, passif: { zone: 'partout', bonus: 0.08 } },
-        { min: 2, max: 3, recharge: 0.4, portee: 2.6, prix: 2_200, passif: { zone: 'partout', bonus: 0.10 } },
+        { min: 2, max: 4, recharge: 0.45, portee: 2.8, capacite: 250, prix: 2_000, passif: { zone: 'partout', bonus: 0.05 } },
+        { min: 3, max: 4, recharge: 0.45, portee: 2.8, capacite: 320, prix: 900, passif: { zone: 'partout', bonus: 0.08 } },
+        { min: 3, max: 5, recharge: 0.45, portee: 2.8, capacite: 380, prix: 2_200, passif: { zone: 'partout', bonus: 0.10 } },
       ],
     },
     filet: {
@@ -83,10 +91,10 @@ export const EQUILIBRAGE = Object.freeze({
       icone: '🥅',
       description: 'Un filet à large maille qui ramasse tout un coin de plage.',
       niveaux: [
-        { min: 18, max: 24, recharge: 0.8, portee: 4.0, prix: 9_000 }, //  26,25 /s
-        { min: 20, max: 26, recharge: 0.8, portee: 4.0, prix: 1_800 }, //  28,75 /s (+2,50)
-        { min: 21, max: 28, recharge: 0.8, portee: 4.2, prix: 3_000 }, //  30,63 /s (+1,88)
-        { min: 22, max: 29, recharge: 0.8, portee: 4.2, prix: 4_500 }, //  31,88 /s (+1,25)
+        { min: 18, max: 24, recharge: 0.8, portee: 4.0, capacite: 300, prix: 9_000 }, //  26,25 /s
+        { min: 20, max: 26, recharge: 0.8, portee: 4.0, capacite: 340, prix: 1_800 }, //  28,75 /s (+2,50)
+        { min: 21, max: 28, recharge: 0.8, portee: 4.2, capacite: 370, prix: 3_000 }, //  30,63 /s (+1,88)
+        { min: 22, max: 29, recharge: 0.8, portee: 4.2, capacite: 390, prix: 4_500 }, //  31,88 /s (+1,25)
       ],
     },
   },
@@ -107,24 +115,77 @@ export const EQUILIBRAGE = Object.freeze({
       description: 'Le label reconnu dans tout l\'archipel : tes matières valent de l\'or.' },
   ],
 
+  // --- Automatisation ------------------------------------------------------------
+  // Chaque article est une suite de paliers à prix fixes (niveau n = n-ième achat).
+  // Ce qui est ramassé va dans la RÉSERVE de l'île (bacs de tri), à vendre au
+  // kiosque comme les déchets portés par les objets. Réserve pleine = arrêt.
+  automatisation: {
+    benevoles: {
+      nom: 'Bénévoles', categorie: 'benevoles', modele: 'benevole',
+      description: 'Des jeunes du village rejoignent l\'association et ramassent avec toi.',
+      unite: 'bénévole',
+      cadence: 0.3, // déchets par seconde et par bénévole au travail
+      fatigue: { travail: 60, repos: 40 }, // secondes de travail, puis de repos (sans local)
+      niveaux: [{ prix: 120 }, { prix: 200 }, { prix: 320 }, { prix: 480 }, { prix: 700 },
+        { prix: 1_000 }, { prix: 1_400 }, { prix: 1_900 }, { prix: 2_600 }, { prix: 3_500 }],
+    },
+    local_repos: {
+      nom: 'Local de repos', categorie: 'benevoles', modele: 'local_repos',
+      description: 'Une cabane à l\'ombre avec de l\'eau fraîche : les bénévoles récupèrent plus vite.',
+      requiert: { benevoles: 1 },
+      niveaux: [{ prix: 400, repos: 24 }, { prix: 1_500, repos: 14 }, { prix: 5_000, repos: 7 }],
+    },
+    reserve: {
+      nom: 'Bacs de tri', categorie: 'reserve', modele: 'poubelle_tri',
+      description: 'La réserve de l\'île : ce que ramassent bénévoles et machines y attend la vente.',
+      capaciteDeBase: 150, // sans bacs de tri
+      niveaux: [{ prix: 250, capacite: 600 }, { prix: 1_200, capacite: 2_000 }, { prix: 5_000, capacite: 6_000 },
+        { prix: 15_000, capacite: 15_000 }],
+    },
+    aspirateur: {
+      nom: 'Aspirateur à plage', categorie: 'machines', modele: 'aspirateur_plage',
+      description: 'Il aspire bouchons et petits plastiques sans abîmer le sable.',
+      unite: 'aspirateur',
+      requiert: { benevoles: 3 },
+      cadence: 2.2, // déchets par seconde et par machine
+      entretien: 0.35, // capsules par seconde et par machine (carburant)
+      niveaux: [{ prix: 5_000 }, { prix: 8_000 }, { prix: 12_000 }, { prix: 17_000 }],
+    },
+    cribleuse: {
+      nom: 'Cribleuse', categorie: 'machines', modele: 'cribleuse',
+      description: 'Elle tamise toute la plage et sépare les déchets du sable.',
+      unite: 'cribleuse',
+      requiert: { benevoles: 6, aspirateur: 2 },
+      cadence: 7,
+      entretien: 1.2,
+      niveaux: [{ prix: 30_000 }, { prix: 48_000 }, { prix: 70_000 }],
+    },
+  },
+  // Chaque bénévole donne ce bonus de cadence aux catégories suivantes (machines…).
+  bonusBenevole: 0.03,
+
   // --- Shops : ce que vend chaque île ------------------------------------------
   boutiques: {
     village: {
       nom: 'Kiosque de la plage',
       outils: ['pince', 'gants', 'rateau', 'sac', 'filet'],
+      automatisation: [], // île 1 = tutoriel manuel : automatisation bloquée (disponible dès l'île 2)
     },
   },
 
   // --- Îles ----------------------------------------------------------------
-  // Stocks finis par zone. (Les autres îles arrivent à l'étape 7 ; la somme de
-  // tous les stocks devra alors valoir exactement `totalDechets`.)
+  // Stocks finis par zone. Plan à 3 îles : île 1 = 200 000 (tutoriel manuel),
+  // île 2 = 1 000 000 (automatisation), île 3 = le reste (5 498 800 000).
+  // La somme de tous les stocks devra valoir exactement `totalDechets`.
   iles: {
     village: {
       nom: 'Plage du village',
+      // Efficacité de l'automatisation sur cette île (1 = normale).
+      efficacite: { benevoles: 1, machines: 1 },
       zones: {
-        sable: { nom: 'Sable', stock: 30_000 },
-        dune: { nom: 'Dunes', stock: 12_000 },
-        rochers: { nom: 'Rochers', stock: 8_000 },
+        sable: { nom: 'Sable', stock: 120_000 },
+        dune: { nom: 'Dunes', stock: 48_000 },
+        rochers: { nom: 'Rochers', stock: 32_000 },
       },
     },
   },

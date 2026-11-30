@@ -10,7 +10,7 @@ const act = (e, a) => appliquerAction(e, a);
 test('acheter un outil : prix fixe débité, ajouté à l\'inventaire et activé', () => {
   let e = act(riche(100), { type: 'acheterOutil', outil: 'pince' });
   assert.equal(e.capsules, 60);
-  assert.deepEqual(e.inventaire[1], { outil: 'pince', niveau: 1 });
+  assert.deepEqual(e.inventaire[1], { outil: 'pince', niveau: 1, charge: 0 });
   assert.equal(e.emplacementActif, 1);
   // pas assez de capsules : rien ne change
   const e2 = act(e, { type: 'acheterOutil', outil: 'rateau' });
@@ -65,6 +65,7 @@ test('valorisation : paliers dans l\'ordre, vendus sur leur île, multiplient le
   assert.equal(act(e, { type: 'acheterValorisation', id: 'contrat_usine' }).valorisations.length, 3);
   const c = e.capsules;
   e = act(e, { type: 'ramasser', zone: 'dune' });
+  e = act(e, { type: 'vendre' });
   assert.equal(e.capsules - c, e.dernierRamassage.quantite * 9);
 });
 
@@ -75,8 +76,8 @@ test('bonus passif : +% de quantité tant que l\'objet est dans l\'inventaire', 
   // En moyenne, le sable rapporte 10 % de plus que les dunes avec le même outil.
   let sable = 0, dune = 0, es = e, ed = e;
   for (let i = 0; i < 1000; i++) { // 1000 × ~8 < 12 000 : la zone des dunes ne s'épuise pas
-    es = act(act(es, { type: 'ramasser', zone: 'sable' }), { type: 'tick', dt: 1 });
-    ed = act(act(ed, { type: 'ramasser', zone: 'dune' }), { type: 'tick', dt: 1 });
+    es = act(act(act(es, { type: 'ramasser', zone: 'sable' }), { type: 'vendre' }), { type: 'tick', dt: 1 });
+    ed = act(act(act(ed, { type: 'ramasser', zone: 'dune' }), { type: 'vendre' }), { type: 'tick', dt: 1 });
   }
   sable = es.stats.ramasseManuel; dune = ed.stats.ramasseManuel;
   const ratio = sable / dune;
@@ -107,4 +108,61 @@ test('équilibrage : chaque amélioration apporte un gain de débit plus petit q
       gainPrec = g;
     }
   }
+});
+
+test('chaque objet a sa propre limite ; objet plein = ramassage refusé jusqu\'à la vente', () => {
+  let e = creerEtatInitial(); // mains nues : capacité 15, 1 déchet par action
+  const cap = EQUILIBRAGE.outils.mains.niveaux[0].capacite;
+  for (let i = 0; i < cap + 5; i++) e = act(act(e, { type: 'ramasser', zone: 'sable' }), { type: 'tick', dt: 1 });
+  assert.equal(e.inventaire[0].charge, cap);
+  assert.equal(e.totalRamasse, cap);
+  e = act(e, { type: 'vendre' });
+  assert.equal(e.capsules, cap);
+  e = act(e, { type: 'ramasser', zone: 'sable' });
+  assert.equal(e.inventaire[0].charge, 1);
+});
+
+test('la quantité ramassée est coupée à la place restante dans l\'objet', () => {
+  let e = act(riche(), { type: 'acheterOutil', outil: 'filet' }); // 18–24 par action
+  e.inventaire[1].charge = EQUILIBRAGE.outils.filet.niveaux[0].capacite - 3;
+  e = act(e, { type: 'ramasser', zone: 'sable' });
+  assert.equal(e.dernierRamassage.quantite, 3);
+  assert.equal(e.inventaire[1].charge, EQUILIBRAGE.outils.filet.niveaux[0].capacite);
+});
+
+test('les stocks des objets sont séparés ; la vente vide tout l\'inventaire', () => {
+  let e = act(riche(40), { type: 'acheterOutil', outil: 'pince' });
+  e = act(e, { type: 'ramasser', zone: 'sable' }); // avec la pince (active)
+  const pince = e.inventaire[1].charge;
+  e = act(act(e, { type: 'choisirEmplacement', index: 0 }), { type: 'tick', dt: 1 });
+  e = act(e, { type: 'ramasser', zone: 'sable' }); // avec les mains
+  assert.equal(e.inventaire[0].charge, 1);
+  assert.equal(e.inventaire[1].charge, pince);
+  e = act(e, { type: 'vendre' });
+  assert.equal(e.capsules, pince + 1);
+  assert.ok(e.inventaire.every((o) => o.charge === 0));
+});
+
+test('améliorer un objet augmente un peu sa capacité', () => {
+  for (const [id, def] of Object.entries(EQUILIBRAGE.outils)) {
+    for (let k = 1; k < def.niveaux.length; k++) {
+      assert.ok(def.niveaux[k].capacite > def.niveaux[k - 1].capacite, `${id} niv.${k + 1}`);
+    }
+  }
+});
+
+test('remplacer un objet qui porte des déchets les vend automatiquement', () => {
+  let e = riche();
+  for (const o of ['pince', 'gants', 'rateau', 'sac']) e = act(e, { type: 'acheterOutil', outil: o });
+  e.inventaire[0].charge = 10; // mains nues pleines de 10 déchets
+  const avant = e.capsules;
+  e = act(e, { type: 'acheterOutil', outil: 'filet', remplacer: 0 });
+  assert.equal(e.capsules, avant - EQUILIBRAGE.outils.filet.niveaux[0].prix + 10);
+  assert.equal(e.derniereVente.quantite, 10);
+  assert.equal(e.stats.vendus, 10);
+});
+
+test('vendre sans rien porter ne change rien', () => {
+  const e = creerEtatInitial();
+  assert.equal(act(e, { type: 'vendre' }).derniereVente, null);
 });

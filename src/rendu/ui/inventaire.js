@@ -2,7 +2,7 @@
 // de l'objet actif. Lit l'état ; les changements passent par `envoyer`.
 
 import { EQUILIBRAGE } from '../../donnees/equilibrage.js';
-import { statsOutil, bonusZone } from '../../logique/etat.js';
+import { statsOutil, bonusZone, placeRestante } from '../../logique/etat.js';
 import { formaterDecimal } from '../../logique/format.js';
 import { icone } from './icones.js';
 
@@ -22,6 +22,7 @@ export function textePassif(passif) {
 /** Texte d'infobulle d'un objet d'inventaire. */
 export function infobulleObjet(s) {
   return `${s.nom} — niveau ${s.niveau}/${s.niveauMax}\n` +
+    `Porte ${s.chargeActuelle ?? 0} / ${s.capacite} déchets\n` +
     `${texteFourchette(s)} déchet${s.max > 1 ? 's' : ''} par action, recharge ${formaterDecimal(s.recharge)} s, ` +
     `portée ${formaterDecimal(s.portee, 1)} m` + (s.passif ? `\nPassif : ${textePassif(s.passif)}` : '');
 }
@@ -34,13 +35,16 @@ export function remplirEmplacement(div, objet, index) {
     div.innerHTML = `<span class="touche">${index + 1}</span>`;
     return;
   }
-  const s = statsOutil(objet);
+  const s = { ...statsOutil(objet), chargeActuelle: objet.charge ?? 0 };
   div.dataset.infobulle = infobulleObjet(s);
   const max = s.niveau === s.niveauMax;
+  const plein = placeRestante(objet) <= 0;
+  div.classList.toggle('plein', plein);
   div.innerHTML = `
     <span class="touche">${index + 1}</span>
     ${s.passif ? `<span class="passif">${icone('etoile')}</span>` : ''}
     ${icone(s.id)}
+    <span class="jauge"><i style="width:${Math.min(100, (s.chargeActuelle / s.capacite) * 100)}%"></i></span>
     <span class="niv ${max ? 'max' : ''}">${max ? 'MAX' : `NIV ${s.niveau}`}</span>`;
 }
 
@@ -64,13 +68,16 @@ export function creerInventaire({ envoyer }) {
         remplirEmplacement(div, etat.inventaire[i], i);
         div.classList.toggle('actif', i === etat.emplacementActif);
       });
-      const s = statsOutil(etat.inventaire[etat.emplacementActif]);
+      const objet = etat.inventaire[etat.emplacementActif];
+      const s = statsOutil(objet);
       if (!s) { detail.textContent = ''; return; }
+      const plein = placeRestante(objet) <= 0;
       const bonus = ['sable', 'dune', 'rochers']
         .map((z) => [z, bonusZone(etat.inventaire, z)])
         .filter(([, b]) => b > 0)
         .map(([z, b]) => `+${Math.round(b * 100)} % ${NOMS_ZONES[z]}`);
-      detail.innerHTML = `<b>${s.nom}</b> · ${texteFourchette(s)} déchet${s.max > 1 ? 's' : ''} / action · ` +
+      detail.innerHTML = `<b>${s.nom}</b> · <span class="charge${plein ? ' plein' : ''}">${objet.charge ?? 0}/${s.capacite} portés${plein ? ' — plein, vends au kiosque (B)' : ''}</span> · ` +
+        `${texteFourchette(s)} / action · ` +
         `recharge ${formaterDecimal(s.recharge)} s · portée ${formaterDecimal(s.portee, 1)} m` +
         (bonus.length ? ` · <span class="bonus">${bonus.join(', ')}</span>` : '');
     },

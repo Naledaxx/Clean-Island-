@@ -1,4 +1,4 @@
-// Génère les sons de Plage Propre par synthèse (créés pour le projet).
+// Génère les sons de Clean Island par synthèse (créés pour le projet).
 // Usage : npm run sons   →   écrit assets/sons/*.wav
 // Déterministe : le bruit vient d'un générateur à graine, les fichiers sont
 // identiques à chaque génération. Pour remplacer un son par un autre fichier
@@ -125,6 +125,19 @@ function achat() {
   ecrireWav('achat.wav', adoucirBords(normaliser(s, 0.75), FR), FR);
 }
 
+function vente() {
+  // Cascade de pièces : petites cloches aiguës rapprochées, de plus en plus douces.
+  const s = new Float32Array(Math.floor(0.9 * FR));
+  const notes = [1568, 2093, 1760, 2349, 1975, 2637];
+  notes.forEach((f, k) => cloche(s, FR, k * 0.055, f, 0.35, 0.55 * (1 - k * 0.1)));
+  const alea = aleatoire(55);
+  for (let k = 0; k < 6; k++) {
+    const d0 = Math.floor(k * 0.055 * FR);
+    for (let i = 0; i < 0.012 * FR; i++) s[d0 + i] += (alea() * 2 - 1) * Math.exp(-(i / FR) / 0.003) * 0.25;
+  }
+  ecrireWav('vente.wav', adoucirBords(normaliser(s, 0.75), FR), FR);
+}
+
 function palier() {
   const s = new Float32Array(Math.floor(1.3 * FR));
   [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => note(s, FR, k * 0.09, f, 0.9, 0.5));
@@ -214,6 +227,7 @@ ramassage('ramassage-1.wav', 520, 11);
 ramassage('ramassage-2.wav', 610, 22);
 ramassage('ramassage-3.wav', 700, 33);
 achat();
+vente();
 palier();
 ile();
 clic();
