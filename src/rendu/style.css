@@ -31,7 +31,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #7ec8e3; use
   background: radial-gradient(circle at 35% 35%, #fff6c2, var(--accent) 45%, #c98a00);
   box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.15);
 }
-#ile-nom { font-size: 16px; font-weight: 600; }
 
 #viseur {
   position: absolute; left: 50%; top: 50%; width: 22px; height: 22px;
@@ -75,3 +74,47 @@ button {
 }
 button:hover { filter: brightness(1.08); }
 .aide { list-style: none; padding: 0; margin: 22px 0 0; text-align: left; line-height: 1.8; opacity: 0.9; }
+
+/* ---- Étape 1 : progression, recharge, annonces ---- */
+.petit { font-size: 12px; opacity: 0.85; }
+.chiffre { font-variant-numeric: tabular-nums; }
+.etiquette { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; opacity: 0.75; }
+.grand { font-size: 22px; font-weight: 800; }
+
+#ile-panneau { min-width: 300px; max-width: 380px; flex: 0 1 380px; }
+.ligne-titre { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; }
+#ile-nom { font-size: 16px; }
+#ile-pourcent { font-size: 13px; color: var(--vert); }
+.barre { height: 10px; margin: 6px 0 4px; background: rgba(255, 255, 255, 0.16); border-radius: 6px; overflow: hidden; }
+.remplissage { height: 100%; width: 0; background: linear-gradient(90deg, var(--vert), #9be8a8); border-radius: 6px; transition: width 0.25s; }
+#zones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.zone .barre { height: 5px; margin: 2px 0 0; }
+.zone .remplissage { background: var(--bleu); }
+.zone.propre .remplissage { background: var(--vert); }
+.zone span { font-size: 11px; opacity: 0.85; }
+
+#global-panneau { text-align: right; min-width: 230px; }
+#global-pourcent { font-size: 14px; color: var(--vert); font-weight: 600; }
+
+#recharge {
+  position: absolute; left: 50%; top: calc(50% + 22px); width: 46px; height: 5px;
+  transform: translateX(-50%); background: rgba(0, 0, 0, 0.35); border-radius: 3px; overflow: hidden;
+}
+#recharge-barre { height: 100%; width: 100%; background: var(--vert); }
+#recharge.en-cours #recharge-barre { background: var(--accent); }
+#recharge.refus { animation: refus 0.25s; }
+@keyframes refus { 0%, 100% { transform: translateX(-50%); } 25% { transform: translateX(-62%); } 75% { transform: translateX(-38%); } }
+
+#outil-actif { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; }
+#outil-icone { font-size: 22px; }
+#outil-nom { font-weight: 700; }
+
+#annonces { position: absolute; top: 140px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.annonce {
+  background: var(--fond-panneau); border: 2px solid var(--vert); border-radius: 14px; padding: 10px 22px;
+  font-size: 20px; font-weight: 800; animation: annonce 3.5s ease forwards; white-space: nowrap;
+}
+@keyframes annonce {
+  0% { opacity: 0; transform: scale(0.8); } 10% { opacity: 1; transform: scale(1.05); }
+  15% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; }
+}

@@ -21,10 +21,35 @@
         <span id="capsules">0</span>
         <span class="petit">capsules</span>
       </div>
-      <div class="panneau" id="ile-nom">Plage du village</div>
+
+      <div class="panneau" id="ile-panneau">
+        <div class="ligne-titre">
+          <span id="ile-nom">Plage du village</span>
+          <span id="ile-pourcent" class="chiffre">0 %</span>
+        </div>
+        <div class="barre"><div id="ile-barre" class="remplissage"></div></div>
+        <div id="ile-detail" class="petit">0 / 0 déchets</div>
+        <div id="zones"></div>
+      </div>
+
+      <div class="panneau" id="global-panneau">
+        <div class="etiquette">Déchets restants dans l'archipel</div>
+        <div id="global-restants" class="grand">5,50 Md</div>
+        <div id="global-pourcent" class="chiffre">0,0000000000 %</div>
+        <div id="global-ramasses" class="petit">0 ramassé</div>
+      </div>
     </div>
+
     <div id="viseur"></div>
+    <div id="recharge"><div id="recharge-barre"></div></div>
     <div id="bulles"></div>
+    <div id="annonces"></div>
+
+    <div id="outil-actif" class="panneau">
+      <span id="outil-icone">✋</span>
+      <span id="outil-nom">Mains nues</span>
+      <span id="outil-stats" class="petit"></span>
+    </div>
   </div>
 
   <div id="accueil" class="ecran">
@@ -38,6 +63,14 @@
         <li><b>Clic gauche</b> : ramasser le déchet visé</li>
         <li><b>Échap</b> : pause</li>
       </ul>
+    </div>
+  </div>
+
+  <div id="fin" class="ecran cache">
+    <div class="carte-ecran">
+      <h1>L'archipel est propre !</h1>
+      <p class="sous-titre">Les 5,5 milliards de déchets ont été ramassés. Merci pour l'océan.</p>
+      <p id="fin-stats"></p>
     </div>
   </div>
 

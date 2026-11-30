@@ -3,7 +3,7 @@
 // Renvoie aussi les obstacles (cercles) utilisés pour les collisions.
 
 import { creerModele } from '../modeles/formesProvisoires.js';
-import { hauteur, zoneA } from './terrain.js';
+import { hauteurAffichee as hauteur, zoneA } from './terrain.js';
 
 function hasard(n) {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;

@@ -25,6 +25,8 @@ export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineI
     inventaire: [{ outil: 'mains', niveau: 1 }],
     emplacementActif: 0,
     recharge: 0, // secondes restantes avant la prochaine action manuelle
+    rechargeMax: 0, // durée totale de la recharge en cours (pour la barre)
+    stats: { actionsManuelles: 0, ramasseManuel: 0 },
     dernierRamassage: null, // { quantite, gain, zone, ile } — lu par le rendu
   };
 }
@@ -65,4 +67,38 @@ export function stockInitialIle(ile, donnees = EQUILIBRAGE) {
 
 export function dechetsRestantsGlobal(etat, donnees = EQUILIBRAGE) {
   return donnees.totalDechets - etat.totalRamasse;
+}
+
+export function ileNettoyee(etat, ile) {
+  return restantIle(etat, ile) <= 0;
+}
+
+export function jeuTermine(etat, donnees = EQUILIBRAGE) {
+  return etat.totalRamasse >= donnees.totalDechets;
+}
+
+/** Fraction rechargée de l'outil, de 0 (vient de servir) à 1 (prêt). */
+export function fractionRecharge(etat) {
+  if (etat.recharge <= 0 || etat.rechargeMax <= 0) return 1;
+  return 1 - etat.recharge / etat.rechargeMax;
+}
+
+/** Résumé de progression lu par l'interface. */
+export function progression(etat, donnees = EQUILIBRAGE) {
+  const ile = etat.ileActuelle;
+  const initialIle = stockInitialIle(ile, donnees);
+  const restant = restantIle(etat, ile);
+  const zones = Object.entries(donnees.iles[ile].zones).map(([id, z]) => ({
+    id,
+    nom: z.nom,
+    restant: etat.iles[ile].zones[id].restant,
+    initial: z.stock,
+  }));
+  return {
+    total: donnees.totalDechets,
+    ramasses: etat.totalRamasse,
+    restants: dechetsRestantsGlobal(etat, donnees),
+    ile: { id: ile, nom: donnees.iles[ile].nom, restant, initial: initialIle, ramasses: initialIle - restant },
+    zones,
+  };
 }

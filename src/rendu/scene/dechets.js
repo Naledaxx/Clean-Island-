@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import { creerModele } from '../modeles/formesProvisoires.js';
-import { hauteur, zoneA } from './terrain.js';
+import { hauteurAffichee as hauteur, zoneA } from './terrain.js';
 
 const TYPES = ['dechet_bouteille', 'dechet_sac', 'dechet_canette', 'dechet_filet', 'dechet_bouchon'];
 const CELLULE = 4; // mètres
@@ -26,10 +26,18 @@ const POIDS_TYPES = {
 };
 const REAPPARITION_BASE = 90; // secondes avant qu'un nouveau déchet échoue au même endroit
 
+/** Hachage entier bien mélangé (FNV-1a + finalisation murmur3) → [0, 1). */
 function hash(a, b, c) {
-  let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 2147483647);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  let h = 2166136261;
+  h = Math.imul(h ^ a, 16777619);
+  h = Math.imul(h ^ b, 16777619);
+  h = Math.imul(h ^ c, 16777619);
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
 }
 
 function choisirType(zone, r) {

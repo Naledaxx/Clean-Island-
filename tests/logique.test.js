@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { creerEtatInitial, restantIle, stockInitialIle } from '../src/logique/etat.js';
+import {
+  creerEtatInitial, restantIle, stockInitialIle, progression, ileNettoyee, fractionRecharge, jeuTermine,
+} from '../src/logique/etat.js';
 import { appliquerAction } from '../src/logique/actions.js';
 import { creerRng } from '../src/logique/rng.js';
 import { formaterNombre, formaterPourcentage } from '../src/logique/format.js';
@@ -39,5 +41,48 @@ test('formatage des grands nombres et du pourcentage', () => {
   assert.equal(formaterNombre(999), '999');
   assert.equal(formaterNombre(1500), '1,50 K');
   assert.equal(formaterNombre(5_500_000_000), '5,50 Md');
+  assert.equal(formaterNombre(29_998), '29,99 K');
+  assert.equal(formaterNombre(5_499_999_999), '5,49 Md');
   assert.equal(formaterPourcentage(1, 5_500_000_000), '0,0000000182 %');
+});
+
+test('barre de recharge : 0 juste après une action, 1 quand l\'outil est prêt', () => {
+  let e = creerEtatInitial();
+  assert.equal(fractionRecharge(e), 1);
+  e = appliquerAction(e, { type: 'ramasser', zone: 'sable' });
+  assert.equal(fractionRecharge(e), 0);
+  e = appliquerAction(e, { type: 'tick', dt: 0.25 });
+  assert.equal(fractionRecharge(e), 0.5);
+});
+
+test('progression globale et par île', () => {
+  let e = creerEtatInitial();
+  e = appliquerAction(e, { type: 'ramasser', zone: 'dune' });
+  const p = progression(e);
+  assert.equal(p.ramasses, 1);
+  assert.equal(p.restants, 5_500_000_000 - 1);
+  assert.equal(p.ile.ramasses, 1);
+  assert.equal(p.zones.find((z) => z.id === 'dune').restant, 11_999);
+});
+
+test('une zone vide ne rapporte plus rien ; île nettoyée quand tout est vide', () => {
+  let e = creerEtatInitial();
+  for (const z of Object.values(e.iles.village.zones)) z.restant = 0;
+  e.iles.village.zones.sable.restant = 1;
+  e = appliquerAction(e, { type: 'ramasser', zone: 'sable' });
+  assert.equal(e.capsules, 1);
+  assert.equal(ileNettoyee(e, 'village'), true);
+  e = appliquerAction(e, { type: 'tick', dt: 1 });
+  const e2 = appliquerAction(e, { type: 'ramasser', zone: 'sable' });
+  assert.equal(e2.capsules, 1);
+  assert.equal(jeuTermine(e2), false);
+});
+
+test('les actions de développement sont refusées hors mode dev', () => {
+  const e = creerEtatInitial();
+  const refuse = appliquerAction(e, { type: 'dev_definirRestant', zone: 'sable', restant: 3 });
+  assert.equal(refuse.iles.village.zones.sable.restant, 30_000);
+  const accepte = appliquerAction(e, { type: 'dev_definirRestant', zone: 'sable', restant: 3 }, { dev: true });
+  assert.equal(accepte.iles.village.zones.sable.restant, 3);
+  assert.equal(accepte.totalRamasse, 29_997);
 });

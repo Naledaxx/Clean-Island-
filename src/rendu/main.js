@@ -9,7 +9,10 @@ import { creerDecor } from './scene/decor.js';
 import { creerJoueur } from './scene/joueur.js';
 import { creerDechets } from './scene/dechets.js';
 import { creerHud } from './ui/hud.js';
-import { outilActif, statsOutil, restantZone, stockInitialZone } from '../logique/etat.js';
+import {
+  outilActif, statsOutil, restantZone, stockInitialZone, ileNettoyee, jeuTermine,
+} from '../logique/etat.js';
+import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { formaterNombre } from '../logique/format.js';
 
 const qualite = (() => {
@@ -42,10 +45,28 @@ const joueur = creerJoueur(camera, canvas, obstacles);
 const dechets = creerDechets(scene, qualite);
 
 // ---------------------------------------------------------------- état
-const moteur = creerMoteur();
+const modeDev = Boolean(window.plateforme?.dev);
+const moteur = creerMoteur(undefined, { dev: modeDev });
 const hud = creerHud();
 hud.afficher(moteur.etat);
-moteur.abonner((etat) => hud.afficher(etat));
+moteur.abonner((etat, avant) => {
+  hud.afficher(etat);
+  if (etat.totalRamasse === avant.totalRamasse) return;
+  // Annonces : zone propre, île propre, fin du jeu.
+  const ile = etat.ileActuelle;
+  for (const [id, z] of Object.entries(etat.iles[ile].zones)) {
+    if (z.restant <= 0 && avant.iles[ile].zones[id].restant > 0) {
+      hud.annonce(`${EQUILIBRAGE.iles[ile].zones[id].nom} : zone propre !`);
+    }
+  }
+  if (ileNettoyee(etat, ile) && !ileNettoyee(avant, ile)) {
+    hud.annonce(`${EQUILIBRAGE.iles[ile].nom} est propre ! 🌊`);
+  }
+  if (jeuTermine(etat) && !jeuTermine(avant)) {
+    document.getElementById('fin').classList.remove('cache');
+    joueur.liberer();
+  }
+});
 
 function lectureZones(etat) {
   const densites = {}, restants = {};
@@ -62,7 +83,8 @@ const boutonJouer = document.getElementById('jouer');
 boutonJouer.addEventListener('click', () => joueur.verrouiller());
 document.addEventListener('pointerlockchange', () => {
   const enJeu = joueur.actif;
-  accueil.classList.toggle('cache', enJeu);
+  const fini = !document.getElementById('fin').classList.contains('cache');
+  accueil.classList.toggle('cache', enJeu || fini);
   if (!enJeu) boutonJouer.textContent = 'Reprendre';
 });
 
@@ -70,6 +92,7 @@ let cible = null;
 canvas.addEventListener('mousedown', (e) => {
   if (e.button !== 0) return;
   if (!joueur.actif) { joueur.verrouiller(); return; }
+  if (moteur.etat.recharge > 0) { hud.refus(); return; } // clic ignoré pendant la recharge
   if (!cible) return;
   const avant = moteur.etat;
   const apres = moteur.envoyer({ type: 'ramasser', zone: cible.zone });
@@ -104,5 +127,12 @@ function boucle(t) {
 }
 requestAnimationFrame(boucle);
 
-// Accès de débogage (lecture seule) pour les tests.
-window.__plagePropre = { get etat() { return moteur.etat; }, camera, joueur };
+// Accès de débogage pour les tests : lecture de l'état ; envoi d'actions
+// seulement en mode développeur (les actions dev_ sont refusées sinon).
+window.__plagePropre = {
+  get etat() { return moteur.etat; },
+  camera,
+  scene,
+  joueur,
+  envoyer: modeDev ? (a) => moteur.envoyer(a) : undefined,
+};

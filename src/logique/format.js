@@ -20,8 +20,11 @@ export function formaterNombre(n) {
   const a = Math.abs(n);
   for (const { v, s } of SUFFIXES) {
     if (a >= v) {
-      const x = a / v;
-      const dec = x >= 100 ? 1 : 2;
+      const dec = a / v >= 100 ? 1 : 2;
+      // Arrondi vers le bas : on n'affiche jamais plus que ce qu'on a
+      // (29 998 → « 29,99 K », pas « 30,00 K »).
+      const facteur = 10 ** dec;
+      const x = Math.floor((a / v) * facteur + 1e-9) / facteur;
       return `${signe}${virgule(x.toFixed(dec))} ${s}`;
     }
   }

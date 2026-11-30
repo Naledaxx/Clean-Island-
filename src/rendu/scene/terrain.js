@@ -60,9 +60,35 @@ const COULEURS = {
   fond: new THREE.Color('#c9b57c'),
 };
 
+// Grille du maillage affiché (renseignée par creerTerrain) : permet de poser
+// les objets exactement sur les triangles visibles, pas sur la courbe idéale.
+const grille = { segments: 0, taille: 0 };
+
+/** Hauteur du sol telle que DESSINÉE (interpolation sur les triangles du maillage). */
+export function hauteurAffichee(x, z) {
+  const { segments, taille } = grille;
+  if (!segments) return hauteur(x, z);
+  const pas = taille / segments;
+  const demi = taille / 2;
+  const fx = (x + demi) / pas, fz = (z + demi) / pas;
+  const ix = Math.floor(fx), iz = Math.floor(fz);
+  if (ix < 0 || iz < 0 || ix >= segments || iz >= segments) return hauteur(x, z);
+  const u = fx - ix, v = fz - iz;
+  const x0 = ix * pas - demi, z0 = iz * pas - demi;
+  const ha = hauteur(x0, z0); // (ix, iz)
+  const hb = hauteur(x0, z0 + pas); // (ix, iz+1)
+  const hc = hauteur(x0 + pas, z0 + pas); // (ix+1, iz+1)
+  const hd = hauteur(x0 + pas, z0); // (ix+1, iz)
+  // PlaneGeometry coupe chaque case par la diagonale b–d.
+  if (u + v <= 1) return ha + (hd - ha) * u + (hb - ha) * v;
+  return hc + (hb - hc) * (1 - u) + (hd - hc) * (1 - v);
+}
+
 export function creerTerrain(qualite = 'moyenne') {
   const segments = { basse: 70, moyenne: 110, haute: 150 }[qualite] ?? 110;
   const taille = 180;
+  grille.segments = segments;
+  grille.taille = taille;
   let geo = new THREE.PlaneGeometry(taille, taille, segments, segments);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
