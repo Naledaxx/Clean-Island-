@@ -60,7 +60,7 @@ const envoyer = (action) => moteur.envoyer(action);
 const hud = creerHud();
 const inventaire = creerInventaire({ envoyer });
 const boutique = creerBoutique({ envoyer, surFermeture: (reprendre) => fermerMenu(reprendre) });
-const retours = creerRetours({ audio, hud, particules, camera });
+const retours = creerRetours({ audio, hud, particules, camera, qualite });
 hud.afficher(moteur.etat);
 inventaire.afficher(moteur.etat);
 moteur.abonner((etat, avant, action) => {
@@ -124,6 +124,7 @@ for (const b of document.querySelectorAll('#qualite button')) {
     try { localStorage.setItem('pp-qualite', qualite); } catch { /* réglage non mémorisé */ }
     environnement.appliquerQualite(qualite);
     dechets.appliquerQualite(qualite);
+    retours.appliquerQualite(qualite);
     redimensionner();
     majBoutonsQualite();
   });
@@ -210,5 +211,7 @@ window.__plagePropre = {
   scene,
   joueur,
   audio: modeDev ? audio : undefined,
+  dechets: modeDev ? dechets : undefined,
+  retours: modeDev ? retours : undefined,
   envoyer: modeDev ? envoyer : undefined,
 };

@@ -9,9 +9,15 @@ import { PALETTE, COULEURS_DECHETS } from './theme.js';
 import { hauteur } from './scene/terrain.js';
 import { envolerVers, confettis, etincelles, flash } from './ui/effets.js';
 
-const MAX_VOLANTS = 6; // icônes qui volent vers l'inventaire par ramassage
+// Quantité d'effets selon la qualité graphique (les petits PC en font moins).
+const NIVEAUX_EFFETS = {
+  basse: { volants: 2, particules: 0.4, confettis: 0.4 },
+  moyenne: { volants: 6, particules: 1, confettis: 1 },
+  haute: { volants: 8, particules: 1.4, confettis: 1.3 },
+};
 
-export function creerRetours({ audio, hud, particules, camera }) {
+export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenne' }) {
+  let niveau = NIVEAUX_EFFETS[qualite] ?? NIVEAUX_EFFETS.moyenne;
   let dernierClic = null; // position du dernier clic de souris (étincelles d'achat)
   const v = new THREE.Vector3();
 
@@ -40,13 +46,17 @@ export function creerRetours({ audio, hud, particules, camera }) {
       const slot = document.querySelector('#inventaire .emplacement.actif');
       retires.forEach((d, i) => {
         const couleur = COULEURS_DECHETS[d.type] ?? PALETTE.blancCasse;
-        particules.emettre(d, [couleur, PALETTE.sable, PALETTE.sableClair], i === 0 ? 12 : 5);
-        if (i < MAX_VOLANTS) {
+        particules.emettre(d, [couleur, PALETTE.sable, PALETTE.sableClair], Math.round((i === 0 ? 12 : 5) * niveau.particules));
+        if (i < niveau.volants) {
           const e = versEcran(d);
           if (e.devant) envolerVers(e.x, e.y, slot, couleur, i * 45);
         }
       });
       hud.bulle(`+${formaterNombre(gain)}`);
+    },
+
+    appliquerQualite(q) {
+      niveau = NIVEAUX_EFFETS[q] ?? NIVEAUX_EFFETS.moyenne;
     },
 
     refus() {
@@ -72,7 +82,7 @@ export function creerRetours({ audio, hud, particules, camera }) {
         if (avant.valorisations.includes(id)) continue;
         const pal = EQUILIBRAGE.valorisations.find((x) => x.id === id);
         audio.jouer('palier');
-        confettis(70);
+        confettis(Math.round(70 * niveau.confettis));
         hud.annonce(`Nouveau palier : ${pal.nom} — gain × ${formaterDecimal(pal.multiplicateur)}`, { grande: true, icone: id });
       }
       // Zones et île nettoyées
@@ -86,7 +96,7 @@ export function creerRetours({ audio, hud, particules, camera }) {
       }
       if (ileNettoyee(etat, ile) && !ileNettoyee(avant, ile)) {
         audio.jouer('ile');
-        confettis(140);
+        confettis(Math.round(140 * niveau.confettis));
         hud.annonce(`${EQUILIBRAGE.iles[ile].nom} est propre !`, { grande: true, icone: 'ile' });
       }
     },

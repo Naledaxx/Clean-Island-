@@ -133,6 +133,18 @@ export function creerDechets(scene, qualite = 'moyenne') {
   const centre = new THREE.Vector2(0, 0);
 
   return {
+    /** Débogage (tests) : déchets visibles, à portée d'un point, et le plus proche. */
+    compter(position, portee) {
+      let n = 0, proches = 0, plusProche = null, dMin = Infinity;
+      for (const v of visibles.values()) {
+        n++;
+        const d = Math.hypot(v.x - position.x, v.z - position.z);
+        if (d <= portee) proches++;
+        if (d > 0.8 && d < dMin) { dMin = d; plusProche = { x: v.x, y: hauteur(v.x, v.z), z: v.z }; }
+      }
+      return { visibles: n, aPortee: proches, plusProche };
+    },
+
     /** Qualité graphique : rayon d'affichage des déchets et ombres portées. */
     appliquerQualite(q) {
       rayon = RAYONS[q] ?? 30;

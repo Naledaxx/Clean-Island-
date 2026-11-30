@@ -113,7 +113,7 @@ export function creerHud() {
       b.innerHTML = `${texte}${icone('capsule')}`;
       b.style.left = `${(Math.random() - 0.5) * 40}px`;
       el.bulles.appendChild(b);
-      setTimeout(() => b.remove(), 950);
+      setTimeout(() => b.remove(), 1150);
     },
 
     /** Annonce en haut de l'écran (au-dessus des menus). `grande` : moment fort. */

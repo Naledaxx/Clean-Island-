@@ -163,10 +163,19 @@ button.icone-seule .icone { width: 18px; height: 18px; }
 #bulles { position: absolute; left: 50%; top: 50%; }
 .bulle {
   position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 4px;
-  font-weight: 900; font-size: 20px; color: var(--accent); white-space: nowrap;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); animation: monter 0.9s var(--courbe) forwards;
+  font-weight: 900; font-size: 26px; color: var(--accent); white-space: nowrap;
+  -webkit-text-stroke: 1px rgba(60, 35, 0, 0.55);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 3px 8px rgba(0, 0, 0, 0.45);
+  animation: monter 1.1s var(--courbe) forwards;
 }
-@keyframes monter { from { opacity: 1; margin-top: -14px; } to { opacity: 0; margin-top: -72px; } }
+.bulle .icone { width: 22px; height: 22px; }
+@keyframes monter {
+  0% { opacity: 0; margin-top: -10px; transform: translate(-50%, -50%) scale(0.7); }
+  15% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  30% { transform: translate(-50%, -50%) scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; margin-top: -86px; transform: translate(-50%, -50%) scale(0.95); }
+}
 
 #annonces { position: absolute; top: 96px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .annonce {
@@ -340,10 +349,11 @@ button.icone-seule .icone { width: 18px; height: 18px; }
 /* ================================================================ EFFETS */
 /* Couche au-dessus des menus : annonces, confettis, objets qui volent. */
 #effets { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
-.vol-dechet { position: absolute; left: 0; top: 0; margin: -11px 0 0 -11px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)); }
-.vol-dechet .icone { width: 22px; height: 22px; display: block; }
+.vol-dechet { position: absolute; left: 0; top: 0; margin: -11px 0 0 -11px; will-change: transform, opacity; }
+.vol-dechet .icone .aplat { stroke: none; }
+.vol-dechet .icone { width: 22px; height: 22px; display: block; stroke: rgba(20, 30, 40, 0.75); }
 .vol-dechet .icone .aplat { fill-opacity: 0.85; }
-.confetti { position: absolute; left: 0; top: 0; width: 8px; height: 13px; border-radius: 2px; }
+.confetti { position: absolute; left: 0; top: 0; width: 8px; height: 13px; border-radius: 2px; will-change: transform, opacity; }
 .etincelle { position: absolute; left: 0; top: 0; margin: -8px 0 0 -8px; color: var(--accent); }
 .etincelle .icone { width: 16px; height: 16px; display: block; }
 .emplacement.recoit { animation: recoit 0.3s var(--courbe); }

@@ -120,6 +120,14 @@ temporaire), **succès** à débloquer.
   donnée de partie : elle ne va jamais dans la sauvegarde.
 - Sons et musique : emplacements prévus (ramassage, achat, mer, musique) avec réglage du
   volume ; fichiers **libres de droits ou créés par nous uniquement**.
+  - Les sons actuels sont créés par synthèse : `npm run sons` (script
+    `tools/generer-sons.mjs`) régénère `assets/sons/*.wav` à l'identique. Les
+    emplacements sont listés dans `src/rendu/audio.js` ; un fichier manquant = silence,
+    jamais de plantage. Tout son ajouté ou remplacé est noté dans CREDITS.md.
+  - Les volumes (général, effets, ambiance, musique) sont des réglages du PC
+    (localStorage), jamais dans la sauvegarde de partie.
+- Retours visuels et sonores : `src/rendu/retours.js` (lecture seule de l'état). Leur
+  quantité suit la qualité graphique.
 
 ## 10. Système de modèles 3D (pour les modèles Blender)
 
@@ -223,6 +231,7 @@ npm install        # dépendances
 npm run dev        # lancer le jeu (mode développeur : F12 outils, F3 débogage)
 npm test           # tests de la logique (Node, sans affichage)
 npm run dist       # créer le .exe Windows (electron-builder)
+npm run sons       # régénérer les sons (assets/sons/)
 ```
 
 ## 16. Arborescence
