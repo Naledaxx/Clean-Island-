@@ -108,11 +108,61 @@ export const EQUILIBRAGE = Object.freeze({
       description: 'Le label reconnu dans tout l\'archipel : tes matières valent de l\'or.' },
   ],
 
+  // --- Automatisation ------------------------------------------------------------
+  // Chaque article est une suite de paliers à prix fixes (niveau n = n-ième achat).
+  // Ce qui est ramassé va dans la RÉSERVE de l'île (bacs de tri), à vendre au
+  // kiosque comme les déchets portés par les objets. Réserve pleine = arrêt.
+  automatisation: {
+    benevoles: {
+      nom: 'Bénévoles', categorie: 'benevoles', modele: 'benevole',
+      description: 'Des jeunes du village rejoignent l\'association et ramassent avec toi.',
+      unite: 'bénévole',
+      cadence: 0.3, // déchets par seconde et par bénévole au travail
+      fatigue: { travail: 60, repos: 40 }, // secondes de travail, puis de repos (sans local)
+      niveaux: [{ prix: 120 }, { prix: 200 }, { prix: 320 }, { prix: 480 }, { prix: 700 },
+        { prix: 1_000 }, { prix: 1_400 }, { prix: 1_900 }, { prix: 2_600 }, { prix: 3_500 }],
+    },
+    local_repos: {
+      nom: 'Local de repos', categorie: 'benevoles', modele: 'local_repos',
+      description: 'Une cabane à l\'ombre avec de l\'eau fraîche : les bénévoles récupèrent plus vite.',
+      requiert: { benevoles: 1 },
+      niveaux: [{ prix: 400, repos: 24 }, { prix: 1_500, repos: 14 }, { prix: 5_000, repos: 7 }],
+    },
+    reserve: {
+      nom: 'Bacs de tri', categorie: 'reserve', modele: 'poubelle_tri',
+      description: 'La réserve de l\'île : ce que ramassent bénévoles et machines y attend la vente.',
+      capaciteDeBase: 150, // sans bacs de tri
+      niveaux: [{ prix: 250, capacite: 600 }, { prix: 1_200, capacite: 2_000 }, { prix: 5_000, capacite: 6_000 },
+        { prix: 15_000, capacite: 15_000 }],
+    },
+    aspirateur: {
+      nom: 'Aspirateur à plage', categorie: 'machines', modele: 'aspirateur_plage',
+      description: 'Il aspire bouchons et petits plastiques sans abîmer le sable.',
+      unite: 'aspirateur',
+      requiert: { benevoles: 3 },
+      cadence: 2.2, // déchets par seconde et par machine
+      entretien: 0.35, // capsules par seconde et par machine (carburant)
+      niveaux: [{ prix: 5_000 }, { prix: 8_000 }, { prix: 12_000 }, { prix: 17_000 }],
+    },
+    cribleuse: {
+      nom: 'Cribleuse', categorie: 'machines', modele: 'cribleuse',
+      description: 'Elle tamise toute la plage et sépare les déchets du sable.',
+      unite: 'cribleuse',
+      requiert: { benevoles: 6, aspirateur: 2 },
+      cadence: 7,
+      entretien: 1.2,
+      niveaux: [{ prix: 30_000 }, { prix: 48_000 }, { prix: 70_000 }],
+    },
+  },
+  // Chaque bénévole donne ce bonus de cadence aux catégories suivantes (machines…).
+  bonusBenevole: 0.03,
+
   // --- Shops : ce que vend chaque île ------------------------------------------
   boutiques: {
     village: {
       nom: 'Kiosque de la plage',
       outils: ['pince', 'gants', 'rateau', 'sac', 'filet'],
+      automatisation: ['benevoles', 'local_repos', 'reserve', 'aspirateur', 'cribleuse'],
     },
   },
 
@@ -122,6 +172,8 @@ export const EQUILIBRAGE = Object.freeze({
   iles: {
     village: {
       nom: 'Plage du village',
+      // Efficacité de l'automatisation sur cette île (1 = normale).
+      efficacite: { benevoles: 1, machines: 1 },
       zones: {
         sable: { nom: 'Sable', stock: 30_000 },
         dune: { nom: 'Dunes', stock: 12_000 },

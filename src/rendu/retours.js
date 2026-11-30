@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { ileNettoyee } from '../logique/etat.js';
+import { capaciteReserve } from '../logique/automatisation.js';
 import { formaterNombre, formaterDecimal } from '../logique/format.js';
 import { PALETTE, COULEURS_DECHETS } from './theme.js';
 import { hauteur } from './scene/terrain.js';
@@ -117,6 +118,22 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
         audio.jouer('ile');
         confettis(Math.round(140 * niveau.confettis));
         hud.annonce(`${EQUILIBRAGE.iles[ile].nom} est propre !`, { grande: true, icone: 'ile' });
+      }
+    },
+
+    /** Automatisation : prévient quand la réserve se remplit ou que les machines tombent en panne. */
+    automatisation(etat, avant) {
+      const ile = etat.ileActuelle;
+      const a = etat.iles[ile].auto, b = avant.iles[ile]?.auto;
+      if (!a || !b) return;
+      const cap = capaciteReserve(etat, ile);
+      if (a.reserve >= cap && b.reserve < cap) {
+        audio.jouer('refus', { volume: 0.5 });
+        hud.annonce('Réserve de l\'île pleine : vends au kiosque (B) pour relancer le ramassage', { alerte: true, icone: 'reserve' });
+      }
+      if (a.panne && !b.panne) {
+        audio.jouer('refus', { volume: 0.5 });
+        hud.annonce('Machines en panne : plus de capsules pour le carburant', { alerte: true, icone: 'carburant' });
       }
     },
 

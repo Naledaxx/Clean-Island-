@@ -5,6 +5,7 @@
 
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { creerRng } from './rng.js';
+import { avancerAutomatisation, prochainNiveauAuto, prerequisManquants } from './automatisation.js';
 import {
   outilActif, statsOutil, multiplicateurGain, bonusZone, boutiqueIle, prochaineValorisation, inventairePlein,
   placeRestante,
@@ -29,10 +30,11 @@ function encaisser(etat, quantite, donnees) {
 }
 
 const GESTIONNAIRES = {
-  tick(etat, { dt }) {
+  tick(etat, { dt }, { donnees }) {
     if (!(dt > 0)) return etat;
     etat.temps += dt;
     etat.recharge = Math.max(0, etat.recharge - dt);
+    avancerAutomatisation(etat, dt, donnees);
     return etat;
   },
 
@@ -62,13 +64,15 @@ const GESTIONNAIRES = {
     return etat;
   },
 
-  /** Vend au kiosque de l'île tous les déchets portés par l'inventaire. */
+  /** Vend au kiosque de l'île les déchets portés par l'inventaire et la réserve de l'île. */
   vendre(etat, _action, { donnees }) {
     if (!boutiqueIle(etat.ileActuelle, donnees)) return etat;
-    const quantite = etat.inventaire.reduce((s, o) => s + (o.charge ?? 0), 0);
+    const auto = etat.iles[etat.ileActuelle].auto;
+    const quantite = etat.inventaire.reduce((s, o) => s + (o.charge ?? 0), 0) + (auto?.reserve ?? 0);
     if (quantite <= 0) return etat;
     const gain = encaisser(etat, quantite, donnees);
     for (const o of etat.inventaire) o.charge = 0;
+    if (auto) auto.reserve = 0;
     etat.derniereVente = { quantite, gain, temps: etat.temps };
     return etat;
   },
@@ -132,6 +136,18 @@ const GESTIONNAIRES = {
   dev_remplirObjet(etat, _a, { dev, donnees }) {
     const objet = outilActif(etat);
     if (dev && objet) objet.charge = statsOutil(objet, donnees)?.capacite ?? 0;
+    return etat;
+  },
+
+  /** Achète le niveau suivant d'un article d'automatisation sur l'île actuelle. */
+  acheterAutomatisation(etat, { id }, { donnees }) {
+    const ile = etat.ileActuelle;
+    if (!boutiqueIle(ile, donnees)?.automatisation?.includes(id)) return etat;
+    const suivant = prochainNiveauAuto(etat, ile, id, donnees);
+    if (!suivant) return etat;
+    if (Object.keys(prerequisManquants(etat, ile, id, donnees)).length) return etat;
+    if (!payer(etat, suivant.prix)) return etat;
+    etat.iles[ile].auto.niveaux[id] = suivant.niveau;
     return etat;
   },
 

@@ -1,7 +1,8 @@
 // Interface par-dessus la vue 3D. Lit l'état, ne le modifie jamais.
 
 import { formaterNombre, formaterEntier, formaterPourcentage } from '../../logique/format.js';
-import { progression, fractionRecharge, chargeTotale } from '../../logique/etat.js';
+import { progression, fractionRecharge, aVendre } from '../../logique/etat.js';
+import { capaciteReserve, dureeRepos } from '../../logique/automatisation.js';
 import { icone } from './icones.js';
 
 const $ = (id) => document.getElementById(id);
@@ -29,6 +30,8 @@ export function creerHud() {
     capsules: $('capsules'),
     capsulesBoite: $('capsules-boite'),
     portes: $('portes'),
+    autoBoite: $('auto-boite'),
+    autoTexte: $('auto-texte'),
     ileNom: $('ile-nom'),
     ilePourcent: $('ile-pourcent'),
     ileBarre: $('ile-barre'),
@@ -68,7 +71,21 @@ export function creerHud() {
         el.capsulesBoite.classList.add('gagne');
       }
       capsulesAvant = etat.capsules;
-      ecrire(el.portes, 'texte', formaterNombre(chargeTotale(etat)));
+      ecrire(el.portes, 'texte', formaterNombre(aVendre(etat)));
+
+      // Association (bénévoles, machines, réserve de l'île), dès le premier achat
+      const auto = etat.iles[etat.ileActuelle].auto;
+      const nb = auto.niveaux.benevoles ?? 0;
+      el.autoBoite.classList.toggle('cache', nb === 0);
+      if (nb > 0) {
+        const cap = capaciteReserve(etat, etat.ileActuelle);
+        const etatB = auto.enRepos
+          ? `<span class="repos">au repos ${Math.ceil((1 - auto.energie) * dureeRepos(etat, etat.ileActuelle))} s</span>`
+          : 'au travail';
+        const alerte = auto.reserve >= cap ? ' · <span class="alerte">réserve pleine</span>'
+          : auto.panne ? ' · <span class="alerte">machines en panne</span>' : '';
+        ecrire(el.autoTexte, 'html', `${nb} bénévole${nb >= 2 ? 's' : ''} ${etatB} · réserve ${formaterNombre(auto.reserve)}/${formaterNombre(cap)}${alerte}`);
+      }
 
       // Île actuelle
       ecrire(el.ileNom, 'texte', p.ile.nom);

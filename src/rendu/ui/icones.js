@@ -27,6 +27,15 @@ const DESSINS = {
   contrat_usine: `<path d="M6 2.5h9l4 4v15H6z" ${A}/><path d="M6 2.5h9l4 4v15H6zM15 2.5v4h4M9 9h6M9 12.5h7"/><circle cx="12.5" cy="17" r="2.2"/><path d="M11 19l-1 2.5M14 19l1 2.5"/>`,
   label_ecologique: `<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15z" ${A}/><path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15zM5 19l8-8"/>`,
 
+  // ---- Automatisation ----
+  benevoles: `<circle cx="9" cy="6.5" r="3" ${A}/><circle cx="9" cy="6.5" r="3"/><path d="M3.5 21v-3.5A5.5 5.5 0 0 1 9 12a5.5 5.5 0 0 1 5.5 5.5V21" ${A}/><path d="M3.5 21v-3.5A5.5 5.5 0 0 1 9 12a5.5 5.5 0 0 1 5.5 5.5V21"/><circle cx="17" cy="8" r="2.3"/><path d="M16.5 12.5a4.5 4.5 0 0 1 4.5 4.5v4"/>`,
+  local_repos: `<path d="M3 11l9-7 9 7" /><path d="M5 10v11h14V10" ${A}/><path d="M5 10v11h14V10M9.5 21v-5h5v5"/><path d="M16 4.5V7"/>`,
+  reserve: `<path d="M4 8h16l-1.5 12.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5z" ${A}/><path d="M4 8h16l-1.5 12.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5zM2.5 8h19M9 4h6v4M9.5 12v6M14.5 12v6"/>`,
+  aspirateur: `<circle cx="7" cy="18.5" r="2.5"/><circle cx="17" cy="18.5" r="2.5"/><rect x="5" y="9" width="11" height="7" rx="2" ${A}/><rect x="5" y="9" width="11" height="7" rx="2"/><path d="M16 12h3l2 4M9 9V5h6"/>`,
+  cribleuse: `<circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><rect x="3" y="8" width="18" height="7" rx="1.5" ${A}/><rect x="3" y="8" width="18" height="7" rx="1.5"/><path d="M7 8v7M11 8v7M15 8v7M19 8v7"/>`,
+  carburant: `<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16" ${A}/><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M8 7h4M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/>`,
+  energie: `<path d="M13 2L4 14h7l-1 8 9-12h-7z" ${A}/><path d="M13 2L4 14h7l-1 8 9-12h-7z"/>`,
+
   // ---- Interface ----
   fermer: `<path d="M6 6l12 12M18 6L6 18"/>`,
   verrou: `<rect x="5" y="10.5" width="14" height="10.5" rx="2" ${A}/><rect x="5" y="10.5" width="14" height="10.5" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3M12 14.5v3"/>`,

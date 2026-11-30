@@ -186,6 +186,35 @@ export function creerDechets(scene, qualite = 'moyenne') {
     },
 
     /**
+     * Fait disparaître jusqu'à `n` déchets visibles près d'un point (bénévoles, machines).
+     * Renvoie les déchets retirés ({ x, y, z, type }).
+     */
+    retirerPres(position, rayonMax, n, densite, maintenant) {
+      const delai = REAPPARITION_BASE / Math.max(densite, 0.05);
+      const proches = [...visibles.entries()]
+        .map(([cle, v]) => [cle, v, (v.x - position.x) ** 2 + (v.z - position.z) ** 2])
+        .filter(([, , d2]) => d2 < rayonMax * rayonMax)
+        .sort((a, b) => a[2] - b[2])
+        .slice(0, n);
+      for (const [cle] of proches) {
+        ramasses.set(cle, maintenant + delai * (0.8 + Math.random() * 0.4));
+        visibles.delete(cle);
+      }
+      if (proches.length) sale = true;
+      return proches.map(([, v]) => ({ x: v.x, y: hauteur(v.x, v.z), z: v.z, type: v.type }));
+    },
+
+    /** Déchet visible le plus proche d'un point (pour guider un bénévole), ou null. */
+    plusProcheDe(position, rayonMax) {
+      let meilleur = null, dMin = rayonMax * rayonMax;
+      for (const v of visibles.values()) {
+        const d2 = (v.x - position.x) ** 2 + (v.z - position.z) ** 2;
+        if (d2 < dMin) { dMin = d2; meilleur = v; }
+      }
+      return meilleur;
+    },
+
+    /**
      * Fait disparaître le déchet visé + (quantite - 1) voisins de la même zone.
      * Renvoie les déchets retirés ({ x, y, z, type }) pour les effets visuels.
      */

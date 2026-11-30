@@ -426,3 +426,23 @@ body:not(.mode-dev) .dev-seulement { display: none; }
 .vente-texte .prix { font-size: 16px; color: var(--accent); }
 #vente-bouton { padding: 9px 22px; font-size: 15px; }
 .vente.vide { opacity: 0.7; }
+
+/* ---- Automatisation ---- */
+#auto-boite { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 9px; border-radius: 99px; font-size: var(--taille-s); font-weight: 700; }
+#auto-boite.cache { display: none; }
+#auto-boite .icone { width: 18px; height: 18px; color: var(--vert); }
+#auto-boite .repos { color: var(--accent); }
+#auto-boite .alerte { color: var(--rouge); font-weight: 900; }
+
+.statut-auto {
+  grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;
+  padding: 12px; border-radius: var(--rayon); background: rgba(0, 0, 0, 0.2);
+}
+.statut-auto .bloc { display: flex; flex-direction: column; gap: 4px; }
+.statut-auto .titre-bloc { display: flex; align-items: center; gap: 6px; font-weight: 800; }
+.statut-auto .titre-bloc .icone { color: var(--bleu); }
+.statut-auto .valeur { font-size: 18px; font-weight: 900; }
+.statut-auto .barre { height: 5px; }
+.statut-auto .alerte { color: var(--rouge); font-weight: 800; }
+.statut-auto .ok { color: var(--vert); font-weight: 800; }
+.statut-auto .attente { color: var(--accent); font-weight: 800; }

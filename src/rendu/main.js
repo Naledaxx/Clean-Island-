@@ -12,6 +12,7 @@ import { creerDecor } from './scene/decor.js';
 import { creerJoueur } from './scene/joueur.js';
 import { creerDechets } from './scene/dechets.js';
 import { creerParticules } from './scene/particules.js';
+import { creerAutomatisationVisible } from './scene/automatisation.js';
 import { creerAudio } from './audio.js';
 import { creerRetours } from './retours.js';
 import { creerGalerie } from './dev/galerie.js';
@@ -52,10 +53,11 @@ await prechargerModeles();
 
 scene.add(creerTerrain(qualite));
 const environnement = creerEnvironnement(scene, renderer, qualite);
-const { obstacles } = creerDecor(scene);
-const joueur = creerJoueur(camera, canvas, obstacles);
+const decor = creerDecor(scene);
+const joueur = creerJoueur(camera, canvas, decor.obstacles);
 const dechets = creerDechets(scene, qualite);
 const particules = creerParticules(scene);
+const automatisationVisible = creerAutomatisationVisible(scene, decor, dechets);
 const audio = creerAudio();
 
 // ---------------------------------------------------------------- état
@@ -72,7 +74,8 @@ moteur.abonner((etat, avant, action) => {
   hud.afficher(etat);
   inventaire.afficher(etat);
   boutique.afficher(etat);
-  if (action.type !== 'tick') retours.changement(etat, avant); // le temps seul ne déclenche aucun effet
+  if (action.type !== 'tick') retours.changement(etat, avant); // achats, ventes, paliers…
+  else retours.automatisation(etat, avant); // réserve pleine, panne
   if (jeuTermine(etat) && !jeuTermine(avant)) {
     document.getElementById('fin').classList.remove('cache');
     joueur.liberer();
@@ -222,6 +225,7 @@ function boucle(t) {
   cible = joueur.actif && stats ? dechets.viser(camera, stats.portee) : null;
   hud.cible(Boolean(cible));
 
+  automatisationVisible.mettreAJour(etat, dt, horloge.getElapsed());
   particules.mettreAJour(dt);
   retours.ambiance(joueur.position, joueur.actif);
   environnement.mettreAJour(dt, joueur.position);
@@ -242,5 +246,6 @@ window.__plagePropre = {
   dechets: modeDev ? dechets : undefined,
   retours: modeDev ? retours : undefined,
   galerie: galerie ?? undefined,
+  automatisation: modeDev ? automatisationVisible : undefined,
   envoyer: modeDev ? envoyer : undefined,
 };

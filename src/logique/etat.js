@@ -2,8 +2,9 @@
 // L'état est un objet JSON pur : pas de classes, pas de fonctions, pas de Map.
 
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
+import { creerAutomatisation } from './automatisation.js';
 
-export const VERSION_ETAT = 2; // 2 : déchets portés par objet, vente au kiosque
+export const VERSION_ETAT = 3; // 2 : déchets portés par objet ; 3 : automatisation par île
 
 export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineInitiale) {
   const iles = {};
@@ -12,7 +13,7 @@ export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineI
     for (const [idZone, zone] of Object.entries(ile.zones)) {
       zones[idZone] = { restant: zone.stock };
     }
-    iles[idIle] = { decouverte: idIle === donnees.ileDepart, zones };
+    iles[idIle] = { decouverte: idIle === donnees.ileDepart, zones, auto: creerAutomatisation(donnees) };
   }
   return {
     version: VERSION_ETAT,
@@ -105,8 +106,18 @@ export function chargeTotale(etat) {
   return etat.inventaire.reduce((s, o) => s + (o.charge ?? 0), 0);
 }
 
+/** Déchets de la réserve de l'île (ramassés par bénévoles et machines), à vendre. */
+export function reserveIle(etat, ile = etat.ileActuelle) {
+  return etat.iles[ile]?.auto?.reserve ?? 0;
+}
+
+/** Tout ce qui peut être vendu maintenant au kiosque : objets portés + réserve de l'île. */
+export function aVendre(etat) {
+  return chargeTotale(etat) + reserveIle(etat);
+}
+
 /** Capsules que rapporterait la vente de `quantite` déchets maintenant. */
-export function valeurVente(etat, quantite = chargeTotale(etat), donnees = EQUILIBRAGE) {
+export function valeurVente(etat, quantite = aVendre(etat), donnees = EQUILIBRAGE) {
   return quantite * multiplicateurGain(etat, donnees);
 }
 
