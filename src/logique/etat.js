@@ -32,6 +32,7 @@ export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineI
     stats: { actionsManuelles: 0, ramasseManuel: 0, capsulesDepensees: 0, achats: 0, vendus: 0, capsulesGagnees: 0 },
     dernierRamassage: null, // { quantite, zone, ile, temps } — lu par le rendu
     derniereVente: null, // { quantite, gain, temps } — lu par le rendu
+    dernierRattrapage: null, // { secondes, ramasse, carburant } — progression hors ligne
   };
 }
 

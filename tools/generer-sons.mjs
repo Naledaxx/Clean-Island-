@@ -1,4 +1,4 @@
-// Génère les sons de Plage Propre par synthèse (créés pour le projet).
+// Génère les sons de Clean Island par synthèse (créés pour le projet).
 // Usage : npm run sons   →   écrit assets/sons/*.wav
 // Déterministe : le bruit vient d'un générateur à graine, les fichiers sont
 // identiques à chaque génération. Pour remplacer un son par un autre fichier

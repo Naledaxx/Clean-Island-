@@ -1,11 +1,11 @@
 {
-  "name": "plage-propre",
-  "productName": "Plage Propre",
+  "name": "clean-island",
+  "productName": "Clean Island",
   "version": "0.1.0",
   "description": "Jeu incrémental de nettoyage de plages en 3D",
   "main": "src/electron/main.cjs",
   "type": "module",
-  "author": "Plage Propre",
+  "author": "Clean Island",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {

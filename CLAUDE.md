@@ -1,6 +1,9 @@
-# Plage Propre — règles du projet
+# Clean Island — règles du projet
 
 Jeu incrémental de nettoyage en 3D, application Windows (.exe) de bureau.
+**Nom du jeu : « Clean Island »** *(décision de l'utilisateur du 30/11/2026 ; ancien nom
+« Plage Propre »). Les textes du jeu restent en français. Les anciennes sauvegardes au
+format `plage-propre` restent lisibles.*
 Technologies : **Electron + Three.js**, JavaScript pur, **sans framework d'interface**.
 Tout le jeu (textes, interface, noms) est **en français**.
 
@@ -11,8 +14,8 @@ Tout le jeu (textes, interface, noms) est **en français**.
 - Le joueur est un jeune qui ramasse des déchets sur une petite plage, vue à la
   **première personne**.
 - Petit à petit : il crée une association, achète de meilleurs outils, embauche des
-  bénévoles, achète des machines, puis voyage en bateau sur un archipel pour nettoyer
-  toutes les îles et l'océan.
+  bénévoles, achète des machines, puis voyage en bateau vers deux autres îles (la
+  dernière, gigantesque, à plusieurs biomes) pour tout nettoyer.
 - Progression **en ligne droite** : **PAS de système de prestige**. Le jeu a une
   **vraie fin**. Durée visée : **environ 20 heures** de jeu.
 - Ton **positif et écologique**.
@@ -253,6 +256,18 @@ Règles :
 - Sauvegarde automatique dans un fichier du dossier de données de l'application
   (`app.getPath('userData')`), avec **copie de secours**, plus export/import.
 - Progression hors ligne **avec plafond**, en tenant compte de toutes les îles.
+- Mise en œuvre (étape 5) :
+  - `src/logique/sauvegarde.js` (pur) : `serialiser`, `relire` (vérifie, complète une
+    sauvegarde ancienne ou abîmée avec des valeurs sûres, messages d'erreur en
+    français), `dureeHorsLigne` ; action `rattraper` (plafond et pas dans
+    `equilibrage.js` → `horsLigne`). Format `clean-island` (ancien `plage-propre` accepté).
+  - Electron (`main.cjs`) : `sauvegarde.json` + `sauvegarde-secours.json` dans `userData`,
+    écriture atomique, export/import par boîtes de dialogue. Variable
+    `PLAGE_PROPRE_DONNEES` = dossier de données séparé pour les tests automatiques.
+  - Navigateur (le jeu peut aussi tourner dans un navigateur via un petit serveur
+    local) : `src/rendu/stockage.js` utilise le stockage local du navigateur, avec copie
+    de secours, export par téléchargement et import par choix de fichier.
+  - Sauvegarde automatique toutes les 30 s, 2 s après chaque achat/vente, en quittant.
 - `npm run dev` : lancement en développement. `npm run dist` : création du .exe Windows
   avec electron-builder. Fenêtre propre (nom, icône), **outils de développement
   désactivés dans la version finale**.

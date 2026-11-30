@@ -452,3 +452,13 @@ body:not(.mode-dev) .dev-seulement { display: none; }
 }
 .info-bloquee > .icone { width: 34px; height: 34px; color: var(--accent); }
 .info-bloquee p { margin: 4px 0 0; color: var(--texte-doux); }
+
+/* ---- Sauvegarde (écran d'accueil / pause) ---- */
+.bienvenue { margin: -8px 0 16px; padding: 10px 14px; border-radius: var(--rayon); background: rgba(95, 211, 141, 0.15); border: 1px solid rgba(95, 211, 141, 0.4); text-align: left; line-height: 1.45; }
+.bienvenue.cache { display: none; }
+.partie { display: flex; flex-direction: column; gap: 6px; align-items: center; margin-top: 14px; }
+.partie .boutons { display: flex; gap: 6px; }
+.partie button { font-size: var(--taille-s); padding: 6px 12px; }
+.partie button.confirmer { background: var(--rouge); color: var(--texte); }
+.partie .alerte { color: var(--rouge); font-weight: 800; }
+#partie-etat { max-width: 400px; overflow-wrap: anywhere; }

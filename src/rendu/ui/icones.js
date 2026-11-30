@@ -1,4 +1,4 @@
-// Jeu d'icônes de l'interface : SVG 24×24 dessinés pour Plage Propre
+// Jeu d'icônes de l'interface : SVG 24×24 dessinés pour Clean Island
 // (création originale, voir CREDITS.md). Style unique : trait arrondi de 2 px
 // en `currentColor` + aplat léger (classe .aplat), pour une lecture cohérente.
 // Purement visuel : la logique ne connaît que les identifiants.

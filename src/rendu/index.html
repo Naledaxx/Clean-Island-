@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self' 'sha256-pk/kcudWY92QDcPpO1XEspxbBaoExx4yfQ8k/G/zRqU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' file: blob: data:">
-  <title>Plage Propre</title>
+  <title>Clean Island</title>
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
     { "imports": { "three": "../../node_modules/three/build/three.module.js",
@@ -65,8 +65,9 @@
 
   <div id="accueil" class="ecran">
     <div class="carte-ecran">
-      <h1>Plage Propre</h1>
+      <h1>Clean Island</h1>
       <p class="sous-titre">Chaque déchet compte. Rends sa plage au village&nbsp;!</p>
+      <p id="bienvenue" class="bienvenue cache"></p>
       <button id="jouer">Cliquer pour jouer</button>
       <div id="qualite" class="choix-qualite">
         <span class="petit"><span data-icone="qualite"></span>Qualité</span>
@@ -80,6 +81,15 @@
         <label>Effets<input type="range" min="0" max="100" data-canal="effets"></label>
         <label>Ambiance<input type="range" min="0" max="100" data-canal="ambiance"></label>
         <label data-infobulle="Emplacement prévu : aucune musique pour l'instant.">Musique<input type="range" min="0" max="100" data-canal="musique"></label>
+      </div>
+      <div id="partie" class="partie">
+        <span id="partie-etat" class="petit"></span>
+        <div class="boutons">
+          <button class="secondaire" id="exporter" data-infobulle="Enregistrer une copie de ta partie dans un fichier .json">Exporter</button>
+          <button class="secondaire" id="importer" data-infobulle="Reprendre une partie depuis un fichier exporté">Importer</button>
+          <button class="secondaire" id="nouvelle" data-infobulle="Effacer la partie et tout recommencer">Nouvelle partie</button>
+        </div>
+        <span id="partie-message" class="petit"></span>
       </div>
       <ul class="aide">
         <li><kbd>Souris</kbd> regarder</li>

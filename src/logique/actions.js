@@ -64,6 +64,24 @@ const GESTIONNAIRES = {
     return etat;
   },
 
+  /**
+   * Rattrape un temps d'absence (progression hors ligne) : l'automatisation de toutes
+   * les îles travaille pendant `secondes` (déjà plafonnées par l'appelant), par étapes.
+   */
+  rattraper(etat, { secondes }, ctx) {
+    const total = Math.min(Math.max(0, Number(secondes) || 0), ctx.donnees.horsLigne.plafondHeures * 3600);
+    if (total <= 0) return etat;
+    const ramasseAvant = etat.totalRamasse, depenseAvant = etat.stats.capsulesDepensees;
+    const pas = ctx.donnees.horsLigne.pas;
+    for (let t = 0; t < total; t += pas) GESTIONNAIRES.tick(etat, { dt: Math.min(pas, total - t) }, ctx);
+    etat.dernierRattrapage = {
+      secondes: total,
+      ramasse: etat.totalRamasse - ramasseAvant,
+      carburant: etat.stats.capsulesDepensees - depenseAvant,
+    };
+    return etat;
+  },
+
   /** Vend au kiosque de l'île les déchets portés par l'inventaire et la réserve de l'île. */
   vendre(etat, _action, { donnees }) {
     if (!boutiqueIle(etat.ileActuelle, donnees)) return etat;

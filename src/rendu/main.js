@@ -19,6 +19,8 @@ import { creerGalerie } from './dev/galerie.js';
 import { creerHud } from './ui/hud.js';
 import { creerInventaire } from './ui/inventaire.js';
 import { creerBoutique } from './ui/boutique.js';
+import { creerStockage } from './stockage.js';
+import { chargerPartie, brancherPartie } from './ui/partie.js';
 import { outilActif, statsOutil, restantZone, stockInitialZone, jeuTermine, placeRestante } from '../logique/etat.js';
 
 appliquerThemeCss();
@@ -62,7 +64,10 @@ const audio = creerAudio();
 
 // ---------------------------------------------------------------- état
 const modeDev = Boolean(window.plateforme?.dev);
-const moteur = creerMoteur(undefined, { dev: modeDev });
+// Sauvegarde : fichier (Electron) ou stockage du navigateur ; copie de secours si besoin.
+const stockage = creerStockage();
+const partieChargee = await chargerPartie(stockage);
+const moteur = creerMoteur(partieChargee.etat ?? undefined, { dev: modeDev });
 const envoyer = (action) => moteur.envoyer(action);
 const hud = creerHud();
 const inventaire = creerInventaire({ envoyer });
@@ -235,6 +240,10 @@ function boucle(t) {
 }
 requestAnimationFrame(boucle);
 
+// Sauvegarde automatique, export / import / nouvelle partie, progression hors ligne.
+const partie = brancherPartie({ moteur, stockage });
+partie.rattraper(partieChargee.enregistreLe, partieChargee.avertissement);
+
 // Accès de débogage pour les tests : lecture de l'état ; envoi d'actions
 // seulement en mode développeur (les actions dev_ sont refusées sinon).
 window.__plagePropre = {
@@ -248,4 +257,5 @@ window.__plagePropre = {
   galerie: galerie ?? undefined,
   automatisation: modeDev ? automatisationVisible : undefined,
   envoyer: modeDev ? envoyer : undefined,
+  sauvegarder: modeDev ? () => partie.sauvegarder() : undefined,
 };

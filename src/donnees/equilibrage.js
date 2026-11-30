@@ -1,5 +1,5 @@
 // ============================================================================
-// Plage Propre — FICHIER UNIQUE D'ÉQUILIBRAGE
+// Clean Island — FICHIER UNIQUE D'ÉQUILIBRAGE
 // Toutes les valeurs de jeu (coûts, fourchettes, délais, cadences,
 // multiplicateurs, stocks par île, distances, secrets) vivent ici et nulle part
 // ailleurs. La logique et le rendu lisent ce fichier ; ils ne le modifient pas.
@@ -11,6 +11,13 @@ export const EQUILIBRAGE = Object.freeze({
 
   // Graine par défaut d'une nouvelle partie (le générateur est déterministe).
   graineInitiale: 20260601,
+
+  // --- Progression hors ligne ---------------------------------------------------
+  // Le temps d'absence est rattrapé (automatisation de toutes les îles), plafonné.
+  horsLigne: {
+    plafondHeures: 8, // au-delà, l'association s'est arrêtée
+    pas: 30, // secondes simulées par étape (précision du rattrapage)
+  },
 
   // --- Inventaire -----------------------------------------------------------
   emplacementsInventaire: 5,
