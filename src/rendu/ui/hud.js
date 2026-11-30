@@ -2,6 +2,7 @@
 
 import { formaterNombre, formaterEntier, formaterPourcentage } from '../../logique/format.js';
 import { progression, fractionRecharge } from '../../logique/etat.js';
+import { icone } from './icones.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -13,6 +14,7 @@ function creerEcrivain() {
     if (cache.get(cle) === valeur) return;
     cache.set(cle, valeur);
     if (prop === 'texte') el.textContent = valeur;
+    else if (prop === 'html') el.innerHTML = valeur;
     else el.style[prop] = valeur;
   };
 }
@@ -25,12 +27,13 @@ export function creerHud() {
   const ecrire = creerEcrivain();
   const el = {
     capsules: $('capsules'),
+    capsulesBoite: $('capsules-boite'),
     ileNom: $('ile-nom'),
     ilePourcent: $('ile-pourcent'),
     ileBarre: $('ile-barre'),
-    ileDetail: $('ile-detail'),
     zones: $('zones'),
     globalRestants: $('global-restants'),
+    globalBarre: $('global-barre'),
     globalPourcent: $('global-pourcent'),
     globalRamasses: $('global-ramasses'),
     viseur: $('viseur'),
@@ -40,6 +43,7 @@ export function creerHud() {
     annonces: $('annonces'),
   };
   const zonesEl = new Map();
+  let capsulesAvant = null;
 
   function zoneElement(z) {
     if (!zonesEl.has(z.id)) {
@@ -57,27 +61,33 @@ export function creerHud() {
       const p = progression(etat);
 
       ecrire(el.capsules, 'texte', formaterNombre(etat.capsules));
+      if (capsulesAvant !== null && etat.capsules > capsulesAvant) {
+        el.capsulesBoite.classList.remove('gagne');
+        void el.capsulesBoite.offsetWidth; // relance la petite animation
+        el.capsulesBoite.classList.add('gagne');
+      }
+      capsulesAvant = etat.capsules;
 
       // Île actuelle
       ecrire(el.ileNom, 'texte', p.ile.nom);
-      ecrire(el.ilePourcent, 'texte', formaterPourcentage(p.ile.ramasses, p.ile.initial, 3));
+      ecrire(el.ilePourcent, 'texte', p.ile.restant > 0
+        ? `${formaterNombre(p.ile.restant)} restants · ${formaterPourcentage(p.ile.ramasses, p.ile.initial, 2)}`
+        : 'Île propre !');
       ecrire(el.ileBarre, 'width', `${(p.ile.ramasses / Math.max(1, p.ile.initial)) * 100}%`);
-      ecrire(el.ileDetail, 'texte', p.ile.restant > 0
-        ? `${formaterEntier(p.ile.restant)} ${pluriel(p.ile.restant, 'déchet')} sur l'île`
-        : 'Île nettoyée ✔');
       for (const z of p.zones) {
         const ze = zoneElement(z);
-        const t = `${z.nom} ${z.restant > 0 ? formaterNombre(z.restant) : '✔'}`;
+        const t = `${z.nom} ${z.restant > 0 ? formaterNombre(z.restant) : 'propre'}`;
         if (ze.texte.textContent !== t) ze.texte.textContent = t;
         ze.barre.style.width = `${((z.initial - z.restant) / Math.max(1, z.initial)) * 100}%`;
         ze.div.classList.toggle('propre', z.restant <= 0);
       }
 
       // Progression globale
-      ecrire(el.globalRestants, 'texte', formaterNombre(p.restants));
+      ecrire(el.globalRestants, 'html', `${formaterNombre(p.restants)} <small>déchets restants</small>`);
+      ecrire(el.globalBarre, 'width', `${(p.ramasses / p.total) * 100}%`);
       ecrire(el.globalPourcent, 'texte', `${formaterPourcentage(p.ramasses, p.total, 10)} ramassés`);
       ecrire(el.globalRamasses, 'texte',
-        `${formaterEntier(p.ramasses)} ${pluriel(p.ramasses, 'déchet')} ${pluriel(p.ramasses, 'ramassé')} au total`);
+        `${formaterEntier(p.ramasses)} ${pluriel(p.ramasses, 'déchet')} ${pluriel(p.ramasses, 'ramassé')}`);
 
       // Recharge
       const f = fractionRecharge(etat);
@@ -96,10 +106,11 @@ export function creerHud() {
       el.recharge.classList.add('refus');
     },
 
+    /** « +X » qui monte depuis le viseur, avec l'icône des capsules. */
     bulle(texte) {
       const b = document.createElement('div');
       b.className = 'bulle';
-      b.textContent = texte;
+      b.innerHTML = `${texte}${icone('capsule')}`;
       b.style.left = `${(Math.random() - 0.5) * 40}px`;
       el.bulles.appendChild(b);
       setTimeout(() => b.remove(), 950);
@@ -108,7 +119,8 @@ export function creerHud() {
     annonce(texte) {
       const a = document.createElement('div');
       a.className = 'annonce';
-      a.textContent = texte;
+      a.innerHTML = icone('etoile');
+      a.append(texte);
       el.annonces.appendChild(a);
       setTimeout(() => a.remove(), 3600);
     },

@@ -5,7 +5,7 @@ import {
 } from '../src/logique/etat.js';
 import { appliquerAction } from '../src/logique/actions.js';
 import { creerRng } from '../src/logique/rng.js';
-import { formaterNombre, formaterPourcentage } from '../src/logique/format.js';
+import { formaterNombre, formaterPourcentage, formaterDecimal } from '../src/logique/format.js';
 
 test('état initial sérialisable en JSON', () => {
   const e = creerEtatInitial();
@@ -85,4 +85,12 @@ test('les actions de développement sont refusées hors mode dev', () => {
   const accepte = appliquerAction(e, { type: 'dev_definirRestant', zone: 'sable', restant: 3 }, { dev: true });
   assert.equal(accepte.iles.village.zones.sable.restant, 3);
   assert.equal(accepte.totalRamasse, 29_997);
+});
+
+test('formaterDecimal garde les zéros de la partie entière', () => {
+  assert.equal(formaterDecimal(600, 0), '600');
+  assert.equal(formaterDecimal(10), '10');
+  assert.equal(formaterDecimal(2.5), '2,5');
+  assert.equal(formaterDecimal(4.17), '4,17');
+  assert.equal(formaterDecimal(3.0), '3');
 });

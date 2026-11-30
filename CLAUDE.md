@@ -111,6 +111,11 @@ temporaire), **succès** à débloquer.
 - **Palette unique** : toutes les couleurs (3D et interface) et les réglages de lumière
   sont dans `src/rendu/theme.js`. Aucune couleur codée en dur ailleurs (l'interface
   reçoit la palette via des variables CSS injectées sur `:root`).
+- **Style de l'interface** : tout dans `src/rendu/style.css` (aucun style en ligne dans le
+  JS, sauf les largeurs de barres calculées). Une seule police : Nunito
+  (`assets/polices/`). Icônes : SVG maison dans `src/rendu/ui/icones.js` (pas d'émojis).
+  Les cartes d'achat de tous les menus passent par `src/rendu/ui/cartes.js` (états :
+  disponible, trop-cher, acquis, max, verrouille).
 - La qualité graphique est un réglage d'affichage propre au PC (localStorage), pas une
   donnée de partie : elle ne va jamais dans la sauvegarde.
 - Sons et musique : emplacements prévus (ramassage, achat, mer, musique) avec réglage du

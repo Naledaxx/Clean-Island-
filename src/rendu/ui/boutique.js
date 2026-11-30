@@ -8,23 +8,13 @@ import {
 } from '../../logique/etat.js';
 import { formaterNombre, formaterDecimal } from '../../logique/format.js';
 import { texteFourchette, textePassif, remplirEmplacement } from './inventaire.js';
+import { icone } from './icones.js';
+import { carteArticle, ligneComparaison, lignePassif, ligneReference, etatPrix } from './cartes.js';
 
 const $ = (id) => document.getElementById(id);
-
-function ligne(libelle, avant, apres) {
-  if (avant === null) return `<div>${libelle} : <span class="apres">${apres}</span></div>`;
-  if (avant === apres) return `<div>${libelle} : ${apres}</div>`;
-  return `<div>${libelle} : <span class="avant">${avant}</span> → <span class="apres">${apres}</span></div>`;
-}
-
-function points(niveau, max) {
-  return '●'.repeat(niveau) + '○'.repeat(max - niveau);
-}
-
-function bouton(texte, prix, capsules, action) {
-  const ok = capsules >= prix;
-  return `<button data-action='${JSON.stringify(action)}' ${ok ? '' : 'disabled'}>${texte} — ${formaterNombre(prix)} ◉</button>`;
-}
+const parSeconde = (x) => `${formaterDecimal(x)}/s`;
+const secondes = (x) => `${formaterDecimal(x)} s`;
+const variation = (avant, apres) => (avant > 0 ? apres / avant - 1 : null);
 
 export function creerBoutique({ envoyer, surFermeture }) {
   const ecran = $('boutique');
@@ -35,51 +25,57 @@ export function creerBoutique({ envoyer, surFermeture }) {
   let etatCourant = null;
   let achatEnAttente = null; // { outil } en attente du choix de l'emplacement
 
-  // --------------------------------------------------------------- rendu
+  // --------------------------------------------------------------- outils
   function carteOutil(etat, id) {
     const def = EQUILIBRAGE.outils[id];
     const index = etat.inventaire.findIndex((o) => o.outil === id);
-    const actif = statsOutil(outilActif(etat));
+
     if (index >= 0) {
-      // Possédé : amélioration
+      // Déjà dans l'inventaire : amélioration au niveau suivant.
       const objet = etat.inventaire[index];
       const s = statsOutil(objet);
       const n = statsOutil(objet, EQUILIBRAGE, objet.niveau + 1);
-      const corps = n
-        ? ligne('Niveau', `${s.niveau}`, `${n.niveau}`) +
-          ligne('Par action', texteFourchette(s), texteFourchette(n)) +
-          ligne('Recharge', `${formaterDecimal(s.recharge)} s`, `${formaterDecimal(n.recharge)} s`) +
-          ligne('Débit', `${formaterDecimal(debitMoyen(s))}/s`, `${formaterDecimal(debitMoyen(n))}/s`) +
-          (n.passif ? `<div class="bonus">Passif : ${s.passif ? textePassif(s.passif) + ' → ' : ''}${textePassif(n.passif)}</div>` : '')
-        : ligne('Par action', null, texteFourchette(s)) + ligne('Débit', null, `${formaterDecimal(debitMoyen(s))}/s`) +
-          (s.passif ? `<div class="bonus">Passif : ${textePassif(s.passif)}</div>` : '');
-      return `<div class="article possede">
-        <div class="tete"><span class="ico">${def.icone}</span><div>
-          <div class="nom">${def.nom}</div><div class="niveaux">${points(s.niveau, s.niveauMax)}</div></div></div>
-        <div class="desc">${def.description} <i>(emplacement ${index + 1})</i></div>
-        <div class="comparaison">${corps}</div>
-        ${n ? bouton(`Améliorer au niv. ${n.niveau}`, n.prix, etat.capsules, { type: 'ameliorerOutil', index })
-            : '<button disabled>Niveau maximum</button>'}
-      </div>`;
+      const base = { icone: id, nom: def.nom, niveau: s.niveau, niveauMax: s.niveauMax, sous: `emplacement ${index + 1}`, description: def.description };
+      if (!n) {
+        return carteArticle({
+          ...base, etat: 'max',
+          comparaison: ligneComparaison('Par action', null, texteFourchette(s)) +
+            ligneComparaison('Débit', null, parSeconde(debitMoyen(s))) +
+            (s.passif ? lignePassif(textePassif(s.passif)) : ''),
+        });
+      }
+      return carteArticle({
+        ...base,
+        etat: etatPrix(n.prix, etat.capsules), prix: n.prix, capsules: etat.capsules,
+        texteBouton: `Niveau ${n.niveau}`, action: { type: 'ameliorerOutil', index },
+        comparaison: ligneReference(`Amélioration niveau ${s.niveau} → ${n.niveau}`) +
+          ligneComparaison('Par action', texteFourchette(s), texteFourchette(n)) +
+          ligneComparaison('Recharge', secondes(s.recharge), secondes(n.recharge)) +
+          ligneComparaison('Débit', parSeconde(debitMoyen(s)), parSeconde(debitMoyen(n)), variation(debitMoyen(s), debitMoyen(n))) +
+          (n.passif ? lignePassif(s.passif && textePassif(s.passif) !== textePassif(n.passif)
+            ? `${textePassif(s.passif)} → ${textePassif(n.passif)}` : textePassif(n.passif)) : ''),
+      });
     }
-    // Pas possédé : achat (comparé à l'objet actif)
+
+    // Pas encore possédé : achat, comparé à l'objet actif.
+    const actif = statsOutil(outilActif(etat));
     const n = statsOutil({ outil: id, niveau: 1 });
     const plein = inventairePlein(etat);
-    return `<div class="article">
-      <div class="tete"><span class="ico">${def.icone}</span><div>
-        <div class="nom">${def.nom}</div><div class="niveaux">${points(0, n.niveauMax)}</div></div></div>
-      <div class="desc">${def.description}</div>
-      <div class="comparaison">
-        <div class="avant">Comparé à : ${actif ? `${actif.icone} ${actif.nom} niv. ${actif.niveau}` : '—'}</div>
-        ${ligne('Par action', actif ? texteFourchette(actif) : '—', texteFourchette(n))}
-        ${ligne('Recharge', actif ? `${formaterDecimal(actif.recharge)} s` : '—', `${formaterDecimal(n.recharge)} s`)}
-        ${ligne('Débit', actif ? `${formaterDecimal(debitMoyen(actif))}/s` : '—', `${formaterDecimal(debitMoyen(n))}/s`)}
-        ${n.passif ? `<div class="bonus">Passif : ${textePassif(n.passif)}</div>` : ''}
-      </div>
-      ${bouton(plein ? 'Acheter (remplacer un objet)' : 'Acheter', n.prix, etat.capsules, { type: 'acheterOutil', outil: id })}
-    </div>`;
+    return carteArticle({
+      icone: id, nom: def.nom, niveau: 0, niveauMax: n.niveauMax, sous: plein ? 'remplacera un objet' : 'nouvel objet',
+      description: def.description,
+      etat: etatPrix(n.prix, etat.capsules), prix: n.prix, capsules: etat.capsules,
+      texteBouton: 'Acheter', action: { type: 'acheterOutil', outil: id },
+      comparaison: (actif ? ligneReference(`Comparé à ton objet actif : ${actif.nom} niv. ${actif.niveau}`) : '') +
+        ligneComparaison('Par action', actif ? texteFourchette(actif) : null, texteFourchette(n)) +
+        ligneComparaison('Recharge', actif ? secondes(actif.recharge) : null, secondes(n.recharge)) +
+        ligneComparaison('Débit', actif ? parSeconde(debitMoyen(actif)) : null, parSeconde(debitMoyen(n)),
+          actif ? variation(debitMoyen(actif), debitMoyen(n)) : null) +
+        (n.passif ? lignePassif(`Passif : ${textePassif(n.passif)}`) : ''),
+    });
   }
 
+  // --------------------------------------------------------------- valorisation
   function cartesValorisation(etat) {
     const prochaine = prochaineValorisation(etat);
     const actuel = multiplicateurGain(etat);
@@ -88,23 +84,20 @@ export function creerBoutique({ envoyer, surFermeture }) {
       const achete = etat.valorisations.includes(v.id);
       const estProchaine = prochaine?.id === v.id;
       const ici = v.ile === etat.ileActuelle;
-      if (!achete && !ici && !estProchaine) return ''; // paliers d'autres îles, plus tard
+      if (!achete && !ici && !estProchaine) return ''; // paliers vendus ailleurs, révélés plus tard
       const apres = actuel * v.multiplicateur;
-      let pied;
-      if (achete) pied = '<button disabled>Acquis ✔</button>';
-      else if (!ici) pied = `<button disabled>Vendu sur une autre île</button>`;
-      else if (!estProchaine) pied = `<button disabled>Acheter d'abord le palier précédent</button>`;
-      else pied = bouton('Acheter', v.prix, etat.capsules, { type: 'acheterValorisation', id: v.id });
-      return `<div class="article ${achete ? 'possede' : ''} ${!achete && !estProchaine ? 'verrouille' : ''}">
-        <div class="tete"><span class="ico">${v.icone}</span><div>
-          <div class="nom">${v.nom}</div><div class="niveaux">× ${formaterDecimal(v.multiplicateur)}</div></div></div>
-        <div class="desc">${v.description}</div>
-        <div class="comparaison">${achete
-          ? ligne('Multiplicateur', null, `× ${formaterDecimal(v.multiplicateur)}`)
-          : ligne('Gain par déchet', `${formaterDecimal(actuel)} ◉`, `${formaterDecimal(apres)} ◉`) +
-            ligne('Avec l\'objet actif', `${formaterDecimal(debit * actuel)} ◉/s`, `${formaterDecimal(debit * apres)} ◉/s`)}</div>
-        ${pied}
-      </div>`;
+      const base = { icone: v.id, nom: v.nom, sous: `gain × ${formaterDecimal(v.multiplicateur)}`, description: v.description };
+      if (achete) {
+        return carteArticle({ ...base, etat: 'acquis', comparaison: ligneComparaison('Multiplicateur', null, `× ${formaterDecimal(v.multiplicateur)}`) });
+      }
+      const comparaison = ligneComparaison('Gain par déchet', `${formaterDecimal(actuel)}`, `${formaterDecimal(apres)}`, variation(actuel, apres)) +
+        ligneComparaison('Objet actif', `${formaterDecimal(debit * actuel)}/s`, `${formaterDecimal(debit * apres)}/s`);
+      if (!ici) return carteArticle({ ...base, etat: 'verrouille', prix: v.prix, comparaison, raison: 'Vendu sur une autre île' });
+      if (!estProchaine) return carteArticle({ ...base, etat: 'verrouille', prix: v.prix, comparaison, raison: 'Achète d\'abord le palier précédent' });
+      return carteArticle({
+        ...base, etat: etatPrix(v.prix, etat.capsules), prix: v.prix, capsules: etat.capsules,
+        texteBouton: 'Acheter', action: { type: 'acheterValorisation', id: v.id }, comparaison,
+      });
     }).join('');
   }
 
@@ -112,7 +105,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
     const b = boutiqueIle(etat.ileActuelle);
     $('boutique-nom').textContent = b?.nom ?? 'Kiosque';
     $('boutique-ile').textContent = EQUILIBRAGE.iles[etat.ileActuelle]?.nom ?? '';
-    $('boutique-capsules').lastElementChild.textContent = formaterNombre(etat.capsules);
+    $('boutique-capsules').querySelector('.chiffre').textContent = formaterNombre(etat.capsules);
     contenu.innerHTML = onglet === 'outils'
       ? (b?.outils ?? []).map((id) => carteOutil(etat, id)).join('')
       : cartesValorisation(etat);
@@ -122,7 +115,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
   function ouvrirRemplacement(outil) {
     achatEnAttente = { outil };
     const def = EQUILIBRAGE.outils[outil];
-    $('remplacer-texte').innerHTML = `Pour acheter <b>${def.icone} ${def.nom}</b>, choisis l'objet à remplacer :`;
+    $('remplacer-texte').innerHTML = `Pour acheter ${icone(outil)} <b>${def.nom}</b>, choisis l'objet à remplacer :`;
     const choix = $('remplacer-choix');
     choix.innerHTML = '';
     etatCourant.inventaire.forEach((objet, i) => {

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { creerMoteur } from './moteur.js';
 import { appliquerThemeCss } from './theme.js';
+import { remplirIcones, activerInfobulles } from './ui/ecrans.js';
 import { creerTerrain } from './scene/terrain.js';
 import { creerEnvironnement } from './scene/environnement.js';
 import { creerDecor } from './scene/decor.js';
@@ -19,6 +20,8 @@ import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { formaterNombre } from '../logique/format.js';
 
 appliquerThemeCss();
+remplirIcones();
+activerInfobulles();
 
 // Qualité graphique (réglage d'affichage, propre à ce PC, hors sauvegarde de partie).
 const QUALITES = ['basse', 'moyenne', 'haute'];
@@ -71,7 +74,7 @@ moteur.abonner((etat, avant) => {
     }
   }
   if (ileNettoyee(etat, ile) && !ileNettoyee(avant, ile)) {
-    hud.annonce(`${EQUILIBRAGE.iles[ile].nom} est propre ! 🌊`);
+    hud.annonce(`${EQUILIBRAGE.iles[ile].nom} est propre !`);
   }
   if (jeuTermine(etat) && !jeuTermine(avant)) {
     document.getElementById('fin').classList.remove('cache');

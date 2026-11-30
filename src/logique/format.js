@@ -46,5 +46,7 @@ export function formaterPourcentage(part, total, decimales = 10) {
 export function formaterDecimal(x, decimales = 2) {
   if (!Number.isFinite(x)) return '∞';
   if (Math.abs(x) >= 1000) return formaterNombre(x);
-  return virgule(x.toFixed(decimales).replace(/\.?0+$/, ''));
+  // Retire les zéros inutiles APRÈS la virgule seulement (600 reste 600, 2.50 → 2,5).
+  const t = x.toFixed(decimales);
+  return virgule(t.includes('.') ? t.replace(/\.?0+$/, '') : t);
 }
