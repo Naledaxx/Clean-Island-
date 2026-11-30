@@ -1,7 +1,7 @@
 // Interface par-dessus la vue 3D. Lit l'état, ne le modifie jamais.
 
 import { formaterNombre, formaterEntier, formaterPourcentage } from '../../logique/format.js';
-import { progression, fractionRecharge } from '../../logique/etat.js';
+import { progression, fractionRecharge, chargeTotale } from '../../logique/etat.js';
 import { icone } from './icones.js';
 
 const $ = (id) => document.getElementById(id);
@@ -28,6 +28,7 @@ export function creerHud() {
   const el = {
     capsules: $('capsules'),
     capsulesBoite: $('capsules-boite'),
+    portes: $('portes'),
     ileNom: $('ile-nom'),
     ilePourcent: $('ile-pourcent'),
     ileBarre: $('ile-barre'),
@@ -67,6 +68,7 @@ export function creerHud() {
         el.capsulesBoite.classList.add('gagne');
       }
       capsulesAvant = etat.capsules;
+      ecrire(el.portes, 'texte', formaterNombre(chargeTotale(etat)));
 
       // Île actuelle
       ecrire(el.ileNom, 'texte', p.ile.nom);
@@ -106,20 +108,20 @@ export function creerHud() {
       el.recharge.classList.add('refus');
     },
 
-    /** « +X » qui monte depuis le viseur, avec l'icône des capsules. */
-    bulle(texte) {
+    /** « +X » qui monte depuis le viseur, avec une icône (déchets ramassés, capsules gagnées). */
+    bulle(texte, ico = 'capsule') {
       const b = document.createElement('div');
       b.className = 'bulle';
-      b.innerHTML = `${texte}${icone('capsule')}`;
+      b.innerHTML = `${texte}${icone(ico)}`;
       b.style.left = `${(Math.random() - 0.5) * 40}px`;
       el.bulles.appendChild(b);
       setTimeout(() => b.remove(), 1150);
     },
 
     /** Annonce en haut de l'écran (au-dessus des menus). `grande` : moment fort. */
-    annonce(texte, { grande = false, icone: ico = 'etoile' } = {}) {
+    annonce(texte, { grande = false, alerte = false, icone: ico = 'etoile' } = {}) {
       const a = document.createElement('div');
-      a.className = 'annonce' + (grande ? ' grande' : '');
+      a.className = 'annonce' + (grande ? ' grande' : '') + (alerte ? ' alerte' : '');
       a.innerHTML = icone(ico);
       a.append(texte);
       el.annonces.appendChild(a);

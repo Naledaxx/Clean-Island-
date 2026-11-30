@@ -39,6 +39,7 @@ garder le même nom de fichier et mettre à jour cette table.
 |---|---|---|---|
 | `assets/sons/ramassage-1.wav`, `-2`, `-3` | ramassage (variantes) | synthèse maison (`tools/generer-sons.mjs`) | propriété du projet |
 | `assets/sons/achat.wav` | achat au kiosque | synthèse maison | propriété du projet |
+| `assets/sons/vente.wav` | vente des déchets au kiosque | synthèse maison | propriété du projet |
 | `assets/sons/palier.wav` | palier de valorisation, zone propre | synthèse maison | propriété du projet |
 | `assets/sons/ile.wav` | île propre | synthèse maison | propriété du projet |
 | `assets/sons/clic.wav` | clic d'interface | synthèse maison | propriété du projet |

@@ -17,7 +17,8 @@ export const EQUILIBRAGE = Object.freeze({
 
   // --- Outils de ramassage manuel -----------------------------------------
   // Chaque niveau : fourchette min–max ramassée par action, recharge en
-  // secondes, portée en mètres, prix fixe en capsules (prix du niveau 1 =
+  // secondes, portée en mètres, capacité (déchets que l'objet peut porter avant
+  // d'aller les vendre au kiosque), prix fixe en capsules (prix du niveau 1 =
   // prix d'achat de l'outil ; niveaux suivants = prix de l'amélioration).
   // Règle : améliorer coûte peu pour un gain de plus en plus petit ; l'outil
   // suivant coûte très cher mais son niveau 1 bat le niveau max du précédent.
@@ -31,7 +32,7 @@ export const EQUILIBRAGE = Object.freeze({
       icone: '✋',
       description: 'Tes deux mains. Gratuites et toujours là.',
       niveaux: [
-        { min: 1, max: 1, recharge: 0.5, portee: 2.6, prix: 0 },
+        { min: 1, max: 1, recharge: 0.5, portee: 2.6, capacite: 15, prix: 0 },
       ],
     },
     pince: {
@@ -39,11 +40,11 @@ export const EQUILIBRAGE = Object.freeze({
       icone: '🥢',
       description: 'Une longue pince pour attraper sans se baisser.',
       niveaux: [
-        { min: 2, max: 3, recharge: 0.6, portee: 3.0, prix: 40 }, //     4,17 /s
-        { min: 2, max: 4, recharge: 0.58, portee: 3.0, prix: 12 }, //    5,17 /s (+1,01)
-        { min: 3, max: 4, recharge: 0.58, portee: 3.1, prix: 25 }, //    6,03 /s (+0,86)
-        { min: 3, max: 4, recharge: 0.54, portee: 3.1, prix: 45 }, //    6,48 /s (+0,45)
-        { min: 3, max: 4, recharge: 0.51, portee: 3.2, prix: 80 }, //    6,86 /s (+0,38)
+        { min: 2, max: 3, recharge: 0.6, portee: 3.0, capacite: 30, prix: 40 }, //     4,17 /s
+        { min: 2, max: 4, recharge: 0.58, portee: 3.0, capacite: 35, prix: 12 }, //    5,17 /s (+1,01)
+        { min: 3, max: 4, recharge: 0.58, portee: 3.1, capacite: 40, prix: 25 }, //    6,03 /s (+0,86)
+        { min: 3, max: 4, recharge: 0.54, portee: 3.1, capacite: 44, prix: 45 }, //    6,48 /s (+0,45)
+        { min: 3, max: 4, recharge: 0.51, portee: 3.2, capacite: 47, prix: 80 }, //    6,86 /s (+0,38)
       ],
     },
     gants: {
@@ -51,9 +52,9 @@ export const EQUILIBRAGE = Object.freeze({
       icone: '🧤',
       description: 'Pour fouiller les rochers sans se couper.',
       niveaux: [
-        { min: 2, max: 3, recharge: 0.5, portee: 2.8, prix: 300, passif: { zone: 'rochers', bonus: 0.10 } },
-        { min: 2, max: 4, recharge: 0.5, portee: 2.8, prix: 120, passif: { zone: 'rochers', bonus: 0.15 } },
-        { min: 3, max: 4, recharge: 0.5, portee: 2.8, prix: 260, passif: { zone: 'rochers', bonus: 0.20 } },
+        { min: 2, max: 3, recharge: 0.5, portee: 2.8, capacite: 25, prix: 300, passif: { zone: 'rochers', bonus: 0.10 } },
+        { min: 2, max: 4, recharge: 0.5, portee: 2.8, capacite: 30, prix: 120, passif: { zone: 'rochers', bonus: 0.15 } },
+        { min: 3, max: 4, recharge: 0.5, portee: 2.8, capacite: 34, prix: 260, passif: { zone: 'rochers', bonus: 0.20 } },
       ],
     },
     rateau: {
@@ -61,21 +62,21 @@ export const EQUILIBRAGE = Object.freeze({
       icone: '🧹',
       description: 'Ratisse le sable et regroupe les petits déchets.',
       niveaux: [
-        { min: 6, max: 9, recharge: 0.7, portee: 3.4, prix: 1_200, passif: { zone: 'sable', bonus: 0.10 } }, //  10,71 /s
-        { min: 7, max: 10, recharge: 0.7, portee: 3.4, prix: 250, passif: { zone: 'sable', bonus: 0.10 } }, //  12,14 /s (+1,43)
-        { min: 8, max: 10, recharge: 0.68, portee: 3.5, prix: 450, passif: { zone: 'sable', bonus: 0.12 } }, // 13,24 /s (+1,10)
-        { min: 8, max: 11, recharge: 0.68, portee: 3.5, prix: 700, passif: { zone: 'sable', bonus: 0.12 } }, // 13,97 /s (+0,74)
-        { min: 8, max: 11, recharge: 0.66, portee: 3.6, prix: 1_000, passif: { zone: 'sable', bonus: 0.15 } }, // 14,39 /s (+0,42)
+        { min: 6, max: 9, recharge: 0.7, portee: 3.4, capacite: 80, prix: 1_200, passif: { zone: 'sable', bonus: 0.10 } }, //  10,71 /s
+        { min: 7, max: 10, recharge: 0.7, portee: 3.4, capacite: 95, prix: 250, passif: { zone: 'sable', bonus: 0.10 } }, //  12,14 /s (+1,43)
+        { min: 8, max: 10, recharge: 0.68, portee: 3.5, capacite: 108, prix: 450, passif: { zone: 'sable', bonus: 0.12 } }, // 13,24 /s (+1,10)
+        { min: 8, max: 11, recharge: 0.68, portee: 3.5, capacite: 118, prix: 700, passif: { zone: 'sable', bonus: 0.12 } }, // 13,97 /s (+0,74)
+        { min: 8, max: 11, recharge: 0.66, portee: 3.6, capacite: 125, prix: 1_000, passif: { zone: 'sable', bonus: 0.15 } }, // 14,39 /s (+0,42)
       ],
     },
     sac: {
       nom: 'Grand sac de collecte',
       icone: '👜',
-      description: 'Un sac solide : on perd moins de temps à vider ses poches.',
+      description: 'Un grand sac solide : il peut contenir beaucoup de déchets avant d\'aller vendre.',
       niveaux: [
-        { min: 1, max: 2, recharge: 0.4, portee: 2.6, prix: 2_000, passif: { zone: 'partout', bonus: 0.05 } },
-        { min: 2, max: 3, recharge: 0.4, portee: 2.6, prix: 900, passif: { zone: 'partout', bonus: 0.08 } },
-        { min: 2, max: 3, recharge: 0.4, portee: 2.6, prix: 2_200, passif: { zone: 'partout', bonus: 0.10 } },
+        { min: 2, max: 4, recharge: 0.45, portee: 2.8, capacite: 250, prix: 2_000, passif: { zone: 'partout', bonus: 0.05 } },
+        { min: 3, max: 4, recharge: 0.45, portee: 2.8, capacite: 320, prix: 900, passif: { zone: 'partout', bonus: 0.08 } },
+        { min: 3, max: 5, recharge: 0.45, portee: 2.8, capacite: 380, prix: 2_200, passif: { zone: 'partout', bonus: 0.10 } },
       ],
     },
     filet: {
@@ -83,10 +84,10 @@ export const EQUILIBRAGE = Object.freeze({
       icone: '🥅',
       description: 'Un filet à large maille qui ramasse tout un coin de plage.',
       niveaux: [
-        { min: 18, max: 24, recharge: 0.8, portee: 4.0, prix: 9_000 }, //  26,25 /s
-        { min: 20, max: 26, recharge: 0.8, portee: 4.0, prix: 1_800 }, //  28,75 /s (+2,50)
-        { min: 21, max: 28, recharge: 0.8, portee: 4.2, prix: 3_000 }, //  30,63 /s (+1,88)
-        { min: 22, max: 29, recharge: 0.8, portee: 4.2, prix: 4_500 }, //  31,88 /s (+1,25)
+        { min: 18, max: 24, recharge: 0.8, portee: 4.0, capacite: 300, prix: 9_000 }, //  26,25 /s
+        { min: 20, max: 26, recharge: 0.8, portee: 4.0, capacite: 340, prix: 1_800 }, //  28,75 /s (+2,50)
+        { min: 21, max: 28, recharge: 0.8, portee: 4.2, capacite: 370, prix: 3_000 }, //  30,63 /s (+1,88)
+        { min: 22, max: 29, recharge: 0.8, portee: 4.2, capacite: 390, prix: 4_500 }, //  31,88 /s (+1,25)
       ],
     },
   },

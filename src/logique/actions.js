@@ -7,6 +7,7 @@ import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { creerRng } from './rng.js';
 import {
   outilActif, statsOutil, multiplicateurGain, bonusZone, boutiqueIle, prochaineValorisation, inventairePlein,
+  placeRestante,
 } from './etat.js';
 
 function payer(etat, prix) {
@@ -15,6 +16,16 @@ function payer(etat, prix) {
   etat.stats.capsulesDepensees += prix;
   etat.stats.achats += 1;
   return true;
+}
+
+/** Vend des déchets portés : 1 capsule × produit des multiplicateurs de Valorisation. */
+function encaisser(etat, quantite, donnees) {
+  if (!(quantite > 0)) return 0;
+  const gain = quantite * multiplicateurGain(etat, donnees);
+  etat.capsules += gain;
+  etat.stats.vendus += quantite;
+  etat.stats.capsulesGagnees += gain;
+  return gain;
 }
 
 const GESTIONNAIRES = {
@@ -27,8 +38,11 @@ const GESTIONNAIRES = {
 
   ramasser(etat, { zone }, { rng, donnees }) {
     if (etat.recharge > 0) return etat; // clic ignoré pendant la recharge
-    const stats = statsOutil(outilActif(etat), donnees);
+    const objet = outilActif(etat);
+    const stats = statsOutil(objet, donnees);
     if (!stats) return etat;
+    const place = placeRestante(objet, donnees);
+    if (place <= 0) return etat; // objet plein : il faut vendre au kiosque
     const z = etat.iles[etat.ileActuelle]?.zones[zone];
     if (!z || z.restant <= 0) return etat;
 
@@ -36,16 +50,26 @@ const GESTIONNAIRES = {
     // La partie décimale devient une chance d'un déchet en plus.
     const brute = rng.entier(stats.min, stats.max) * (1 + bonusZone(etat.inventaire, zone, donnees));
     const tiree = Math.floor(brute) + (rng.suivant() < brute - Math.floor(brute) ? 1 : 0);
-    const quantite = Math.min(z.restant, tiree);
-    const gain = quantite * multiplicateurGain(etat, donnees);
+    const quantite = Math.min(z.restant, tiree, place);
     z.restant -= quantite;
     etat.totalRamasse += quantite;
-    etat.capsules += gain;
+    objet.charge = (objet.charge ?? 0) + quantite; // porté par l'objet, payé à la vente
     etat.recharge = stats.recharge;
     etat.rechargeMax = stats.recharge;
     etat.stats.actionsManuelles += 1;
     etat.stats.ramasseManuel += quantite;
-    etat.dernierRamassage = { quantite, gain, zone, ile: etat.ileActuelle, temps: etat.temps };
+    etat.dernierRamassage = { quantite, zone, ile: etat.ileActuelle, temps: etat.temps };
+    return etat;
+  },
+
+  /** Vend au kiosque de l'île tous les déchets portés par l'inventaire. */
+  vendre(etat, _action, { donnees }) {
+    if (!boutiqueIle(etat.ileActuelle, donnees)) return etat;
+    const quantite = etat.inventaire.reduce((s, o) => s + (o.charge ?? 0), 0);
+    if (quantite <= 0) return etat;
+    const gain = encaisser(etat, quantite, donnees);
+    for (const o of etat.inventaire) o.charge = 0;
+    etat.derniereVente = { quantite, gain, temps: etat.temps };
     return etat;
   },
 
@@ -69,9 +93,13 @@ const GESTIONNAIRES = {
     const plein = inventairePlein(etat, donnees);
     if (plein && !(Number.isInteger(remplacer) && remplacer >= 0 && remplacer < etat.inventaire.length)) return etat;
     if (!payer(etat, def.niveaux[0].prix)) return etat;
-    const objet = { outil, niveau: 1 };
+    const objet = { outil, niveau: 1, charge: 0 };
     if (plein) {
-      etat.inventaire[remplacer] = objet; // l'objet remplacé est perdu
+      // L'objet remplacé est rendu au kiosque ; les déchets qu'il portait sont vendus.
+      const ancien = etat.inventaire[remplacer];
+      const quantite = ancien.charge ?? 0;
+      if (quantite > 0) etat.derniereVente = { quantite, gain: encaisser(etat, quantite, donnees), temps: etat.temps };
+      etat.inventaire[remplacer] = objet;
       etat.emplacementActif = remplacer;
     } else {
       etat.inventaire.push(objet);
@@ -97,6 +125,13 @@ const GESTIONNAIRES = {
     if (!v || v.id !== id || v.ile !== etat.ileActuelle) return etat;
     if (!payer(etat, v.prix)) return etat;
     etat.valorisations.push(v.id);
+    return etat;
+  },
+
+  /** Dév. : remplit l'objet actif (sans toucher aux stocks des îles) pour tester l'état « plein ». */
+  dev_remplirObjet(etat, _a, { dev, donnees }) {
+    const objet = outilActif(etat);
+    if (dev && objet) objet.charge = statsOutil(objet, donnees)?.capacite ?? 0;
     return etat;
   },
 

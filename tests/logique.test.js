@@ -13,12 +13,17 @@ test('état initial sérialisable en JSON', () => {
   assert.equal(restantIle(e, 'village'), stockInitialIle('village'));
 });
 
-test('ramasser donne des capsules sans modifier l\'ancien état', () => {
+test('ramasser remplit l\'objet actif (pas de capsules avant la vente), sans modifier l\'ancien état', () => {
   const e0 = creerEtatInitial();
   const e1 = appliquerAction(e0, { type: 'ramasser', zone: 'sable' });
-  assert.equal(e0.capsules, 0);
-  assert.equal(e1.capsules, 1);
+  assert.equal(e0.inventaire[0].charge, 0);
+  assert.equal(e1.inventaire[0].charge, 1);
+  assert.equal(e1.capsules, 0);
   assert.equal(e1.totalRamasse, 1);
+  const e2 = appliquerAction(e1, { type: 'vendre' });
+  assert.equal(e2.capsules, 1);
+  assert.equal(e2.inventaire[0].charge, 0);
+  assert.deepEqual(e2.derniereVente, { quantite: 1, gain: 1, temps: 0 });
   assert.equal(e1.iles.village.zones.sable.restant, e0.iles.village.zones.sable.restant - 1);
 });
 
@@ -70,11 +75,11 @@ test('une zone vide ne rapporte plus rien ; île nettoyée quand tout est vide',
   for (const z of Object.values(e.iles.village.zones)) z.restant = 0;
   e.iles.village.zones.sable.restant = 1;
   e = appliquerAction(e, { type: 'ramasser', zone: 'sable' });
-  assert.equal(e.capsules, 1);
+  assert.equal(e.inventaire[0].charge, 1);
   assert.equal(ileNettoyee(e, 'village'), true);
   e = appliquerAction(e, { type: 'tick', dt: 1 });
   const e2 = appliquerAction(e, { type: 'ramasser', zone: 'sable' });
-  assert.equal(e2.capsules, 1);
+  assert.equal(e2.inventaire[0].charge, 1);
   assert.equal(jeuTermine(e2), false);
 });
 

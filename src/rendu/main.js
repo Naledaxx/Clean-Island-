@@ -18,7 +18,7 @@ import { creerGalerie } from './dev/galerie.js';
 import { creerHud } from './ui/hud.js';
 import { creerInventaire } from './ui/inventaire.js';
 import { creerBoutique } from './ui/boutique.js';
-import { outilActif, statsOutil, restantZone, stockInitialZone, jeuTermine } from '../logique/etat.js';
+import { outilActif, statsOutil, restantZone, stockInitialZone, jeuTermine, placeRestante } from '../logique/etat.js';
 
 appliquerThemeCss();
 remplirIcones();
@@ -192,6 +192,8 @@ canvas.addEventListener('mousedown', (e) => {
   if (e.button !== 0 || menuOuvert) return; // la galerie utilise la souris librement
   if (!joueur.actif) { joueur.verrouiller(); return; }
   if (moteur.etat.recharge > 0) { hud.refus(); retours.refus(); return; } // clic ignoré pendant la recharge
+  const objet = outilActif(moteur.etat);
+  if (placeRestante(objet) <= 0) { hud.refus(); retours.plein(statsOutil(objet).nom); return; } // objet plein
   if (!cible) return;
   const avant = moteur.etat;
   const apres = moteur.envoyer({ type: 'ramasser', zone: cible.zone });
@@ -199,7 +201,7 @@ canvas.addEventListener('mousedown', (e) => {
   if (apres.totalRamasse > avant.totalRamasse && r) {
     const { densites } = lectureZones(apres);
     const retires = dechets.retirer(cible, r.quantite, densites[cible.zone] ?? 1, horloge.getElapsed());
-    retours.ramassage(retires, r.gain);
+    retours.ramassage(retires, r.quantite);
     cible = null;
   }
 });

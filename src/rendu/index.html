@@ -16,10 +16,17 @@
 
   <div id="hud">
     <div id="hud-haut">
-      <div class="panneau" id="capsules-boite">
-        <span data-icone="capsule"></span>
-        <span id="capsules" class="chiffre">0</span>
-        <span class="petit">capsules</span>
+      <div id="haut-gauche">
+        <div class="panneau" id="capsules-boite">
+          <span data-icone="capsule"></span>
+          <span id="capsules" class="chiffre">0</span>
+          <span class="petit">capsules</span>
+        </div>
+        <div class="panneau" id="portes-boite">
+          <span data-icone="dechet"></span>
+          <span id="portes" class="chiffre">0</span>
+          <span class="petit">à vendre au kiosque</span>
+        </div>
       </div>
 
       <div class="panneau" id="ile-panneau">
@@ -48,7 +55,7 @@
     <div id="bas">
       <div id="outil-detail" class="panneau"></div>
       <div id="inventaire"></div>
-      <div id="raccourcis"><kbd>1</kbd>–<kbd>5</kbd> ou molette : changer d'objet · <kbd>B</kbd> : kiosque · <kbd>Échap</kbd> : pause</div>
+      <div id="raccourcis"><kbd>1</kbd>–<kbd>5</kbd> ou molette : changer d'objet · <kbd>B</kbd> : kiosque (vendre, acheter) · <kbd>Échap</kbd> : pause</div>
     </div>
   </div>
 
@@ -75,7 +82,7 @@
         <li><kbd>Z Q S D</kbd> / <kbd>W A S D</kbd> se déplacer · <kbd>Maj</kbd> courir</li>
         <li><kbd>Clic gauche</kbd> ramasser le déchet visé</li>
         <li><kbd>1</kbd>–<kbd>5</kbd> / <kbd>molette</kbd> changer d'objet</li>
-        <li><kbd>B</kbd> ouvrir le kiosque</li>
+        <li><kbd>B</kbd> kiosque : <b>vendre tes déchets</b> contre des capsules, acheter</li>
         <li><kbd>Échap</kbd> pause</li>
         <li class="dev-seulement"><kbd>F3</kbd> galerie des modèles (mode développeur)</li>
       </ul>
@@ -95,6 +102,11 @@
         <div class="solde" id="boutique-capsules" data-infobulle="Tes capsules"><span data-icone="capsule"></span><span class="chiffre"></span></div>
         <button class="icone-seule" id="boutique-fermer" data-infobulle="Fermer (B)" aria-label="Fermer"><span data-icone="fermer"></span></button>
       </header>
+      <div id="boutique-vente" class="vente">
+        <span data-icone="dechet"></span>
+        <div class="vente-texte"><b id="vente-quantite">0 déchet</b> portés · valent <span id="vente-valeur" class="prix"></span></div>
+        <button id="vente-bouton" data-sans-clic>Tout vendre</button>
+      </div>
       <nav class="onglets">
         <button data-onglet="outils" class="actif"><span data-icone="outils"></span>Outils</button>
         <button data-onglet="valorisation"><span data-icone="recyclage"></span>Valorisation</button>

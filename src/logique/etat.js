@@ -3,7 +3,7 @@
 
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 
-export const VERSION_ETAT = 1;
+export const VERSION_ETAT = 2; // 2 : déchets portés par objet, vente au kiosque
 
 export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineInitiale) {
   const iles = {};
@@ -22,13 +22,15 @@ export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineI
     totalRamasse: 0,
     ileActuelle: donnees.ileDepart,
     iles,
-    inventaire: [{ outil: 'mains', niveau: 1 }], // 5 emplacements maximum
+    // 5 emplacements maximum. `charge` = déchets portés par l'objet, à vendre au kiosque.
+    inventaire: [{ outil: 'mains', niveau: 1, charge: 0 }],
     emplacementActif: 0,
     valorisations: [], // identifiants des paliers achetés
     recharge: 0, // secondes restantes avant la prochaine action manuelle
     rechargeMax: 0, // durée totale de la recharge en cours (pour la barre)
-    stats: { actionsManuelles: 0, ramasseManuel: 0, capsulesDepensees: 0, achats: 0 },
-    dernierRamassage: null, // { quantite, gain, zone, ile } — lu par le rendu
+    stats: { actionsManuelles: 0, ramasseManuel: 0, capsulesDepensees: 0, achats: 0, vendus: 0, capsulesGagnees: 0 },
+    dernierRamassage: null, // { quantite, zone, ile, temps } — lu par le rendu
+    derniereVente: null, // { quantite, gain, temps } — lu par le rendu
   };
 }
 
@@ -85,6 +87,27 @@ export function boutiqueIle(ile, donnees = EQUILIBRAGE) {
 /** Prochain palier de valorisation (dans l'ordre), ou null si tout est acheté. */
 export function prochaineValorisation(etat, donnees = EQUILIBRAGE) {
   return donnees.valorisations.find((v) => !etat.valorisations.includes(v.id)) ?? null;
+}
+
+/** Nombre de déchets qu'un objet peut porter (à son niveau). */
+export function capaciteObjet(objet, donnees = EQUILIBRAGE) {
+  return statsOutil(objet, donnees)?.capacite ?? 0;
+}
+
+/** Place libre dans un objet avant qu'il soit plein. */
+export function placeRestante(objet, donnees = EQUILIBRAGE) {
+  if (!objet) return 0;
+  return Math.max(0, capaciteObjet(objet, donnees) - (objet.charge ?? 0));
+}
+
+/** Total des déchets portés par tous les objets de l'inventaire (à vendre). */
+export function chargeTotale(etat) {
+  return etat.inventaire.reduce((s, o) => s + (o.charge ?? 0), 0);
+}
+
+/** Capsules que rapporterait la vente de `quantite` déchets maintenant. */
+export function valeurVente(etat, quantite = chargeTotale(etat), donnees = EQUILIBRAGE) {
+  return quantite * multiplicateurGain(etat, donnees);
 }
 
 export function inventairePlein(etat, donnees = EQUILIBRAGE) {

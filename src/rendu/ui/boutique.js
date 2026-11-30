@@ -5,11 +5,12 @@
 import { EQUILIBRAGE } from '../../donnees/equilibrage.js';
 import {
   statsOutil, debitMoyen, multiplicateurGain, boutiqueIle, prochaineValorisation, inventairePlein, outilActif,
+  chargeTotale, valeurVente,
 } from '../../logique/etat.js';
 import { formaterNombre, formaterDecimal } from '../../logique/format.js';
 import { texteFourchette, textePassif, remplirEmplacement } from './inventaire.js';
 import { icone } from './icones.js';
-import { carteArticle, ligneComparaison, lignePassif, ligneReference, etatPrix } from './cartes.js';
+import { carteArticle, ligneComparaison, lignePassif, ligneReference, etatPrix, prix } from './cartes.js';
 
 const $ = (id) => document.getElementById(id);
 const parSeconde = (x) => `${formaterDecimal(x)}/s`;
@@ -40,6 +41,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
         return carteArticle({
           ...base, etat: 'max',
           comparaison: ligneComparaison('Par action', null, texteFourchette(s)) +
+            ligneComparaison('Capacité', null, `${s.capacite} déchets`) +
             ligneComparaison('Débit', null, parSeconde(debitMoyen(s))) +
             (s.passif ? lignePassif(textePassif(s.passif)) : ''),
         });
@@ -51,6 +53,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
         comparaison: ligneReference(`Amélioration niveau ${s.niveau} → ${n.niveau}`) +
           ligneComparaison('Par action', texteFourchette(s), texteFourchette(n)) +
           ligneComparaison('Recharge', secondes(s.recharge), secondes(n.recharge)) +
+          ligneComparaison('Capacité', `${s.capacite}`, `${n.capacite}`, variation(s.capacite, n.capacite)) +
           ligneComparaison('Débit', parSeconde(debitMoyen(s)), parSeconde(debitMoyen(n)), variation(debitMoyen(s), debitMoyen(n))) +
           (n.passif ? lignePassif(s.passif && textePassif(s.passif) !== textePassif(n.passif)
             ? `${textePassif(s.passif)} → ${textePassif(n.passif)}` : textePassif(n.passif)) : ''),
@@ -69,6 +72,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
       comparaison: (actif ? ligneReference(`Comparé à ton objet actif : ${actif.nom} niv. ${actif.niveau}`) : '') +
         ligneComparaison('Par action', actif ? texteFourchette(actif) : null, texteFourchette(n)) +
         ligneComparaison('Recharge', actif ? secondes(actif.recharge) : null, secondes(n.recharge)) +
+        ligneComparaison('Capacité', actif ? `${actif.capacite}` : null, `${n.capacite}`, actif ? variation(actif.capacite, n.capacite) : null) +
         ligneComparaison('Débit', actif ? parSeconde(debitMoyen(actif)) : null, parSeconde(debitMoyen(n)),
           actif ? variation(debitMoyen(actif), debitMoyen(n)) : null) +
         (n.passif ? lignePassif(`Passif : ${textePassif(n.passif)}`) : ''),
@@ -91,7 +95,8 @@ export function creerBoutique({ envoyer, surFermeture }) {
         return carteArticle({ ...base, etat: 'acquis', comparaison: ligneComparaison('Multiplicateur', null, `× ${formaterDecimal(v.multiplicateur)}`) });
       }
       const comparaison = ligneComparaison('Gain par déchet', `${formaterDecimal(actuel)}`, `${formaterDecimal(apres)}`, variation(actuel, apres)) +
-        ligneComparaison('Objet actif', `${formaterDecimal(debit * actuel)}/s`, `${formaterDecimal(debit * apres)}/s`);
+        ligneComparaison('Objet actif', `${formaterDecimal(debit * actuel)}/s`, `${formaterDecimal(debit * apres)}/s`) +
+        ligneReference('S\'applique à la vente : vends après l\'achat pour en profiter.');
       if (!ici) return carteArticle({ ...base, etat: 'verrouille', prix: v.prix, comparaison, raison: 'Vendu sur une autre île' });
       if (!estProchaine) return carteArticle({ ...base, etat: 'verrouille', prix: v.prix, comparaison, raison: 'Achète d\'abord le palier précédent' });
       return carteArticle({
@@ -106,6 +111,12 @@ export function creerBoutique({ envoyer, surFermeture }) {
     $('boutique-nom').textContent = b?.nom ?? 'Kiosque';
     $('boutique-ile').textContent = EQUILIBRAGE.iles[etat.ileActuelle]?.nom ?? '';
     $('boutique-capsules').querySelector('.chiffre').textContent = formaterNombre(etat.capsules);
+    // Bandeau de vente : déchets portés par tout l'inventaire → capsules.
+    const portes = chargeTotale(etat);
+    $('vente-quantite').textContent = `${formaterNombre(portes)} déchet${portes >= 2 ? 's' : ''}`;
+    $('vente-valeur').innerHTML = prix(valeurVente(etat));
+    $('vente-bouton').disabled = portes <= 0;
+    $('boutique-vente').classList.toggle('vide', portes <= 0);
     contenu.innerHTML = onglet === 'outils'
       ? (b?.outils ?? []).map((id) => carteOutil(etat, id)).join('')
       : cartesValorisation(etat);
@@ -152,6 +163,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
     });
   }
   $('boutique-fermer').addEventListener('click', () => surFermeture(true));
+  $('vente-bouton').addEventListener('click', () => envoyer({ type: 'vendre' }));
 
   return {
     get ouverte() { return !ecran.classList.contains('cache'); },

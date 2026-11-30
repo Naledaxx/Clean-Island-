@@ -26,9 +26,16 @@ Tout le jeu (textes, interface, noms) est **en français**.
 
 ## 3. Économie
 
-- Une seule monnaie : les **« capsules »**. 1 déchet ramassé = 1 capsule de base.
-- Gain par déchet = `1 × produit des multiplicateurs de « Valorisation » achetés`.
-  Ce gain ne change **jamais** autrement.
+- Une seule monnaie : les **« capsules »**. 1 déchet **vendu** = 1 capsule de base.
+- **Ramasser ne rapporte pas de capsules** : les déchets ramassés sont **portés** par
+  l'objet qui les a ramassés, puis **vendus au kiosque** de l'île (touche B, bouton
+  « Tout vendre », possible depuis n'importe où sur l'île). *(Décision de l'utilisateur
+  du 30/11/2026, remplace « 1 déchet ramassé = 1 capsule ».)*
+- Gain par déchet vendu = `1 × produit des multiplicateurs de « Valorisation » achetés`
+  **au moment de la vente**. Ce gain ne change **jamais** autrement.
+- **Pas de limite d'argent** : les capsules n'ont aucun plafond.
+- Les déchets ramassés plus tard par les bénévoles et les machines iront eux aussi dans
+  un stock à vendre (pas de capsules directes).
 - Compteurs : **« total de déchets ramassés »** (ne diminue jamais) et
   **« déchets restants »**. Les capsules sont séparées et peuvent dépasser 5,5 milliards.
 - Affichage lisible des grands nombres : **K, M, Md** (puis Bn, Bd… si besoin).
@@ -41,12 +48,19 @@ Tout le jeu (textes, interface, noms) est **en français**.
   action, avec un **délai de recharge** entre deux actions.
 - Clic ignoré pendant la recharge ; **barre de recharge visible**.
 - Le joueur utilise l'**outil actif** choisi dans son inventaire.
+- **Chaque objet a sa propre limite** (`capacite` par niveau dans `equilibrage.js`) : il
+  porte les déchets qu'il a ramassés, séparément des autres objets. **Objet plein =
+  ramassage refusé** avec cet objet (rappel « vends au kiosque ») ; il faut vendre ou
+  changer d'objet. Chaque niveau augmente un peu la capacité.
+- Le « total de déchets ramassés » et le stock des îles changent **au ramassage** ;
+  seules les capsules attendent la vente.
 
 ## 5. Inventaire (5 emplacements maximum)
 
 - 5 emplacements pour les objets de ramassage (icône, niveau, statistiques).
 - Inventaire plein : acheter un nouvel objet oblige à en **remplacer un** (le joueur
-  choisit lequel).
+  choisit lequel). Les déchets que portait l'objet remplacé sont **vendus
+  automatiquement** (rien n'est perdu).
 - Certains objets ont un **bonus passif** (ex. « +10 % sur le sable »).
 - Bénévoles et machines ont un **écran séparé**.
 
