@@ -1,0 +1,77 @@
+:root {
+  --fond-panneau: rgba(12, 40, 56, 0.62);
+  --texte: #fdfbf3;
+  --accent: #ffcf4a;
+  --vert: #5fd38d;
+  --bleu: #3aa6d8;
+  --rayon: 12px;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--texte);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #7ec8e3; user-select: none; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#hud-haut { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; gap: 12px; }
+
+.panneau {
+  background: var(--fond-panneau);
+  border-radius: var(--rayon);
+  padding: 8px 14px;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+#capsules-boite { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; }
+#capsules-boite .petit { font-size: 13px; font-weight: 400; opacity: 0.8; }
+.icone-capsule {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff6c2, var(--accent) 45%, #c98a00);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.15);
+}
+#ile-nom { font-size: 16px; font-weight: 600; }
+
+#viseur {
+  position: absolute; left: 50%; top: 50%; width: 22px; height: 22px;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
+  transition: border-color 0.1s, transform 0.1s;
+}
+#viseur::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px;
+  transform: translate(-50%, -50%); background: white; border-radius: 50%;
+}
+#viseur.cible { border-color: var(--vert); transform: translate(-50%, -50%) scale(1.25); }
+
+#bulles { position: absolute; left: 50%; top: 50%; }
+.bulle {
+  position: absolute; transform: translate(-50%, -50%);
+  font-weight: 800; font-size: 20px; color: var(--accent);
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
+  animation: monter 0.9s ease-out forwards; white-space: nowrap;
+}
+@keyframes monter {
+  from { opacity: 1; margin-top: -14px; }
+  to { opacity: 0; margin-top: -70px; }
+}
+
+.ecran {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(10, 35, 50, 0.45);
+}
+.ecran.cache { display: none; }
+.carte-ecran {
+  background: var(--fond-panneau); padding: 32px 40px; border-radius: 18px;
+  text-align: center; max-width: 460px; backdrop-filter: blur(6px);
+}
+.carte-ecran h1 { margin: 0 0 6px; font-size: 44px; letter-spacing: 1px; color: var(--accent); }
+.sous-titre { margin: 0 0 22px; opacity: 0.9; }
+button {
+  font: inherit; font-weight: 700; font-size: 18px; cursor: pointer;
+  background: var(--vert); color: #0b3324; border: none; border-radius: 10px; padding: 12px 26px;
+}
+button:hover { filter: brightness(1.08); }
+.aide { list-style: none; padding: 0; margin: 22px 0 0; text-align: left; line-height: 1.8; opacity: 0.9; }
