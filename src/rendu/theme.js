@@ -49,6 +49,16 @@ export const PALETTE = Object.freeze({
   toit: '#e0663f',
   porte: '#7a4a2a',
 
+  // Matériaux des formes provisoires (machines, bâtiments)
+  metal: '#c9ced3',
+  sombre: '#2b3a44',
+  beton: '#8d8f94',
+  calcaire: '#e3d7c1',
+  peau: '#f2c9a0',
+  violet: '#7b5ea7',
+  gantVert: '#9be07a',
+  inconnu: '#ff00ff', // modèle sans forme : magenta bien visible
+
   // Neutres et accents vifs
   blancCasse: '#fbf8ef',
   nuit: '#0c2838',

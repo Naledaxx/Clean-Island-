@@ -372,3 +372,31 @@ button.icone-seule .icone { width: 18px; height: 18px; }
 }
 #infobulle.visible { opacity: 1; transform: none; }
 #infobulle b { color: var(--accent); }
+
+/* ================================================================ MODE DÉVELOPPEUR : GALERIE (F3) */
+body.mode-galerie #hud { display: none; }
+#galerie { position: fixed; inset: 0; pointer-events: none; }
+#galerie.cache { display: none; }
+.galerie-etiquettes { position: absolute; inset: 0; pointer-events: none; }
+.galerie-panneau {
+  position: absolute; top: 12px; left: 12px; width: 270px; max-height: calc(100vh - 24px); padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 6px; pointer-events: auto; background: var(--fond-fenetre);
+}
+.galerie-panneau h2 { margin: 0; font-size: 18px; color: var(--accent); }
+.galerie-panneau p { margin: 0; }
+.galerie-panneau kbd { font: inherit; font-weight: 800; padding: 0 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); }
+#galerie-liste { overflow-y: auto; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.galerie-categorie { width: 100%; margin-top: 6px; font-size: var(--taille-xs); font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texte-doux); }
+.galerie-lien { font-size: 11px; padding: 3px 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); color: var(--texte); font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
+.galerie-lien.glb { background: rgba(95, 211, 141, 0.3); }
+.galerie-etiquette {
+  display: flex; flex-direction: column; align-items: center; gap: 0; padding: 4px 7px; border-radius: 6px;
+  background: rgba(12, 40, 56, 0.82); color: var(--texte); font-size: 10.5px; line-height: 1.3; white-space: nowrap; text-align: center;
+}
+.galerie-etiquette b { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: var(--accent); }
+.galerie-etiquette .src { color: var(--texte-doux); }
+.galerie-etiquette.glb { outline: 2px solid var(--vert); }
+.galerie-etiquette.glb .src { color: var(--vert); font-weight: 800; }
+.galerie-etiquette.ecart { outline: 2px solid var(--accent-2); }
+.galerie-etiquette .alerte { color: var(--accent-2); font-weight: 800; }
+body:not(.mode-dev) .dev-seulement { display: none; }

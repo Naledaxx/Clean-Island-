@@ -144,6 +144,36 @@ temporaire), **succès** à débloquer.
 - Mode développeur (touche de débogage) : afficher tous les modèles côte à côte avec leur
   identifiant.
 
+### Mise en œuvre (étape 3)
+
+- Chargeur unique : `src/rendu/modeles/chargeur.js` — `obtenirModele(id)` (exemplaire à
+  placer), `geometrieInstanciable(id)` (déchets et objets en grand nombre : un modèle à
+  plusieurs maillages/matériaux est fusionné avec des couleurs de sommets),
+  `infosModele(id)`. **Seul le chargeur importe `formesProvisoires.js`** (vérifié par
+  `tests/modeles.test.js`).
+- La liste des `.glb` présents est fournie par la couche Electron (lecture du dossier),
+  le rendu ne touche pas au disque. Un `.glb` illisible → forme provisoire + avertissement.
+- Les outils d'inventaire ont pour modèle `outil_<id de l'outil>` (ex. `outil_pince`).
+- `tests/modeles.test.js` vérifie : champs du manifeste, une forme provisoire par
+  modèle, **taille de chaque forme = taille du manifeste (± 35 %)**, et que tout
+  identifiant utilisé dans le code existe au manifeste.
+- Mode développeur : `npm run dev`, puis **F3** = galerie des modèles (rangés par
+  catégorie, identifiant, source GLB/provisoire, taille mesurée, boîte verte = taille du
+  manifeste, animations jouées en boucle, étiquette orange si l'échelle est fausse).
+  F3 ou Échap pour revenir au jeu.
+
+### Procédure pour la session Blender (un modèle)
+
+1. Lire la fiche du modèle dans `assets/models/MANIFEST.json` (taille, origine, axe avant,
+   budget, couleurs, animations).
+2. Modéliser en mètres, Y en haut, avant vers -Z ; appliquer l'échelle ; nommer les
+   objets et les animations comme indiqué.
+3. Exporter en `.glb` dans `assets/models/<id>.glb`.
+4. `npm run dev`, touche **F3** : le modèle doit apparaître avec « forme : GLB » et tenir
+   dans sa boîte verte (pas d'étiquette orange). Vérifier aussi en jeu.
+5. Passer `statut` à `"final"` dans MANIFEST.json, ajouter la ligne dans CREDITS.md, et
+   lancer `npm test`.
+
 ### Conventions Blender (à respecter par la session Blender)
 
 | Règle | Valeur |

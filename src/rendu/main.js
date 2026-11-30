@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { creerMoteur } from './moteur.js';
 import { appliquerThemeCss } from './theme.js';
 import { remplirIcones, activerInfobulles } from './ui/ecrans.js';
+import { prechargerModeles } from './modeles/chargeur.js';
 import { creerTerrain } from './scene/terrain.js';
 import { creerEnvironnement } from './scene/environnement.js';
 import { creerDecor } from './scene/decor.js';
@@ -13,6 +14,7 @@ import { creerDechets } from './scene/dechets.js';
 import { creerParticules } from './scene/particules.js';
 import { creerAudio } from './audio.js';
 import { creerRetours } from './retours.js';
+import { creerGalerie } from './dev/galerie.js';
 import { creerHud } from './ui/hud.js';
 import { creerInventaire } from './ui/inventaire.js';
 import { creerBoutique } from './ui/boutique.js';
@@ -44,6 +46,9 @@ function redimensionner() {
 }
 window.addEventListener('resize', redimensionner);
 redimensionner();
+
+// Modèles Blender (.glb) éventuels, avant de construire la scène.
+await prechargerModeles();
 
 scene.add(creerTerrain(qualite));
 const environnement = creerEnvironnement(scene, renderer, qualite);
@@ -88,7 +93,7 @@ function lectureZones(etat) {
 const accueil = document.getElementById('accueil');
 const boutonJouer = document.getElementById('jouer');
 const ecranFin = document.getElementById('fin');
-let menuOuvert = null; // 'boutique' | null
+let menuOuvert = null; // 'boutique' | 'galerie' | null
 
 function majAccueil() {
   const fini = !ecranFin.classList.contains('cache');
@@ -103,9 +108,22 @@ function ouvrirBoutique() {
   majAccueil();
 }
 
+// Mode développeur : galerie des modèles (F3), seulement avec --dev.
+const galerie = modeDev ? creerGalerie(renderer) : null;
+document.body.classList.toggle('mode-dev', modeDev);
+function ouvrirGalerie() {
+  menuOuvert = 'galerie';
+  galerie.ouvrir();
+  document.body.classList.add('mode-galerie');
+  joueur.liberer();
+  majAccueil();
+}
+
 /** Ferme le menu ; `reprendre` = re-verrouiller la souris (sinon écran de pause). */
 function fermerMenu(reprendre) {
   boutique.fermer();
+  galerie?.fermer();
+  document.body.classList.remove('mode-galerie');
   menuOuvert = null;
   if (reprendre) joueur.verrouiller();
   majAccueil();
@@ -141,7 +159,14 @@ for (const curseur of document.querySelectorAll('#volumes input[data-canal]')) {
 
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
+  if (e.code === 'F3' && galerie) {
+    e.preventDefault();
+    if (menuOuvert === 'galerie') fermerMenu(false);
+    else if (!menuOuvert) ouvrirGalerie();
+    return;
+  }
   if (e.code === 'KeyB') {
+    if (menuOuvert === 'galerie') return;
     if (menuOuvert === 'boutique') fermerMenu(true);
     else if (joueur.actif) ouvrirBoutique();
     return;
@@ -164,7 +189,7 @@ window.addEventListener('wheel', (e) => {
 
 let cible = null;
 canvas.addEventListener('mousedown', (e) => {
-  if (e.button !== 0) return;
+  if (e.button !== 0 || menuOuvert) return; // la galerie utilise la souris librement
   if (!joueur.actif) { joueur.verrouiller(); return; }
   if (moteur.etat.recharge > 0) { hud.refus(); retours.refus(); return; } // clic ignoré pendant la recharge
   if (!cible) return;
@@ -198,7 +223,8 @@ function boucle(t) {
   particules.mettreAJour(dt);
   retours.ambiance(joueur.position, joueur.actif);
   environnement.mettreAJour(dt, joueur.position);
-  renderer.render(scene, camera);
+  if (galerie?.actif) galerie.rendre(dt);
+  else renderer.render(scene, camera);
   requestAnimationFrame(boucle);
 }
 requestAnimationFrame(boucle);
@@ -213,5 +239,6 @@ window.__plagePropre = {
   audio: modeDev ? audio : undefined,
   dechets: modeDev ? dechets : undefined,
   retours: modeDev ? retours : undefined,
+  galerie: galerie ?? undefined,
   envoyer: modeDev ? envoyer : undefined,
 };

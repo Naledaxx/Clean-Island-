@@ -5,7 +5,7 @@
 // qu'après un délai, et jamais si la zone est vide (elle reste propre).
 
 import * as THREE from 'three';
-import { creerModele } from '../modeles/formesProvisoires.js';
+import { geometrieInstanciable } from '../modeles/chargeur.js';
 import { hauteurAffichee as hauteur, zoneA } from './terrain.js';
 
 const TYPES = ['dechet_bouteille', 'dechet_sac', 'dechet_canette', 'dechet_filet', 'dechet_bouchon'];
@@ -54,9 +54,8 @@ function choisirType(zone, r) {
 export function creerDechets(scene, qualite = 'moyenne') {
   let rayon = RAYONS[qualite] ?? 30;
   const maillages = TYPES.map((id) => {
-    let source = null;
-    creerModele(id).traverse((o) => { if (!source && o.isMesh) source = o; });
-    const im = new THREE.InstancedMesh(source.geometry, source.material, CAPACITE);
+    const { geometrie, materiau } = geometrieInstanciable(id);
+    const im = new THREE.InstancedMesh(geometrie, materiau, CAPACITE);
     im.name = `instances_${id}`;
     im.castShadow = qualite === 'haute';
     im.count = 0;
