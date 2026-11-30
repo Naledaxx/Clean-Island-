@@ -3,6 +3,7 @@
 // les déchets (placement) et le décor.
 
 import * as THREE from 'three';
+import { PALETTE } from '../theme.js';
 
 const RAYON = 58;
 
@@ -34,7 +35,11 @@ export function hauteur(x, z) {
   h += bosses * (1 - lisse(0.55, 0.85, t));
   if (dansSecteurRochers(angle) && t > 0.65 && t < 1.1) {
     h += 0.6 * Math.abs(Math.sin(x * 0.9) * Math.cos(z * 0.8)) * (1 - lisse(0.95, 1.1, t));
+    h += 0.18 * Math.sin(x * 2.1 + z * 1.3) * Math.cos(z * 1.7 - x * 0.6) * (1 - lisse(0.95, 1.1, t)); // aspérités
   }
+  // Rides de sable laissées par le vent (léger relief, seulement sur la plage émergée).
+  const plage = lisse(0.6, 0.72, t) * (1 - lisse(0.9, 0.98, t));
+  h += 0.07 * Math.sin(x * 0.9 + z * 0.35 + Math.sin(z * 0.2) * 1.5) * plage;
   return h;
 }
 
@@ -51,18 +56,80 @@ export function estMarchable(x, z) {
   return hauteur(x, z) > 0.15;
 }
 
-const COULEURS = {
-  sable: new THREE.Color('#f1dc9f'),
-  sableMouille: new THREE.Color('#d2b77a'),
-  dune: new THREE.Color('#8fcf5e'),
-  duneClair: new THREE.Color('#b7dc7a'),
-  rochers: new THREE.Color('#9b9a95'),
-  fond: new THREE.Color('#c9b57c'),
-};
+const COULEURS = Object.fromEntries(
+  Object.entries({
+    sable: PALETTE.sable,
+    sableClair: PALETTE.sableClair,
+    sableDore: PALETTE.sableDore,
+    sableMouille: PALETTE.sableMouille,
+    fond: PALETTE.sableFond,
+    herbe: PALETTE.herbe,
+    herbeClaire: PALETTE.herbeClaire,
+    herbeFoncee: PALETTE.herbeFoncee,
+    roche: PALETTE.roche,
+    rocheClaire: PALETTE.rocheClaire,
+    rocheFoncee: PALETTE.rocheFoncee,
+  }).map(([k, v]) => [k, new THREE.Color(v)]),
+);
+
+/** Bruit doux et déterministe dans [0, 1] pour varier les teintes. */
+function bruit(x, z) {
+  const n = Math.sin(x * 0.31 + Math.sin(z * 0.19) * 2.1) * Math.cos(z * 0.27 + Math.sin(x * 0.15) * 1.9);
+  const fin = Math.sin(x * 1.7 + z * 2.3) * 0.25;
+  return Math.min(1, Math.max(0, 0.5 + n * 0.4 + fin * 0.4));
+}
+
+/** Couleur d'une facette selon sa zone, sa hauteur et un peu de bruit. */
+function couleurSol(cible, x, z, y) {
+  const zone = zoneA(x, z);
+  const n = bruit(x, z);
+  if (y < 0.05) return cible.copy(COULEURS.fond).lerp(COULEURS.sableMouille, n * 0.4);
+  if (zone === 'rochers') {
+    cible.copy(COULEURS.rocheFoncee).lerp(COULEURS.rocheClaire, n);
+    if (y < 0.5) cible.lerp(COULEURS.sableMouille, 0.55); // pied des rochers ensablé
+    return cible;
+  }
+  if (zone === 'sable') {
+    if (y < 0.45) return cible.copy(COULEURS.sableMouille).lerp(COULEURS.sable, n * 0.25);
+    return n < 0.5
+      ? cible.copy(COULEURS.sableDore).lerp(COULEURS.sable, n * 2)
+      : cible.copy(COULEURS.sable).lerp(COULEURS.sableClair, (n - 0.5) * 2);
+  }
+  // Dunes herbeuses : trois verts, et du sable qui affleure en bordure.
+  cible.copy(n < 0.5 ? COULEURS.herbeFoncee : COULEURS.herbe).lerp(n < 0.5 ? COULEURS.herbe : COULEURS.herbeClaire, (n % 0.5) * 2);
+  const bordure = Math.max(0, Math.min(1, (Math.hypot(x, z) / 58 - 0.52) / 0.1));
+  return cible.lerp(COULEURS.sableDore, bordure * 0.6);
+}
+
+// Grille du maillage affiché (renseignée par creerTerrain) : permet de poser
+// les objets exactement sur les triangles visibles, pas sur la courbe idéale.
+const grille = { segments: 0, taille: 0 };
+
+/** Hauteur du sol telle que DESSINÉE (interpolation sur les triangles du maillage). */
+export function hauteurAffichee(x, z) {
+  const { segments, taille } = grille;
+  if (!segments) return hauteur(x, z);
+  const pas = taille / segments;
+  const demi = taille / 2;
+  const fx = (x + demi) / pas, fz = (z + demi) / pas;
+  const ix = Math.floor(fx), iz = Math.floor(fz);
+  if (ix < 0 || iz < 0 || ix >= segments || iz >= segments) return hauteur(x, z);
+  const u = fx - ix, v = fz - iz;
+  const x0 = ix * pas - demi, z0 = iz * pas - demi;
+  const ha = hauteur(x0, z0); // (ix, iz)
+  const hb = hauteur(x0, z0 + pas); // (ix, iz+1)
+  const hc = hauteur(x0 + pas, z0 + pas); // (ix+1, iz+1)
+  const hd = hauteur(x0 + pas, z0); // (ix+1, iz)
+  // PlaneGeometry coupe chaque case par la diagonale b–d.
+  if (u + v <= 1) return ha + (hd - ha) * u + (hb - ha) * v;
+  return hc + (hb - hc) * (1 - u) + (hd - hc) * (1 - v);
+}
 
 export function creerTerrain(qualite = 'moyenne') {
   const segments = { basse: 70, moyenne: 110, haute: 150 }[qualite] ?? 110;
   const taille = 180;
+  grille.segments = segments;
+  grille.taille = taille;
   let geo = new THREE.PlaneGeometry(taille, taille, segments, segments);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
@@ -77,12 +144,8 @@ export function creerTerrain(qualite = 'moyenne') {
     const cx = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3;
     const cz = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3;
     const cy = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3;
-    const zone = zoneA(cx, cz);
-    if (cy < 0.05) c.copy(COULEURS.fond);
-    else if (zone === 'rochers') c.copy(COULEURS.rochers).lerp(COULEURS.sable, cy < 0.5 ? 0.5 : 0);
-    else if (zone === 'sable') c.copy(cy < 0.45 ? COULEURS.sableMouille : COULEURS.sable);
-    else c.copy((Math.floor(cx * 0.3) + Math.floor(cz * 0.3)) % 2 ? COULEURS.dune : COULEURS.duneClair);
-    const v = 0.96 + ((i * 7919) % 100) / 1250; // légère variation par face
+    couleurSol(c, cx, cz, cy);
+    const v = 0.95 + ((i * 7919) % 100) / 1000; // légère variation par facette
     for (let k = 0; k < 3; k++) {
       couleurs[(i + k) * 3] = c.r * v;
       couleurs[(i + k) * 3 + 1] = c.g * v;

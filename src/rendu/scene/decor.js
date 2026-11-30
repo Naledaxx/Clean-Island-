@@ -2,8 +2,8 @@
 // Les modèles sont demandés par identifiant : le décor ne connaît pas leur forme.
 // Renvoie aussi les obstacles (cercles) utilisés pour les collisions.
 
-import { creerModele } from '../modeles/formesProvisoires.js';
-import { hauteur, zoneA } from './terrain.js';
+import { obtenirModele } from '../modeles/chargeur.js';
+import { hauteurAffichee as hauteur, zoneA } from './terrain.js';
 
 function hasard(n) {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -14,7 +14,7 @@ export function creerDecor(scene) {
   const obstacles = [];
 
   function poser(id, x, z, rotation = 0, echelle = 1, rayon = 0) {
-    const o = creerModele(id);
+    const o = obtenirModele(id);
     o.position.set(x, hauteur(x, z), z);
     o.rotation.y = rotation;
     o.scale.setScalar(echelle);
@@ -52,7 +52,7 @@ export function creerDecor(scene) {
   for (const [x, z, r] of cabanes) poser('decor_cabane', x, z, r, 1, 2.0);
 
   // Quai au sud, vers la mer (point d'arrivée du futur bateau).
-  const quai = creerModele('decor_quai');
+  const quai = obtenirModele('decor_quai');
   quai.position.set(-6, 0, 55);
   quai.rotation.y = Math.PI;
   scene.add(quai);

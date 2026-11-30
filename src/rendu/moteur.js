@@ -6,7 +6,7 @@ import { appliquerAction } from '../logique/actions.js';
 import { creerRng } from '../logique/rng.js';
 import { creerEtatInitial } from '../logique/etat.js';
 
-export function creerMoteur(etatDepart = creerEtatInitial()) {
+export function creerMoteur(etatDepart = creerEtatInitial(), { dev = false } = {}) {
   let etat = etatDepart;
   const abonnes = new Set();
 
@@ -16,7 +16,7 @@ export function creerMoteur(etatDepart = creerEtatInitial()) {
     },
     envoyer(action) {
       const avant = etat;
-      etat = appliquerAction(etat, action, { rng: creerRng(etat.graine) });
+      etat = appliquerAction(etat, action, { rng: creerRng(etat.graine), dev });
       if (etat !== avant) for (const f of abonnes) f(etat, avant, action);
       return etat;
     },

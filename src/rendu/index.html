@@ -17,14 +17,39 @@
   <div id="hud">
     <div id="hud-haut">
       <div class="panneau" id="capsules-boite">
-        <span class="icone-capsule"></span>
-        <span id="capsules">0</span>
+        <span data-icone="capsule"></span>
+        <span id="capsules" class="chiffre">0</span>
         <span class="petit">capsules</span>
       </div>
-      <div class="panneau" id="ile-nom">Plage du village</div>
+
+      <div class="panneau" id="ile-panneau">
+        <div class="ligne-titre">
+          <span data-icone="ile"></span>
+          <span id="ile-nom">Plage du village</span>
+          <span id="ile-pourcent" class="chiffre">0 %</span>
+        </div>
+        <div class="barre"><div id="ile-barre" class="remplissage"></div></div>
+        <div id="zones"></div>
+      </div>
+
+      <div class="panneau" id="global-panneau">
+        <div class="ligne-titre etiquette"><span data-icone="globe"></span>Archipel</div>
+        <div id="global-restants" class="chiffre">5,50 Md</div>
+        <div class="barre"><div id="global-barre" class="remplissage"></div></div>
+        <div id="global-pourcent" class="chiffre">0,0000000000 %</div>
+        <div id="global-ramasses" class="chiffre"></div>
+      </div>
     </div>
+
     <div id="viseur"></div>
+    <div id="recharge"><div id="recharge-barre"></div></div>
     <div id="bulles"></div>
+
+    <div id="bas">
+      <div id="outil-detail" class="panneau"></div>
+      <div id="inventaire"></div>
+      <div id="raccourcis"><kbd>1</kbd>–<kbd>5</kbd> ou molette : changer d'objet · <kbd>B</kbd> : kiosque · <kbd>Échap</kbd> : pause</div>
+    </div>
   </div>
 
   <div id="accueil" class="ecran">
@@ -32,14 +57,84 @@
       <h1>Plage Propre</h1>
       <p class="sous-titre">Chaque déchet compte. Rends sa plage au village&nbsp;!</p>
       <button id="jouer">Cliquer pour jouer</button>
+      <div id="qualite" class="choix-qualite">
+        <span class="petit"><span data-icone="qualite"></span>Qualité</span>
+        <button data-qualite="basse" data-infobulle="Pour les petits PC : sans ombres, moins de détails.">Basse</button>
+        <button data-qualite="moyenne" data-infobulle="Bon équilibre entre beauté et fluidité.">Moyenne</button>
+        <button data-qualite="haute" data-infobulle="Ombres fines, plus de nuages, déchets visibles plus loin.">Haute</button>
+      </div>
+      <div id="volumes" class="reglages-son">
+        <span class="petit"><span data-icone="son"></span>Son</span>
+        <label>Général<input type="range" min="0" max="100" data-canal="general"></label>
+        <label>Effets<input type="range" min="0" max="100" data-canal="effets"></label>
+        <label>Ambiance<input type="range" min="0" max="100" data-canal="ambiance"></label>
+        <label data-infobulle="Emplacement prévu : aucune musique pour l'instant.">Musique<input type="range" min="0" max="100" data-canal="musique"></label>
+      </div>
       <ul class="aide">
-        <li><b>Souris</b> : regarder</li>
-        <li><b>ZQSD / WASD</b> : se déplacer</li>
-        <li><b>Clic gauche</b> : ramasser le déchet visé</li>
-        <li><b>Échap</b> : pause</li>
+        <li><kbd>Souris</kbd> regarder</li>
+        <li><kbd>Z Q S D</kbd> / <kbd>W A S D</kbd> se déplacer · <kbd>Maj</kbd> courir</li>
+        <li><kbd>Clic gauche</kbd> ramasser le déchet visé</li>
+        <li><kbd>1</kbd>–<kbd>5</kbd> / <kbd>molette</kbd> changer d'objet</li>
+        <li><kbd>B</kbd> ouvrir le kiosque</li>
+        <li><kbd>Échap</kbd> pause</li>
+        <li class="dev-seulement"><kbd>F3</kbd> galerie des modèles (mode développeur)</li>
       </ul>
     </div>
   </div>
+
+  <div id="boutique" class="ecran cache">
+    <div class="fenetre" role="dialog" aria-labelledby="boutique-nom">
+      <header>
+        <div class="titre">
+          <span data-icone="boutique"></span>
+          <div>
+            <h2 id="boutique-nom">Kiosque</h2>
+            <span class="petit" id="boutique-ile"></span>
+          </div>
+        </div>
+        <div class="solde" id="boutique-capsules" data-infobulle="Tes capsules"><span data-icone="capsule"></span><span class="chiffre"></span></div>
+        <button class="icone-seule" id="boutique-fermer" data-infobulle="Fermer (B)" aria-label="Fermer"><span data-icone="fermer"></span></button>
+      </header>
+      <nav class="onglets">
+        <button data-onglet="outils" class="actif"><span data-icone="outils"></span>Outils</button>
+        <button data-onglet="valorisation"><span data-icone="recyclage"></span>Valorisation</button>
+      </nav>
+      <div id="boutique-contenu" class="articles"></div>
+      <footer><span data-icone="info"></span>Prix fixes : aucun prix n'augmente. Les bonus passifs comptent tant que l'objet est dans l'inventaire.</footer>
+    </div>
+  </div>
+
+  <div id="remplacer" class="ecran cache">
+    <div class="fenetre petite" role="dialog">
+      <h2>Inventaire plein</h2>
+      <p id="remplacer-texte"></p>
+      <div id="remplacer-choix" class="choix-emplacements"></div>
+      <p class="petit avertissement">L'objet remplacé est rendu au kiosque (ses niveaux sont perdus).</p>
+      <button id="remplacer-annuler" class="secondaire">Annuler</button>
+    </div>
+  </div>
+
+  <div id="fin" class="ecran cache">
+    <div class="carte-ecran">
+      <h1>L'archipel est propre !</h1>
+      <p class="sous-titre">Les 5,5 milliards de déchets ont été ramassés. Merci pour l'océan.</p>
+      <p id="fin-stats"></p>
+    </div>
+  </div>
+
+  <!-- Mode développeur : galerie des modèles (F3) -->
+  <div id="galerie" class="cache">
+    <div class="galerie-panneau panneau">
+      <h2>Galerie des modèles</h2>
+      <p id="galerie-resume" class="petit"></p>
+      <p class="petit">Clic gauche : tourner · clic droit : déplacer · molette : zoom · clique un identifiant pour t'en approcher · <kbd>F3</kbd> ou <kbd>Échap</kbd> : revenir au jeu</p>
+      <div id="galerie-liste"></div>
+    </div>
+  </div>
+
+  <!-- Couche d'effets au-dessus des menus : annonces, confettis, objets qui volent -->
+  <div id="effets"><div id="annonces"></div></div>
+  <div id="infobulle" role="tooltip"></div>
 
   <script type="module" src="main.js"></script>
 </body>

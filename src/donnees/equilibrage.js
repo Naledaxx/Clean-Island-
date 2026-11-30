@@ -12,16 +12,106 @@ export const EQUILIBRAGE = Object.freeze({
   // Graine par défaut d'une nouvelle partie (le générateur est déterministe).
   graineInitiale: 20260601,
 
+  // --- Inventaire -----------------------------------------------------------
+  emplacementsInventaire: 5,
+
   // --- Outils de ramassage manuel -----------------------------------------
   // Chaque niveau : fourchette min–max ramassée par action, recharge en
-  // secondes, portée en mètres, prix fixe en capsules.
+  // secondes, portée en mètres, prix fixe en capsules (prix du niveau 1 =
+  // prix d'achat de l'outil ; niveaux suivants = prix de l'amélioration).
+  // Règle : améliorer coûte peu pour un gain de plus en plus petit ; l'outil
+  // suivant coûte très cher mais son niveau 1 bat le niveau max du précédent.
+  // `passif` (optionnel) : bonus de quantité tant que l'objet est dans
+  // l'inventaire (actif ou non). zone = 'sable' | 'dune' | 'rochers' | 'partout'.
+  // Le bonus d'un niveau remplace celui du niveau précédent.
+  // Commentaires « /s » : débit moyen (déchets par seconde, hors bonus).
   outils: {
     mains: {
       nom: 'Mains nues',
       icone: '✋',
+      description: 'Tes deux mains. Gratuites et toujours là.',
       niveaux: [
         { min: 1, max: 1, recharge: 0.5, portee: 2.6, prix: 0 },
       ],
+    },
+    pince: {
+      nom: 'Pince à déchets',
+      icone: '🥢',
+      description: 'Une longue pince pour attraper sans se baisser.',
+      niveaux: [
+        { min: 2, max: 3, recharge: 0.6, portee: 3.0, prix: 40 }, //     4,17 /s
+        { min: 2, max: 4, recharge: 0.58, portee: 3.0, prix: 12 }, //    5,17 /s (+1,01)
+        { min: 3, max: 4, recharge: 0.58, portee: 3.1, prix: 25 }, //    6,03 /s (+0,86)
+        { min: 3, max: 4, recharge: 0.54, portee: 3.1, prix: 45 }, //    6,48 /s (+0,45)
+        { min: 3, max: 4, recharge: 0.51, portee: 3.2, prix: 80 }, //    6,86 /s (+0,38)
+      ],
+    },
+    gants: {
+      nom: 'Gants renforcés',
+      icone: '🧤',
+      description: 'Pour fouiller les rochers sans se couper.',
+      niveaux: [
+        { min: 2, max: 3, recharge: 0.5, portee: 2.8, prix: 300, passif: { zone: 'rochers', bonus: 0.10 } },
+        { min: 2, max: 4, recharge: 0.5, portee: 2.8, prix: 120, passif: { zone: 'rochers', bonus: 0.15 } },
+        { min: 3, max: 4, recharge: 0.5, portee: 2.8, prix: 260, passif: { zone: 'rochers', bonus: 0.20 } },
+      ],
+    },
+    rateau: {
+      nom: 'Râteau à sable',
+      icone: '🧹',
+      description: 'Ratisse le sable et regroupe les petits déchets.',
+      niveaux: [
+        { min: 6, max: 9, recharge: 0.7, portee: 3.4, prix: 1_200, passif: { zone: 'sable', bonus: 0.10 } }, //  10,71 /s
+        { min: 7, max: 10, recharge: 0.7, portee: 3.4, prix: 250, passif: { zone: 'sable', bonus: 0.10 } }, //  12,14 /s (+1,43)
+        { min: 8, max: 10, recharge: 0.68, portee: 3.5, prix: 450, passif: { zone: 'sable', bonus: 0.12 } }, // 13,24 /s (+1,10)
+        { min: 8, max: 11, recharge: 0.68, portee: 3.5, prix: 700, passif: { zone: 'sable', bonus: 0.12 } }, // 13,97 /s (+0,74)
+        { min: 8, max: 11, recharge: 0.66, portee: 3.6, prix: 1_000, passif: { zone: 'sable', bonus: 0.15 } }, // 14,39 /s (+0,42)
+      ],
+    },
+    sac: {
+      nom: 'Grand sac de collecte',
+      icone: '👜',
+      description: 'Un sac solide : on perd moins de temps à vider ses poches.',
+      niveaux: [
+        { min: 1, max: 2, recharge: 0.4, portee: 2.6, prix: 2_000, passif: { zone: 'partout', bonus: 0.05 } },
+        { min: 2, max: 3, recharge: 0.4, portee: 2.6, prix: 900, passif: { zone: 'partout', bonus: 0.08 } },
+        { min: 2, max: 3, recharge: 0.4, portee: 2.6, prix: 2_200, passif: { zone: 'partout', bonus: 0.10 } },
+      ],
+    },
+    filet: {
+      nom: 'Filet de ramassage',
+      icone: '🥅',
+      description: 'Un filet à large maille qui ramasse tout un coin de plage.',
+      niveaux: [
+        { min: 18, max: 24, recharge: 0.8, portee: 4.0, prix: 9_000 }, //  26,25 /s
+        { min: 20, max: 26, recharge: 0.8, portee: 4.0, prix: 1_800 }, //  28,75 /s (+2,50)
+        { min: 21, max: 28, recharge: 0.8, portee: 4.2, prix: 3_000 }, //  30,63 /s (+1,88)
+        { min: 22, max: 29, recharge: 0.8, portee: 4.2, prix: 4_500 }, //  31,88 /s (+1,25)
+      ],
+    },
+  },
+
+  // --- Valorisation -----------------------------------------------------------
+  // Paliers achetés dans l'ordre. Gain par déchet = 1 × produit des
+  // multiplicateurs achetés. `ile` : île dont le shop vend le palier.
+  valorisations: [
+    { id: 'tri_simple', nom: 'Tri simple', icone: '🗑️', multiplicateur: 1.5, prix: 150, ile: 'village',
+      description: 'Des poubelles de tri : plastique d\'un côté, le reste de l\'autre.' },
+    { id: 'tri_matiere', nom: 'Tri par matière', icone: '♻️', multiplicateur: 2, prix: 2_500, ile: 'village',
+      description: 'Verre, métal, plastiques, filets : chaque matière se revend mieux.' },
+    { id: 'centre_recyclage', nom: 'Centre de recyclage', icone: '🏭', multiplicateur: 3, prix: 40_000, ile: 'village',
+      description: 'L\'association ouvre son petit centre de recyclage au village.' },
+    { id: 'contrat_usine', nom: 'Contrat avec une usine', icone: '📜', multiplicateur: 5, prix: 750_000, ile: 'port',
+      description: 'Une usine rachète toute la matière triée à bon prix.' },
+    { id: 'label_ecologique', nom: 'Label écologique', icone: '🌿', multiplicateur: 10, prix: 25_000_000, ile: 'oceanique',
+      description: 'Le label reconnu dans tout l\'archipel : tes matières valent de l\'or.' },
+  ],
+
+  // --- Shops : ce que vend chaque île ------------------------------------------
+  boutiques: {
+    village: {
+      nom: 'Kiosque de la plage',
+      outils: ['pince', 'gants', 'rateau', 'sac', 'filet'],
     },
   },
 

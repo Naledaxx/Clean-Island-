@@ -3,6 +3,7 @@
 
 const { app, BrowserWindow, Menu, ipcMain } = require('electron');
 const path = require('node:path');
+const fs = require('node:fs');
 
 const estDev = !app.isPackaged || process.argv.includes('--dev');
 
@@ -37,8 +38,20 @@ function creerFenetre() {
   }
 }
 
+// Modèles Blender présents (assets/models/<id>.glb) : le rendu n'a pas accès au
+// disque, la couche Electron lui donne la liste.
+function modelesGlbPresents() {
+  try {
+    return fs.readdirSync(path.join(__dirname, '..', '..', 'assets', 'models'))
+      .filter((f) => f.toLowerCase().endsWith('.glb'))
+      .map((f) => f.slice(0, -4));
+  } catch {
+    return [];
+  }
+}
+
 ipcMain.on('plateforme:info', (e) => {
-  e.returnValue = { dev: estDev, version: app.getVersion() };
+  e.returnValue = { dev: estDev, version: app.getVersion(), modelesGlb: modelesGlbPresents() };
 });
 
 app.whenReady().then(() => {

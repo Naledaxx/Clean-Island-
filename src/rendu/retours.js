@@ -1,0 +1,112 @@
+// Retours visuels et sonores : réagit aux changements d'état (lecture seule)
+// et aux gestes du joueur. Ne modifie jamais l'état du jeu.
+
+import * as THREE from 'three';
+import { EQUILIBRAGE } from '../donnees/equilibrage.js';
+import { ileNettoyee } from '../logique/etat.js';
+import { formaterNombre, formaterDecimal } from '../logique/format.js';
+import { PALETTE, COULEURS_DECHETS } from './theme.js';
+import { hauteur } from './scene/terrain.js';
+import { envolerVers, confettis, etincelles, flash } from './ui/effets.js';
+
+// Quantité d'effets selon la qualité graphique (les petits PC en font moins).
+const NIVEAUX_EFFETS = {
+  basse: { volants: 2, particules: 0.4, confettis: 0.4 },
+  moyenne: { volants: 6, particules: 1, confettis: 1 },
+  haute: { volants: 8, particules: 1.4, confettis: 1.3 },
+};
+
+export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenne' }) {
+  let niveau = NIVEAUX_EFFETS[qualite] ?? NIVEAUX_EFFETS.moyenne;
+  let dernierClic = null; // position du dernier clic de souris (étincelles d'achat)
+  const v = new THREE.Vector3();
+
+  // Tout geste du joueur peut (re)démarrer le son, exigence du navigateur.
+  document.addEventListener('pointerdown', (e) => {
+    dernierClic = { x: e.clientX, y: e.clientY };
+    audio.reprendre();
+  }, true);
+  document.addEventListener('keydown', () => audio.reprendre(), true);
+  // Petit clic sur les boutons d'interface (les achats ont leur propre son).
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('button, .choix-emplacements .emplacement');
+    if (b && !b.disabled && !b.dataset.action) audio.jouer('clic', { volume: 0.7 });
+  }, true);
+  document.addEventListener('visibilitychange', () => audio.suspendre(document.hidden));
+
+  function versEcran(p) {
+    v.set(p.x, p.y + 0.05, p.z).project(camera);
+    return { x: ((v.x + 1) / 2) * window.innerWidth, y: ((1 - v.y) / 2) * window.innerHeight, devant: v.z < 1 };
+  }
+
+  return {
+    /** Déchets ramassés : son, gerbe de particules, icônes qui volent, « +X ». */
+    ramassage(retires, gain) {
+      audio.jouer('ramassage', { vitesse: 0.92 + Math.random() * 0.2 });
+      const slot = document.querySelector('#inventaire .emplacement.actif');
+      retires.forEach((d, i) => {
+        const couleur = COULEURS_DECHETS[d.type] ?? PALETTE.blancCasse;
+        particules.emettre(d, [couleur, PALETTE.sable, PALETTE.sableClair], Math.round((i === 0 ? 12 : 5) * niveau.particules));
+        if (i < niveau.volants) {
+          const e = versEcran(d);
+          if (e.devant) envolerVers(e.x, e.y, slot, couleur, i * 45);
+        }
+      });
+      hud.bulle(`+${formaterNombre(gain)}`);
+    },
+
+    appliquerQualite(q) {
+      niveau = NIVEAUX_EFFETS[q] ?? NIVEAUX_EFFETS.moyenne;
+    },
+
+    refus() {
+      audio.jouer('refus', { volume: 0.6 });
+    },
+
+    /** Compare deux états successifs et déclenche les effets correspondants. */
+    changement(etat, avant) {
+      // Achats (outil, amélioration, palier)
+      if (etat.stats.achats > avant.stats.achats) {
+        audio.jouer('achat');
+        if (dernierClic) etincelles(dernierClic);
+        flash(document.getElementById('boutique-capsules'));
+        etat.inventaire.forEach((o, i) => {
+          const a = avant.inventaire[i];
+          if (!a || a.outil !== o.outil || a.niveau !== o.niveau) {
+            flash(document.querySelectorAll('#inventaire .emplacement')[i], 'recoit');
+          }
+        });
+      }
+      // Nouveau palier de valorisation : moment fort
+      for (const id of etat.valorisations) {
+        if (avant.valorisations.includes(id)) continue;
+        const pal = EQUILIBRAGE.valorisations.find((x) => x.id === id);
+        audio.jouer('palier');
+        confettis(Math.round(70 * niveau.confettis));
+        hud.annonce(`Nouveau palier : ${pal.nom} — gain × ${formaterDecimal(pal.multiplicateur)}`, { grande: true, icone: id });
+      }
+      // Zones et île nettoyées
+      if (etat.totalRamasse === avant.totalRamasse) return;
+      const ile = etat.ileActuelle;
+      for (const [id, z] of Object.entries(etat.iles[ile].zones)) {
+        if (z.restant <= 0 && avant.iles[ile].zones[id].restant > 0) {
+          audio.jouer('palier', { volume: 0.7 });
+          hud.annonce(`${EQUILIBRAGE.iles[ile].zones[id].nom} : zone propre !`);
+        }
+      }
+      if (ileNettoyee(etat, ile) && !ileNettoyee(avant, ile)) {
+        audio.jouer('ile');
+        confettis(Math.round(140 * niveau.confettis));
+        hud.annonce(`${EQUILIBRAGE.iles[ile].nom} est propre !`, { grande: true, icone: 'ile' });
+      }
+    },
+
+    /** Ambiance : la mer s'entend surtout près du rivage, le vent sur les hauteurs. */
+    ambiance(position, actif) {
+      const h = hauteur(position.x, position.z);
+      const mer = THREE.MathUtils.clamp(1.15 - h / 2.6, 0.3, 1);
+      const vent = THREE.MathUtils.clamp(0.2 + h / 5, 0.2, 0.65);
+      audio.reglerAmbiance({ mer: actif ? mer : mer * 0.5, vent: actif ? vent : vent * 0.5 });
+    },
+  };
+}

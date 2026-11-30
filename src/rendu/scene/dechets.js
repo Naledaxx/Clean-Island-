@@ -5,8 +5,8 @@
 // qu'après un délai, et jamais si la zone est vide (elle reste propre).
 
 import * as THREE from 'three';
-import { creerModele } from '../modeles/formesProvisoires.js';
-import { hauteur, zoneA } from './terrain.js';
+import { geometrieInstanciable } from '../modeles/chargeur.js';
+import { hauteurAffichee as hauteur, zoneA } from './terrain.js';
 
 const TYPES = ['dechet_bouteille', 'dechet_sac', 'dechet_canette', 'dechet_filet', 'dechet_bouchon'];
 const CELLULE = 4; // mètres
@@ -26,10 +26,18 @@ const POIDS_TYPES = {
 };
 const REAPPARITION_BASE = 90; // secondes avant qu'un nouveau déchet échoue au même endroit
 
+/** Hachage entier bien mélangé (FNV-1a + finalisation murmur3) → [0, 1). */
 function hash(a, b, c) {
-  let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 2147483647);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  let h = 2166136261;
+  h = Math.imul(h ^ a, 16777619);
+  h = Math.imul(h ^ b, 16777619);
+  h = Math.imul(h ^ c, 16777619);
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
 }
 
 function choisirType(zone, r) {
@@ -44,11 +52,10 @@ function choisirType(zone, r) {
 }
 
 export function creerDechets(scene, qualite = 'moyenne') {
-  const rayon = RAYONS[qualite] ?? 30;
+  let rayon = RAYONS[qualite] ?? 30;
   const maillages = TYPES.map((id) => {
-    let source = null;
-    creerModele(id).traverse((o) => { if (!source && o.isMesh) source = o; });
-    const im = new THREE.InstancedMesh(source.geometry, source.material, CAPACITE);
+    const { geometrie, materiau } = geometrieInstanciable(id);
+    const im = new THREE.InstancedMesh(geometrie, materiau, CAPACITE);
     im.name = `instances_${id}`;
     im.castShadow = qualite === 'haute';
     im.count = 0;
@@ -112,7 +119,7 @@ export function creerDechets(scene, qualite = 'moyenne') {
         im.setMatrixAt(im.count, m.compose(p, q, s));
         im.userData.cles[im.count] = cle;
         im.count++;
-        visibles.set(cle, { x, z, zone });
+        visibles.set(cle, { x, z, zone, type: TYPES[t] });
       }
     }
     for (const im of maillages) {
@@ -125,6 +132,25 @@ export function creerDechets(scene, qualite = 'moyenne') {
   const centre = new THREE.Vector2(0, 0);
 
   return {
+    /** Débogage (tests) : déchets visibles, à portée d'un point, et le plus proche. */
+    compter(position, portee) {
+      let n = 0, proches = 0, plusProche = null, dMin = Infinity;
+      for (const v of visibles.values()) {
+        n++;
+        const d = Math.hypot(v.x - position.x, v.z - position.z);
+        if (d <= portee) proches++;
+        if (d > 0.8 && d < dMin) { dMin = d; plusProche = { x: v.x, y: hauteur(v.x, v.z), z: v.z }; }
+      }
+      return { visibles: n, aPortee: proches, plusProche };
+    },
+
+    /** Qualité graphique : rayon d'affichage des déchets et ombres portées. */
+    appliquerQualite(q) {
+      rayon = RAYONS[q] ?? 30;
+      for (const im of maillages) im.castShadow = q === 'haute';
+      sale = true;
+    },
+
     /** À appeler chaque image. `densites` et `restants` viennent de l'état (lecture seule). */
     mettreAJour(positionJoueur, densites, restants, maintenant) {
       const cellule = `${Math.floor(positionJoueur.x / CELLULE)},${Math.floor(positionJoueur.z / CELLULE)}`;
@@ -159,7 +185,10 @@ export function creerDechets(scene, qualite = 'moyenne') {
       return meilleur;
     },
 
-    /** Fait disparaître le déchet visé + (quantite - 1) voisins de la même zone. */
+    /**
+     * Fait disparaître le déchet visé + (quantite - 1) voisins de la même zone.
+     * Renvoie les déchets retirés ({ x, y, z, type }) pour les effets visuels.
+     */
     retirer(cible, quantite, densite, maintenant) {
       const delai = REAPPARITION_BASE / Math.max(densite, 0.05);
       const voisins = [...visibles.entries()]
@@ -168,11 +197,15 @@ export function creerDechets(scene, qualite = 'moyenne') {
         .filter(([, d2]) => d2 < 9)
         .sort((a, b) => a[1] - b[1]);
       const cles = [cible.cle, ...voisins.slice(0, Math.min(quantite, 12) - 1).map(([c]) => c)];
+      const retires = [];
       for (const cle of cles) {
+        const v = visibles.get(cle) ?? cible;
+        retires.push({ x: v.x, y: hauteur(v.x, v.z), z: v.z, type: v.type ?? cible.type });
         ramasses.set(cle, maintenant + delai * (0.8 + Math.random() * 0.4));
         visibles.delete(cle);
       }
       sale = true;
+      return retires;
     },
   };
 }

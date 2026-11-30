@@ -20,8 +20,11 @@ export function formaterNombre(n) {
   const a = Math.abs(n);
   for (const { v, s } of SUFFIXES) {
     if (a >= v) {
-      const x = a / v;
-      const dec = x >= 100 ? 1 : 2;
+      const dec = a / v >= 100 ? 1 : 2;
+      // Arrondi vers le bas : on n'affiche jamais plus que ce qu'on a
+      // (29 998 → « 29,99 K », pas « 30,00 K »).
+      const facteur = 10 ** dec;
+      const x = Math.floor((a / v) * facteur + 1e-9) / facteur;
       return `${signe}${virgule(x.toFixed(dec))} ${s}`;
     }
   }
@@ -37,4 +40,13 @@ export function formaterEntier(n) {
 export function formaterPourcentage(part, total, decimales = 10) {
   if (total <= 0) return virgule((100).toFixed(decimales)) + ' %';
   return virgule(((part / total) * 100).toFixed(decimales)) + ' %';
+}
+
+/** Nombre décimal court à la française : 6.034 → "6,03". */
+export function formaterDecimal(x, decimales = 2) {
+  if (!Number.isFinite(x)) return '∞';
+  if (Math.abs(x) >= 1000) return formaterNombre(x);
+  // Retire les zéros inutiles APRÈS la virgule seulement (600 reste 600, 2.50 → 2,5).
+  const t = x.toFixed(decimales);
+  return virgule(t.includes('.') ? t.replace(/\.?0+$/, '') : t);
 }

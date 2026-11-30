@@ -1,0 +1,1077 @@
+{
+  "version": 1,
+  "conventions": {
+    "format": "glTF binaire (.glb)",
+    "fichier": "assets/models/<id>.glb",
+    "unite": "mètre (1 unité = 1 m)",
+    "axeHaut": "+Y",
+    "axeAvant": "-Z (sauf indication contraire)",
+    "materiaux": "couleurs unies, pas de texture lourde (max 256×256)",
+    "statuts": [
+      "provisoire",
+      "final"
+    ]
+  },
+  "modeles": [
+    {
+      "id": "bateau_1",
+      "categorie": "bateau",
+      "nom": "Barque de l'association",
+      "description": "Petite barque en bois à rames, banc central, peinte en bleu et blanc.",
+      "taille": {
+        "largeur": 1.5,
+        "hauteur": 1.0,
+        "profondeur": 4.0
+      },
+      "origine": "à la ligne de flottaison, centré",
+      "budgetPolygones": 600,
+      "orientation": "-Z",
+      "animations": [
+        "tangage"
+      ],
+      "couleurs": [
+        "#2f7fc1",
+        "#f6f1e4",
+        "#a9794a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "bateau_2",
+      "categorie": "bateau",
+      "nom": "Bateau à moteur",
+      "description": "Petit bateau à moteur hors-bord, coque blanche, bande orange, pare-brise.",
+      "taille": {
+        "largeur": 2.0,
+        "hauteur": 1.6,
+        "profondeur": 5.5
+      },
+      "origine": "à la ligne de flottaison, centré",
+      "budgetPolygones": 1000,
+      "orientation": "-Z",
+      "animations": [
+        "tangage"
+      ],
+      "couleurs": [
+        "#f6f1e4",
+        "#ff8c42",
+        "#2b3a44"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "bateau_3",
+      "categorie": "bateau",
+      "nom": "Chalutier de nettoyage",
+      "description": "Chalutier reconverti : cabine, mât, grue à filet à l'arrière, coque verte.",
+      "taille": {
+        "largeur": 3.5,
+        "hauteur": 4.5,
+        "profondeur": 10.0
+      },
+      "origine": "à la ligne de flottaison, centré",
+      "budgetPolygones": 2000,
+      "orientation": "-Z",
+      "animations": [
+        "tangage",
+        "grue"
+      ],
+      "couleurs": [
+        "#2f9a6e",
+        "#f6f1e4",
+        "#e8513f"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "bateau_4",
+      "categorie": "bateau",
+      "nom": "Catamaran écologique",
+      "description": "Grand catamaran à voiles et panneaux solaires, deux coques blanches.",
+      "taille": {
+        "largeur": 6.0,
+        "hauteur": 9.0,
+        "profondeur": 12.0
+      },
+      "origine": "à la ligne de flottaison, centré",
+      "budgetPolygones": 3000,
+      "orientation": "-Z",
+      "animations": [
+        "tangage",
+        "voiles"
+      ],
+      "couleurs": [
+        "#fbf8ef",
+        "#3aa6d8",
+        "#1d2b36"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_mains",
+      "categorie": "outil",
+      "nom": "Mains nues",
+      "description": "Deux mains en gants de jardin vert clair, vues en première personne.",
+      "taille": {
+        "largeur": 0.45,
+        "hauteur": 0.09,
+        "profondeur": 0.3
+      },
+      "origine": "poignet droit",
+      "budgetPolygones": 400,
+      "orientation": "-Z",
+      "animations": [
+        "ramasser"
+      ],
+      "couleurs": [
+        "#9be07a",
+        "#f2c9a0"
+      ],
+      "statut": "provisoire",
+      "note": "Affiché dans la vue du joueur."
+    },
+    {
+      "id": "outil_pince",
+      "categorie": "outil",
+      "nom": "Pince à déchets",
+      "description": "Longue pince en aluminium avec poignée jaune et mâchoires noires.",
+      "taille": {
+        "largeur": 0.08,
+        "hauteur": 0.1,
+        "profondeur": 0.9
+      },
+      "origine": "poignée",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [
+        "pincer"
+      ],
+      "couleurs": [
+        "#c9ced3",
+        "#ffcf4a",
+        "#222"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_gants",
+      "categorie": "outil",
+      "nom": "Gants renforcés",
+      "description": "Paire de gants épais orange à paume grise.",
+      "taille": {
+        "largeur": 0.3,
+        "hauteur": 0.08,
+        "profondeur": 0.25
+      },
+      "origine": "poignet",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [
+        "ramasser"
+      ],
+      "couleurs": [
+        "#ff8c42",
+        "#8d8f94"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_rateau",
+      "categorie": "outil",
+      "nom": "Râteau à sable",
+      "description": "Râteau en bois à tête large et dents métalliques.",
+      "taille": {
+        "largeur": 0.6,
+        "hauteur": 0.12,
+        "profondeur": 1.6
+      },
+      "origine": "poignée",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [
+        "ratisser"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_sac",
+      "categorie": "outil",
+      "nom": "Grand sac de collecte",
+      "description": "Sac en toile recyclée bleu avec deux anses et logo de recyclage.",
+      "taille": {
+        "largeur": 0.45,
+        "hauteur": 0.55,
+        "profondeur": 0.25
+      },
+      "origine": "anses",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#3aa6d8",
+        "#f6f1e4"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_filet",
+      "categorie": "outil",
+      "nom": "Filet de ramassage",
+      "description": "Épuisette large : cerceau métallique, filet vert, long manche.",
+      "taille": {
+        "largeur": 0.6,
+        "hauteur": 0.35,
+        "profondeur": 1.4
+      },
+      "origine": "poignée",
+      "budgetPolygones": 400,
+      "orientation": "-Z",
+      "animations": [
+        "balayer"
+      ],
+      "couleurs": [
+        "#2f9a6e",
+        "#c9ced3",
+        "#a9794a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "benevole",
+      "categorie": "automatisation",
+      "nom": "Bénévole",
+      "description": "Jeune bénévole en t-shirt vert de l'association, casquette, pince et sac.",
+      "taille": {
+        "largeur": 0.5,
+        "hauteur": 1.7,
+        "profondeur": 0.3
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 1500,
+      "orientation": "-Z",
+      "animations": [
+        "idle",
+        "marche",
+        "ramasser",
+        "repos"
+      ],
+      "couleurs": [
+        "#5fd38d",
+        "#2b3a44",
+        "#f2c9a0"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "local_repos",
+      "categorie": "automatisation",
+      "nom": "Local de repos",
+      "description": "Petite cabane de bois avec auvent, banc et glacière : les bénévoles s'y reposent.",
+      "taille": {
+        "largeur": 4.0,
+        "hauteur": 3.0,
+        "profondeur": 4.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 800,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#e9c88a",
+        "#2f9a6e",
+        "#f6f1e4"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "poubelle_tri",
+      "categorie": "automatisation",
+      "nom": "Poubelle de tri",
+      "description": "Trois bacs côte à côte (jaune, vert, bleu) sous un petit toit.",
+      "taille": {
+        "largeur": 1.8,
+        "hauteur": 1.1,
+        "profondeur": 0.6
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 400,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#ffcf4a",
+        "#5fd38d",
+        "#3aa6d8"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "aspirateur_plage",
+      "categorie": "automatisation",
+      "nom": "Aspirateur à plage",
+      "description": "Machine poussée à la main : réservoir rond, buse large, roues tout-terrain.",
+      "taille": {
+        "largeur": 1.2,
+        "hauteur": 1.0,
+        "profondeur": 1.6
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 1200,
+      "orientation": "-Z",
+      "animations": [
+        "travail"
+      ],
+      "couleurs": [
+        "#ff8c42",
+        "#2b3a44",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "cribleuse",
+      "categorie": "automatisation",
+      "nom": "Cribleuse",
+      "description": "Cribleuse tractée : tamis rotatif qui sépare le sable des déchets, châssis jaune.",
+      "taille": {
+        "largeur": 2.4,
+        "hauteur": 1.8,
+        "profondeur": 4.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 2000,
+      "orientation": "-Z",
+      "animations": [
+        "travail"
+      ],
+      "couleurs": [
+        "#ffcf4a",
+        "#2b3a44",
+        "#8d8f94"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "camion",
+      "categorie": "automatisation",
+      "nom": "Camion de collecte",
+      "description": "Camion benne vert de l'association, logo feuille, gros pneus.",
+      "taille": {
+        "largeur": 2.5,
+        "hauteur": 3.0,
+        "profondeur": 7.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 2500,
+      "orientation": "-Z",
+      "animations": [
+        "roues"
+      ],
+      "couleurs": [
+        "#2f9a6e",
+        "#f6f1e4",
+        "#2b3a44"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "bateau_collecteur",
+      "categorie": "automatisation",
+      "nom": "Bateau collecteur",
+      "description": "Bateau à bras flottants qui récupère les déchets en mer, coque orange.",
+      "taille": {
+        "largeur": 5.0,
+        "hauteur": 2.5,
+        "profondeur": 8.0
+      },
+      "origine": "à la ligne de flottaison, centré",
+      "budgetPolygones": 2000,
+      "orientation": "-Z",
+      "animations": [
+        "tangage",
+        "tapis"
+      ],
+      "couleurs": [
+        "#ff8c42",
+        "#f6f1e4",
+        "#2b3a44"
+      ],
+      "statut": "provisoire",
+      "note": "Largeur bras flottants déployés (coque seule : 3 m)."
+    },
+    {
+      "id": "drone",
+      "categorie": "automatisation",
+      "nom": "Drone de collecte",
+      "description": "Drone à quatre hélices avec pince sous le ventre, coque blanche et bleue.",
+      "taille": {
+        "largeur": 0.8,
+        "hauteur": 0.3,
+        "profondeur": 0.8
+      },
+      "origine": "centre de l'appareil",
+      "budgetPolygones": 800,
+      "orientation": "-Z",
+      "animations": [
+        "vol",
+        "helices"
+      ],
+      "couleurs": [
+        "#fbf8ef",
+        "#3aa6d8",
+        "#2b3a44"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "robot",
+      "categorie": "automatisation",
+      "nom": "Robot de plage",
+      "description": "Petit robot à chenilles avec bras ramasseur et panneau solaire.",
+      "taille": {
+        "largeur": 0.9,
+        "hauteur": 1.1,
+        "profondeur": 1.2
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 1500,
+      "orientation": "-Z",
+      "animations": [
+        "travail",
+        "chenilles"
+      ],
+      "couleurs": [
+        "#c9ced3",
+        "#3aa6d8",
+        "#2b3a44"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "usine_recyclage",
+      "categorie": "automatisation",
+      "nom": "Usine de recyclage automatisée",
+      "description": "Usine moderne : hangars, tapis roulants, cheminée à vapeur, toit végétalisé et panneaux solaires.",
+      "taille": {
+        "largeur": 20.0,
+        "hauteur": 12.0,
+        "profondeur": 16.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 6000,
+      "orientation": "-Z",
+      "animations": [
+        "travail",
+        "vapeur"
+      ],
+      "couleurs": [
+        "#f6f1e4",
+        "#5fd38d",
+        "#3aa6d8",
+        "#8d8f94"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "shop_village",
+      "categorie": "shop",
+      "nom": "Kiosque de la plage",
+      "description": "Kiosque en bois à toit rouge, comptoir, panneau « Plage Propre ».",
+      "taille": {
+        "largeur": 3.0,
+        "hauteur": 3.2,
+        "profondeur": 3.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 800,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#e9c88a",
+        "#e0663f",
+        "#f6f1e4"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "shop_touristique",
+      "categorie": "shop",
+      "nom": "Paillote boutique",
+      "description": "Paillote à toit de palmes, guirlandes, présentoirs colorés.",
+      "taille": {
+        "largeur": 4.0,
+        "hauteur": 3.5,
+        "profondeur": 4.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 1000,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#e9c88a",
+        "#a5d86b",
+        "#ff8c42"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "shop_port",
+      "categorie": "shop",
+      "nom": "Entrepôt du port",
+      "description": "Entrepôt en tôle bleue avec grande porte coulissante et caisses devant.",
+      "taille": {
+        "largeur": 6.0,
+        "hauteur": 4.5,
+        "profondeur": 5.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 1000,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#3aa6d8",
+        "#c9ced3",
+        "#a9794a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "shop_falaises",
+      "categorie": "shop",
+      "nom": "Cabane du pêcheur",
+      "description": "Cabane de pêcheur sur pilotis, filets suspendus, toit en ardoise.",
+      "taille": {
+        "largeur": 3.5,
+        "hauteur": 3.5,
+        "profondeur": 3.5
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 900,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#8d8f94",
+        "#a9794a",
+        "#2f9a6e"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "shop_oceanique",
+      "categorie": "shop",
+      "nom": "Station de recherche",
+      "description": "Station océanographique sur plateforme : module blanc, antenne, hublots.",
+      "taille": {
+        "largeur": 5.0,
+        "hauteur": 4.0,
+        "profondeur": 5.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 1200,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#fbf8ef",
+        "#3aa6d8",
+        "#ff8c42"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "shop_mini_ile",
+      "categorie": "shop",
+      "nom": "Marchand mystérieux",
+      "description": "Tente violette à motifs d'étoiles, lanterne, coffre ouvert.",
+      "taille": {
+        "largeur": 2.5,
+        "hauteur": 2.8,
+        "profondeur": 2.5
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 800,
+      "orientation": "-Z",
+      "animations": [
+        "lanterne"
+      ],
+      "couleurs": [
+        "#7b5ea7",
+        "#ffcf4a",
+        "#a9794a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "radar",
+      "categorie": "exploration",
+      "nom": "Radar",
+      "description": "Antenne radar tournante sur mât, base en béton, petite lampe rouge.",
+      "taille": {
+        "largeur": 1.0,
+        "hauteur": 3.0,
+        "profondeur": 1.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 500,
+      "orientation": "-Z",
+      "animations": [
+        "rotation"
+      ],
+      "couleurs": [
+        "#c9ced3",
+        "#e8513f",
+        "#8d8f94"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "coffre",
+      "categorie": "exploration",
+      "nom": "Coffre",
+      "description": "Coffre en bois cerclé de métal doré, légèrement ensablé.",
+      "taille": {
+        "largeur": 0.8,
+        "hauteur": 0.6,
+        "profondeur": 0.5
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 400,
+      "orientation": "-Z",
+      "animations": [
+        "ouverture"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#ffcf4a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "bouee",
+      "categorie": "exploration",
+      "nom": "Bouée de secret",
+      "description": "Bouée rouge et blanche flottante qui signale un secret en mer.",
+      "taille": {
+        "largeur": 0.6,
+        "hauteur": 1.0,
+        "profondeur": 0.6
+      },
+      "origine": "à la ligne de flottaison, centré",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [
+        "flotter"
+      ],
+      "couleurs": [
+        "#e8513f",
+        "#fbf8ef"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "dechet_bouteille",
+      "categorie": "dechet",
+      "nom": "Bouteille plastique",
+      "description": "Bouteille plastique couchée, bleu translucide (opaque en jeu), bouchon blanc.",
+      "taille": {
+        "largeur": 0.26,
+        "hauteur": 0.08,
+        "profondeur": 0.08
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 60,
+      "orientation": "+X",
+      "animations": [],
+      "couleurs": [
+        "#5ec4e8",
+        "#f6f4ee"
+      ],
+      "statut": "provisoire",
+      "note": "Couchée, axe le long de X. Affichée ×1,5 en jeu."
+    },
+    {
+      "id": "dechet_sac",
+      "categorie": "dechet",
+      "nom": "Sac plastique",
+      "description": "Sac plastique froissé, blanc cassé.",
+      "taille": {
+        "largeur": 0.35,
+        "hauteur": 0.1,
+        "profondeur": 0.25
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 60,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#f6f4ee"
+      ],
+      "statut": "provisoire",
+      "note": "Affiché ×1,5 en jeu."
+    },
+    {
+      "id": "dechet_canette",
+      "categorie": "dechet",
+      "nom": "Canette",
+      "description": "Canette en aluminium couchée, rouge et argent.",
+      "taille": {
+        "largeur": 0.12,
+        "hauteur": 0.07,
+        "profondeur": 0.07
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 40,
+      "orientation": "+X",
+      "animations": [],
+      "couleurs": [
+        "#e0463c",
+        "#c9ced3"
+      ],
+      "statut": "provisoire",
+      "note": "Couchée, axe le long de X. Affichée ×1,5 en jeu."
+    },
+    {
+      "id": "dechet_filet",
+      "categorie": "dechet",
+      "nom": "Filet de pêche",
+      "description": "Morceau de filet de pêche emmêlé, vert.",
+      "taille": {
+        "largeur": 0.45,
+        "hauteur": 0.05,
+        "profondeur": 0.32
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 80,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#2f9a6e"
+      ],
+      "statut": "provisoire",
+      "note": "Affiché ×1,5 en jeu."
+    },
+    {
+      "id": "dechet_bouchon",
+      "categorie": "dechet",
+      "nom": "Bouchon",
+      "description": "Petit bouchon de bouteille orange.",
+      "taille": {
+        "largeur": 0.05,
+        "hauteur": 0.02,
+        "profondeur": 0.05
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 24,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#ff9d2e"
+      ],
+      "statut": "provisoire",
+      "note": "Affiché ×1,5 en jeu."
+    },
+    {
+      "id": "decor_palmier",
+      "categorie": "decor",
+      "nom": "Palmier",
+      "description": "Palmier au tronc courbé, six grandes palmes.",
+      "taille": {
+        "largeur": 4.5,
+        "hauteur": 5.8,
+        "profondeur": 4.5
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 600,
+      "orientation": "-Z",
+      "animations": [
+        "vent"
+      ],
+      "couleurs": [
+        "#9c6b3f",
+        "#3fae4f",
+        "#2b8f43"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_rocher",
+      "categorie": "decor",
+      "nom": "Rocher",
+      "description": "Rocher gris aplati, facettes marquées.",
+      "taille": {
+        "largeur": 2.4,
+        "hauteur": 1.5,
+        "profondeur": 2.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 120,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#9c958a",
+        "#77736c"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_cabane",
+      "categorie": "decor",
+      "nom": "Cabane du village",
+      "description": "Maison basse aux murs crème et toit rouge, porte en bois.",
+      "taille": {
+        "largeur": 3.5,
+        "hauteur": 3.7,
+        "profondeur": 3.5
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 400,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#f2dcb0",
+        "#e0663f",
+        "#7a4a2a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_quai",
+      "categorie": "decor",
+      "nom": "Quai",
+      "description": "Ponton en planches sur pilotis, 10 m de long.",
+      "taille": {
+        "largeur": 2.0,
+        "hauteur": 3.2,
+        "profondeur": 10.0
+      },
+      "origine": "au sol, au début du quai (côté terre)",
+      "budgetPolygones": 400,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#a9794a",
+        "#6e4a2c"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_falaise",
+      "categorie": "decor",
+      "nom": "Falaise",
+      "description": "Pan de falaise calcaire avec strates et herbe au sommet.",
+      "taille": {
+        "largeur": 20.0,
+        "hauteur": 15.0,
+        "profondeur": 8.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 1500,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#e3d7c1",
+        "#b9b2a4",
+        "#7cc457"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_parasol",
+      "categorie": "decor",
+      "nom": "Parasol",
+      "description": "Parasol à rayures orange et blanches, pied en bois.",
+      "taille": {
+        "largeur": 2.2,
+        "hauteur": 2.4,
+        "profondeur": 2.2
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [
+        "vent"
+      ],
+      "couleurs": [
+        "#ff8c42",
+        "#fbf8ef",
+        "#a9794a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_transat",
+      "categorie": "decor",
+      "nom": "Transat",
+      "description": "Chaise longue en bois et toile bleue.",
+      "taille": {
+        "largeur": 0.7,
+        "hauteur": 0.8,
+        "profondeur": 1.8
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#a9794a",
+        "#3aa6d8"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_grue",
+      "categorie": "decor",
+      "nom": "Grue portuaire",
+      "description": "Grue de port jaune à flèche, sur quatre pieds.",
+      "taille": {
+        "largeur": 4.0,
+        "hauteur": 18.0,
+        "profondeur": 10.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 1500,
+      "orientation": "-Z",
+      "animations": [
+        "rotation"
+      ],
+      "couleurs": [
+        "#ffcf4a",
+        "#2b3a44"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_conteneur",
+      "categorie": "decor",
+      "nom": "Conteneur",
+      "description": "Conteneur maritime ondulé de 20 pieds.",
+      "taille": {
+        "largeur": 2.4,
+        "hauteur": 2.6,
+        "profondeur": 6.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 150,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#e0663f",
+        "#3aa6d8",
+        "#2f9a6e"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_phare",
+      "categorie": "decor",
+      "nom": "Phare",
+      "description": "Phare blanc et rouge avec lanterne au sommet.",
+      "taille": {
+        "largeur": 4.0,
+        "hauteur": 14.0,
+        "profondeur": 4.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 800,
+      "orientation": "-Z",
+      "animations": [
+        "lumiere"
+      ],
+      "couleurs": [
+        "#fbf8ef",
+        "#e8513f",
+        "#ffcf4a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_arbre_tropical",
+      "categorie": "decor",
+      "nom": "Arbre tropical",
+      "description": "Arbre à large couronne ronde (île océanique).",
+      "taille": {
+        "largeur": 4.0,
+        "hauteur": 6.0,
+        "profondeur": 4.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 500,
+      "orientation": "-Z",
+      "animations": [
+        "vent"
+      ],
+      "couleurs": [
+        "#7a5232",
+        "#2b8f43",
+        "#5ba646"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "mini_ile_banc",
+      "categorie": "mini_ile",
+      "nom": "Banc de sable",
+      "description": "Petit banc de sable avec un palmier solitaire.",
+      "taille": {
+        "largeur": 20.0,
+        "hauteur": 5.0,
+        "profondeur": 14.0
+      },
+      "origine": "au niveau de la mer, centré",
+      "budgetPolygones": 1500,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#f3d9a4",
+        "#3fae4f"
+      ],
+      "statut": "provisoire",
+      "note": "Hauteur totale, partie immergée comprise (~1,8 m sous l'eau)."
+    },
+    {
+      "id": "mini_ile_atoll",
+      "categorie": "mini_ile",
+      "nom": "Atoll rocheux",
+      "description": "Anneau de rochers autour d'un lagon minuscule.",
+      "taille": {
+        "largeur": 30.0,
+        "hauteur": 4.0,
+        "profondeur": 30.0
+      },
+      "origine": "au niveau de la mer, centré",
+      "budgetPolygones": 2500,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#9c958a",
+        "#5fd6cf",
+        "#f3d9a4"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "mini_ile_epave",
+      "categorie": "mini_ile",
+      "nom": "Épave échouée",
+      "description": "Coque de bateau échouée sur un récif, à moitié dans l'eau.",
+      "taille": {
+        "largeur": 14.0,
+        "hauteur": 8.5,
+        "profondeur": 13.5
+      },
+      "origine": "au niveau de la mer, centré",
+      "budgetPolygones": 2000,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#6e4a2c",
+        "#9c958a",
+        "#2f9a6e"
+      ],
+      "statut": "provisoire",
+      "note": "Coque inclinée sur le récif ; hauteur totale, partie immergée comprise."
+    }
+  ]
+}
