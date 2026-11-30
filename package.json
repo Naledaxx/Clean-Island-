@@ -9,6 +9,7 @@
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
+    "jouer": "node tools/serveur.mjs",
     "start": "electron .",
     "dev": "electron . --dev",
     "test": "node --test \"tests/*.test.js\"",

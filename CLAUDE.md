@@ -268,6 +268,12 @@ Règles :
     local) : `src/rendu/stockage.js` utilise le stockage local du navigateur, avec copie
     de secours, export par téléchargement et import par choix de fichier.
   - Sauvegarde automatique toutes les 30 s, 2 s après chaque achat/vente, en quittant.
+- **Lancer le jeu sans Electron** (pour soi ou pour d'autres joueurs, Smart App Control
+  pouvant bloquer `electron.exe`) : `npm run jouer` (`tools/serveur.mjs` : serveur sans
+  dépendance, 127.0.0.1 uniquement, ne sert que `src/`, `assets/` et
+  `node_modules/three/`, ouvre le navigateur) ou double-clic sur `Jouer.bat` (Windows).
+  Installation joueur : `npm install --omit=dev` (three.js seulement). Mode d'emploi
+  dans `README.md`.
 - `npm run dev` : lancement en développement. `npm run dist` : création du .exe Windows
   avec electron-builder. Fenêtre propre (nom, icône), **outils de développement
   désactivés dans la version finale**.
@@ -306,6 +312,7 @@ npm run dev        # lancer le jeu (mode développeur : F12 outils, F3 débogage
 npm test           # tests de la logique (Node, sans affichage)
 npm run dist       # créer le .exe Windows (electron-builder)
 npm run sons       # régénérer les sons (assets/sons/)
+npm run jouer      # jouer dans le navigateur (petit serveur local + ouverture du jeu)
 ```
 
 ## 16. Arborescence
