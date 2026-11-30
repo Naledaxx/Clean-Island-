@@ -41,3 +41,10 @@ export function formaterPourcentage(part, total, decimales = 10) {
   if (total <= 0) return virgule((100).toFixed(decimales)) + ' %';
   return virgule(((part / total) * 100).toFixed(decimales)) + ' %';
 }
+
+/** Nombre décimal court à la française : 6.034 → "6,03". */
+export function formaterDecimal(x, decimales = 2) {
+  if (!Number.isFinite(x)) return '∞';
+  if (Math.abs(x) >= 1000) return formaterNombre(x);
+  return virgule(x.toFixed(decimales).replace(/\.?0+$/, ''));
+}

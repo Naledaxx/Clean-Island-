@@ -22,11 +22,12 @@ export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineI
     totalRamasse: 0,
     ileActuelle: donnees.ileDepart,
     iles,
-    inventaire: [{ outil: 'mains', niveau: 1 }],
+    inventaire: [{ outil: 'mains', niveau: 1 }], // 5 emplacements maximum
     emplacementActif: 0,
+    valorisations: [], // identifiants des paliers achetés
     recharge: 0, // secondes restantes avant la prochaine action manuelle
     rechargeMax: 0, // durée totale de la recharge en cours (pour la barre)
-    stats: { actionsManuelles: 0, ramasseManuel: 0 },
+    stats: { actionsManuelles: 0, ramasseManuel: 0, capsulesDepensees: 0, achats: 0 },
     dernierRamassage: null, // { quantite, gain, zone, ile } — lu par le rendu
   };
 }
@@ -37,15 +38,57 @@ export function outilActif(etat) {
   return etat.inventaire[etat.emplacementActif] ?? null;
 }
 
-export function statsOutil(objet, donnees = EQUILIBRAGE) {
+/** Statistiques d'un objet d'inventaire à son niveau (ou à `niveau` si donné). */
+export function statsOutil(objet, donnees = EQUILIBRAGE, niveau = objet?.niveau) {
   if (!objet) return null;
   const def = donnees.outils[objet.outil];
-  return def ? { ...def.niveaux[objet.niveau - 1], nom: def.nom, icone: def.icone } : null;
+  const n = def?.niveaux[niveau - 1];
+  if (!n) return null;
+  return {
+    ...n,
+    id: objet.outil,
+    niveau,
+    niveauMax: def.niveaux.length,
+    nom: def.nom,
+    icone: def.icone,
+    description: def.description,
+  };
 }
 
-export function multiplicateurGain(_etat) {
-  // Produit des multiplicateurs de Valorisation achetés (étape 2).
-  return 1;
+/** Produit des multiplicateurs de Valorisation achetés : le gain par déchet. */
+export function multiplicateurGain(etat, donnees = EQUILIBRAGE) {
+  let m = 1;
+  for (const v of donnees.valorisations) if (etat.valorisations.includes(v.id)) m *= v.multiplicateur;
+  return m;
+}
+
+/** Somme des bonus passifs des objets de l'inventaire pour une zone. */
+export function bonusZone(inventaire, zone, donnees = EQUILIBRAGE) {
+  let b = 0;
+  for (const objet of inventaire) {
+    const p = statsOutil(objet, donnees)?.passif;
+    if (p && (p.zone === zone || p.zone === 'partout')) b += p.bonus;
+  }
+  return b;
+}
+
+/** Quantité moyenne ramassée par seconde avec un outil, bonus passifs compris. */
+export function debitMoyen(stats, bonus = 0) {
+  if (!stats) return 0;
+  return (((stats.min + stats.max) / 2) * (1 + bonus)) / stats.recharge;
+}
+
+export function boutiqueIle(ile, donnees = EQUILIBRAGE) {
+  return donnees.boutiques[ile] ?? null;
+}
+
+/** Prochain palier de valorisation (dans l'ordre), ou null si tout est acheté. */
+export function prochaineValorisation(etat, donnees = EQUILIBRAGE) {
+  return donnees.valorisations.find((v) => !etat.valorisations.includes(v.id)) ?? null;
+}
+
+export function inventairePlein(etat, donnees = EQUILIBRAGE) {
+  return etat.inventaire.length >= donnees.emplacementsInventaire;
 }
 
 export function restantZone(etat, ile, zone) {

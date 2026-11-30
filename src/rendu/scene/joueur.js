@@ -69,7 +69,10 @@ export function creerJoueur(camera, canvas, obstacles = []) {
   return {
     position,
     get actif() { return actif; },
-    verrouiller: () => canvas.requestPointerLock(),
+    verrouiller: () => {
+      // Peut échouer (ex. juste après Échap) : l'écran de pause reste alors affiché.
+      try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* ignoré */ }
+    },
     liberer: () => document.exitPointerLock(),
     mettreAJour,
   };

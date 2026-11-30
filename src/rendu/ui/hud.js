@@ -1,7 +1,7 @@
 // Interface par-dessus la vue 3D. Lit l'état, ne le modifie jamais.
 
 import { formaterNombre, formaterEntier, formaterPourcentage } from '../../logique/format.js';
-import { progression, fractionRecharge, outilActif, statsOutil } from '../../logique/etat.js';
+import { progression, fractionRecharge } from '../../logique/etat.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -36,9 +36,6 @@ export function creerHud() {
     viseur: $('viseur'),
     recharge: $('recharge'),
     rechargeBarre: $('recharge-barre'),
-    outilIcone: $('outil-icone'),
-    outilNom: $('outil-nom'),
-    outilStats: $('outil-stats'),
     bulles: $('bulles'),
     annonces: $('annonces'),
   };
@@ -86,16 +83,6 @@ export function creerHud() {
       const f = fractionRecharge(etat);
       ecrire(el.rechargeBarre, 'width', `${f * 100}%`);
       el.recharge.classList.toggle('en-cours', f < 1);
-
-      // Outil actif
-      const s = statsOutil(outilActif(etat));
-      if (s) {
-        ecrire(el.outilIcone, 'texte', s.icone);
-        ecrire(el.outilNom, 'texte', s.nom);
-        const qte = s.min === s.max ? `${s.min}` : `${s.min}–${s.max}`;
-        ecrire(el.outilStats, 'texte',
-          `${qte} ${pluriel(s.max, 'déchet')} / action · recharge ${String(s.recharge).replace('.', ',')} s · portée ${String(s.portee).replace('.', ',')} m`);
-      }
     },
 
     cible(active) {

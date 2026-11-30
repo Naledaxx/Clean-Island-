@@ -45,10 +45,10 @@
     <div id="bulles"></div>
     <div id="annonces"></div>
 
-    <div id="outil-actif" class="panneau">
-      <span id="outil-icone">✋</span>
-      <span id="outil-nom">Mains nues</span>
-      <span id="outil-stats" class="petit"></span>
+    <div id="bas">
+      <div id="outil-detail" class="panneau petit"></div>
+      <div id="inventaire"></div>
+      <div id="raccourcis" class="petit">1–5 / molette : changer d'objet · <b>B</b> : kiosque</div>
     </div>
   </div>
 
@@ -61,8 +61,39 @@
         <li><b>Souris</b> : regarder</li>
         <li><b>ZQSD / WASD</b> : se déplacer</li>
         <li><b>Clic gauche</b> : ramasser le déchet visé</li>
+        <li><b>1 à 5 / molette</b> : changer d'objet</li>
+        <li><b>B</b> : ouvrir le kiosque (shop)</li>
         <li><b>Échap</b> : pause</li>
       </ul>
+    </div>
+  </div>
+
+  <div id="boutique" class="ecran cache">
+    <div class="fenetre">
+      <header>
+        <div>
+          <h2 id="boutique-nom">Kiosque</h2>
+          <div class="petit" id="boutique-ile"></div>
+        </div>
+        <div class="panneau" id="boutique-capsules"><span class="icone-capsule"></span><span></span></div>
+        <button class="fermer" id="boutique-fermer" title="Fermer (B)">✕</button>
+      </header>
+      <nav class="onglets">
+        <button data-onglet="outils" class="actif">Outils</button>
+        <button data-onglet="valorisation">Valorisation</button>
+      </nav>
+      <div id="boutique-contenu" class="articles"></div>
+      <footer class="petit">Prix fixes : aucun prix n'augmente. Les bonus passifs comptent tant que l'objet est dans l'inventaire.</footer>
+    </div>
+  </div>
+
+  <div id="remplacer" class="ecran cache">
+    <div class="fenetre petite">
+      <h2>Inventaire plein</h2>
+      <p id="remplacer-texte"></p>
+      <div id="remplacer-choix" class="choix-emplacements"></div>
+      <p class="petit avertissement">L'objet remplacé est rendu au kiosque (ses niveaux sont perdus).</p>
+      <button id="remplacer-annuler" class="secondaire">Annuler</button>
     </div>
   </div>
 

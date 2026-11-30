@@ -9,6 +9,8 @@ import { creerDecor } from './scene/decor.js';
 import { creerJoueur } from './scene/joueur.js';
 import { creerDechets } from './scene/dechets.js';
 import { creerHud } from './ui/hud.js';
+import { creerInventaire } from './ui/inventaire.js';
+import { creerBoutique } from './ui/boutique.js';
 import {
   outilActif, statsOutil, restantZone, stockInitialZone, ileNettoyee, jeuTermine,
 } from '../logique/etat.js';
@@ -47,10 +49,16 @@ const dechets = creerDechets(scene, qualite);
 // ---------------------------------------------------------------- état
 const modeDev = Boolean(window.plateforme?.dev);
 const moteur = creerMoteur(undefined, { dev: modeDev });
+const envoyer = (action) => moteur.envoyer(action);
 const hud = creerHud();
+const inventaire = creerInventaire({ envoyer });
+const boutique = creerBoutique({ envoyer, surFermeture: (reprendre) => fermerMenu(reprendre) });
 hud.afficher(moteur.etat);
+inventaire.afficher(moteur.etat);
 moteur.abonner((etat, avant) => {
   hud.afficher(etat);
+  inventaire.afficher(etat);
+  boutique.afficher(etat);
   if (etat.totalRamasse === avant.totalRamasse) return;
   // Annonces : zone propre, île propre, fin du jeu.
   const ile = etat.ileActuelle;
@@ -77,16 +85,59 @@ function lectureZones(etat) {
   return { densites, restants };
 }
 
-// ---------------------------------------------------------------- entrées
+// ---------------------------------------------------------------- menus
+// Un seul menu ouvert à la fois, par-dessus le jeu, souris libérée.
 const accueil = document.getElementById('accueil');
 const boutonJouer = document.getElementById('jouer');
+const ecranFin = document.getElementById('fin');
+let menuOuvert = null; // 'boutique' | null
+
+function majAccueil() {
+  const fini = !ecranFin.classList.contains('cache');
+  accueil.classList.toggle('cache', joueur.actif || fini || menuOuvert !== null);
+  if (!joueur.actif) boutonJouer.textContent = 'Reprendre';
+}
+
+function ouvrirBoutique() {
+  menuOuvert = 'boutique';
+  boutique.ouvrir(moteur.etat);
+  joueur.liberer();
+  majAccueil();
+}
+
+/** Ferme le menu ; `reprendre` = re-verrouiller la souris (sinon écran de pause). */
+function fermerMenu(reprendre) {
+  boutique.fermer();
+  menuOuvert = null;
+  if (reprendre) joueur.verrouiller();
+  majAccueil();
+}
+
 boutonJouer.addEventListener('click', () => joueur.verrouiller());
-document.addEventListener('pointerlockchange', () => {
-  const enJeu = joueur.actif;
-  const fini = !document.getElementById('fin').classList.contains('cache');
-  accueil.classList.toggle('cache', enJeu || fini);
-  if (!enJeu) boutonJouer.textContent = 'Reprendre';
+document.addEventListener('pointerlockchange', majAccueil);
+
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  if (e.code === 'KeyB') {
+    if (menuOuvert === 'boutique') fermerMenu(true);
+    else if (joueur.actif) ouvrirBoutique();
+    return;
+  }
+  if (e.code === 'Escape' && menuOuvert) {
+    // Échap ferme d'abord la fenêtre de remplacement, puis le menu (→ pause).
+    if (boutique.remplacementOuvert) boutique.fermerRemplacement();
+    else fermerMenu(false);
+    return;
+  }
+  if (!joueur.actif) return;
+  const m = /^Digit([1-5])$/.exec(e.code);
+  if (m) inventaire.choisir(moteur.etat, Number(m[1]) - 1);
 });
+
+window.addEventListener('wheel', (e) => {
+  if (!joueur.actif || e.deltaY === 0) return;
+  inventaire.decaler(moteur.etat, e.deltaY > 0 ? 1 : -1);
+}, { passive: true });
 
 let cible = null;
 canvas.addEventListener('mousedown', (e) => {
@@ -134,5 +185,5 @@ window.__plagePropre = {
   camera,
   scene,
   joueur,
-  envoyer: modeDev ? (a) => moteur.envoyer(a) : undefined,
+  envoyer: modeDev ? envoyer : undefined,
 };

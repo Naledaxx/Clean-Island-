@@ -5,7 +5,17 @@
 
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { creerRng } from './rng.js';
-import { outilActif, statsOutil, multiplicateurGain } from './etat.js';
+import {
+  outilActif, statsOutil, multiplicateurGain, bonusZone, boutiqueIle, prochaineValorisation, inventairePlein,
+} from './etat.js';
+
+function payer(etat, prix) {
+  if (!(prix >= 0) || etat.capsules < prix) return false;
+  etat.capsules -= prix;
+  etat.stats.capsulesDepensees += prix;
+  etat.stats.achats += 1;
+  return true;
+}
 
 const GESTIONNAIRES = {
   tick(etat, { dt }) {
@@ -22,7 +32,11 @@ const GESTIONNAIRES = {
     const z = etat.iles[etat.ileActuelle]?.zones[zone];
     if (!z || z.restant <= 0) return etat;
 
-    const quantite = Math.min(z.restant, rng.entier(stats.min, stats.max));
+    // Quantité tirée dans la fourchette, puis bonus passifs de l'inventaire.
+    // La partie décimale devient une chance d'un déchet en plus.
+    const brute = rng.entier(stats.min, stats.max) * (1 + bonusZone(etat.inventaire, zone, donnees));
+    const tiree = Math.floor(brute) + (rng.suivant() < brute - Math.floor(brute) ? 1 : 0);
+    const quantite = Math.min(z.restant, tiree);
     const gain = quantite * multiplicateurGain(etat, donnees);
     z.restant -= quantite;
     etat.totalRamasse += quantite;
@@ -43,6 +57,51 @@ const GESTIONNAIRES = {
     const delta = z.restant - Math.max(0, Math.floor(restant));
     z.restant -= delta;
     etat.totalRamasse += delta; // garde « total + restant = stock » cohérent
+    return etat;
+  },
+
+  /** Achète un nouvel outil au shop de l'île. `remplacer` : emplacement à libérer si l'inventaire est plein. */
+  acheterOutil(etat, { outil, remplacer }, { donnees }) {
+    const boutique = boutiqueIle(etat.ileActuelle, donnees);
+    const def = donnees.outils[outil];
+    if (!def || !boutique?.outils.includes(outil)) return etat;
+    if (etat.inventaire.some((o) => o.outil === outil)) return etat; // déjà possédé : on l'améliore
+    const plein = inventairePlein(etat, donnees);
+    if (plein && !(Number.isInteger(remplacer) && remplacer >= 0 && remplacer < etat.inventaire.length)) return etat;
+    if (!payer(etat, def.niveaux[0].prix)) return etat;
+    const objet = { outil, niveau: 1 };
+    if (plein) {
+      etat.inventaire[remplacer] = objet; // l'objet remplacé est perdu
+      etat.emplacementActif = remplacer;
+    } else {
+      etat.inventaire.push(objet);
+      etat.emplacementActif = etat.inventaire.length - 1;
+    }
+    return etat;
+  },
+
+  /** Améliore l'outil d'un emplacement d'un niveau (prix fixe du niveau suivant). */
+  ameliorerOutil(etat, { index }, { donnees }) {
+    const objet = etat.inventaire[index];
+    if (!objet) return etat;
+    const suivant = donnees.outils[objet.outil]?.niveaux[objet.niveau];
+    if (!suivant) return etat; // niveau max
+    if (!payer(etat, suivant.prix)) return etat;
+    objet.niveau += 1;
+    return etat;
+  },
+
+  /** Achète le prochain palier de valorisation, s'il est vendu sur cette île. */
+  acheterValorisation(etat, { id }, { donnees }) {
+    const v = prochaineValorisation(etat, donnees);
+    if (!v || v.id !== id || v.ile !== etat.ileActuelle) return etat;
+    if (!payer(etat, v.prix)) return etat;
+    etat.valorisations.push(v.id);
+    return etat;
+  },
+
+  dev_ajouterCapsules(etat, { quantite }, { dev }) {
+    if (dev && quantite > 0) etat.capsules += quantite;
     return etat;
   },
 

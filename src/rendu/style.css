@@ -105,9 +105,7 @@ button:hover { filter: brightness(1.08); }
 #recharge.refus { animation: refus 0.25s; }
 @keyframes refus { 0%, 100% { transform: translateX(-50%); } 25% { transform: translateX(-62%); } 75% { transform: translateX(-38%); } }
 
-#outil-actif { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; }
-#outil-icone { font-size: 22px; }
-#outil-nom { font-weight: 700; }
+
 
 #annonces { position: absolute; top: 140px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .annonce {
@@ -118,3 +116,62 @@ button:hover { filter: brightness(1.08); }
   0% { opacity: 0; transform: scale(0.8); } 10% { opacity: 1; transform: scale(1.05); }
   15% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; }
 }
+
+/* ---- Étape 2 : inventaire ---- */
+#bas { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#outil-detail { padding: 5px 12px; white-space: nowrap; }
+#outil-detail b { font-size: 13px; }
+#inventaire { display: flex; gap: 8px; }
+.emplacement {
+  position: relative; width: 74px; height: 74px; border-radius: 12px;
+  background: var(--fond-panneau); border: 2px solid rgba(255, 255, 255, 0.18);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+}
+.emplacement.actif { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 207, 74, 0.25); }
+.emplacement.vide { opacity: 0.45; border-style: dashed; }
+.emplacement .ico { font-size: 28px; line-height: 1; }
+.emplacement .niv { font-size: 11px; font-weight: 700; }
+.emplacement .qte { font-size: 10px; opacity: 0.8; }
+.emplacement .touche { position: absolute; top: 3px; left: 6px; font-size: 10px; opacity: 0.6; }
+.emplacement .passif { position: absolute; top: 3px; right: 5px; font-size: 10px; color: var(--vert); }
+#raccourcis { opacity: 0.7; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+
+/* ---- Étape 2 : fenêtres (shop, remplacement) ---- */
+.fenetre {
+  width: min(920px, 94vw); max-height: 88vh; display: flex; flex-direction: column;
+  background: rgba(12, 40, 56, 0.92); border-radius: 18px; padding: 18px 22px; gap: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+.fenetre.petite { width: min(560px, 94vw); text-align: center; align-items: center; }
+.fenetre header { display: flex; align-items: center; gap: 14px; }
+.fenetre header > div:first-child { flex: 1; }
+.fenetre h2 { margin: 0; font-size: 26px; color: var(--accent); }
+#boutique-capsules { display: flex; gap: 8px; align-items: center; font-weight: 800; font-size: 18px; }
+button.fermer { background: rgba(255, 255, 255, 0.12); color: var(--texte); padding: 8px 13px; font-size: 16px; }
+button.secondaire { background: rgba(255, 255, 255, 0.15); color: var(--texte); font-size: 15px; padding: 9px 20px; }
+.onglets { display: flex; gap: 6px; }
+.onglets button { background: rgba(255, 255, 255, 0.1); color: var(--texte); font-size: 15px; padding: 8px 18px; }
+.onglets button.actif { background: var(--accent); color: #3a2a00; }
+.articles { overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; padding-right: 4px; }
+.article {
+  background: rgba(255, 255, 255, 0.07); border-radius: 14px; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 6px; border: 2px solid transparent;
+}
+.article.possede { border-color: rgba(95, 211, 141, 0.45); }
+.article.verrouille { opacity: 0.5; }
+.article .tete { display: flex; gap: 10px; align-items: center; }
+.article .ico { font-size: 30px; }
+.article .nom { font-weight: 800; font-size: 16px; }
+.article .desc { font-size: 12px; opacity: 0.8; }
+.article .niveaux { letter-spacing: 2px; color: var(--accent); font-size: 12px; }
+.comparaison { font-size: 12.5px; background: rgba(0, 0, 0, 0.2); border-radius: 8px; padding: 6px 8px; line-height: 1.55; }
+.comparaison .avant { opacity: 0.75; }
+.comparaison .apres { color: var(--vert); font-weight: 700; }
+.comparaison .bonus { color: #9be8a8; }
+.article button { margin-top: auto; font-size: 15px; padding: 9px 12px; }
+.article button:disabled { background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.55); cursor: default; filter: none; }
+.fenetre footer { opacity: 0.6; }
+.choix-emplacements { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
+.choix-emplacements .emplacement { cursor: pointer; }
+.choix-emplacements .emplacement:hover { border-color: #ff7a6b; background: rgba(120, 30, 20, 0.6); }
+.avertissement { color: #ffb4a8; }
