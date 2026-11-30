@@ -66,6 +66,15 @@ export const PALETTE = Object.freeze({
   dechetBouchon: '#ff9d2e',
 });
 
+// Couleur de chaque type de déchet (modèles provisoires, particules, icônes volantes).
+export const COULEURS_DECHETS = Object.freeze({
+  dechet_bouteille: PALETTE.dechetBouteille,
+  dechet_sac: PALETTE.dechetSac,
+  dechet_canette: PALETTE.dechetCanette,
+  dechet_filet: PALETTE.dechetFilet,
+  dechet_bouchon: PALETTE.dechetBouchon,
+});
+
 // Intensités et réglages de lumière (ambiance de jour, temps clair).
 export const LUMIERE = Object.freeze({
   soleilCouleur: '#ffe9c4',

@@ -116,10 +116,11 @@ export function creerHud() {
       setTimeout(() => b.remove(), 950);
     },
 
-    annonce(texte) {
+    /** Annonce en haut de l'écran (au-dessus des menus). `grande` : moment fort. */
+    annonce(texte, { grande = false, icone: ico = 'etoile' } = {}) {
       const a = document.createElement('div');
-      a.className = 'annonce';
-      a.innerHTML = icone('etoile');
+      a.className = 'annonce' + (grande ? ' grande' : '');
+      a.innerHTML = icone(ico);
       a.append(texte);
       el.annonces.appendChild(a);
       setTimeout(() => a.remove(), 3600);

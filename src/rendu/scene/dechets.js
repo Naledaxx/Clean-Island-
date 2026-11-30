@@ -120,7 +120,7 @@ export function creerDechets(scene, qualite = 'moyenne') {
         im.setMatrixAt(im.count, m.compose(p, q, s));
         im.userData.cles[im.count] = cle;
         im.count++;
-        visibles.set(cle, { x, z, zone });
+        visibles.set(cle, { x, z, zone, type: TYPES[t] });
       }
     }
     for (const im of maillages) {
@@ -174,7 +174,10 @@ export function creerDechets(scene, qualite = 'moyenne') {
       return meilleur;
     },
 
-    /** Fait disparaître le déchet visé + (quantite - 1) voisins de la même zone. */
+    /**
+     * Fait disparaître le déchet visé + (quantite - 1) voisins de la même zone.
+     * Renvoie les déchets retirés ({ x, y, z, type }) pour les effets visuels.
+     */
     retirer(cible, quantite, densite, maintenant) {
       const delai = REAPPARITION_BASE / Math.max(densite, 0.05);
       const voisins = [...visibles.entries()]
@@ -183,11 +186,15 @@ export function creerDechets(scene, qualite = 'moyenne') {
         .filter(([, d2]) => d2 < 9)
         .sort((a, b) => a[1] - b[1]);
       const cles = [cible.cle, ...voisins.slice(0, Math.min(quantite, 12) - 1).map(([c]) => c)];
+      const retires = [];
       for (const cle of cles) {
+        const v = visibles.get(cle) ?? cible;
+        retires.push({ x: v.x, y: hauteur(v.x, v.z), z: v.z, type: v.type ?? cible.type });
         ramasses.set(cle, maintenant + delai * (0.8 + Math.random() * 0.4));
         visibles.delete(cle);
       }
       sale = true;
+      return retires;
     },
   };
 }

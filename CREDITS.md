@@ -30,7 +30,22 @@ Aucune texture image : les couleurs viennent de la palette (`src/rendu/theme.js`
 
 ## Sons et musique
 
-Aucun pour l'instant (prévu au lot « retours visuels et sonores »).
+Tous les sons sont **créés pour Plage Propre** par synthèse, avec le script
+`tools/generer-sons.mjs` (`npm run sons` les régénère à l'identique).
+Licence : propriété du projet. Pour remplacer un son par un fichier libre de droits,
+garder le même nom de fichier et mettre à jour cette table.
+
+| Fichier | Usage | Auteur / source | Licence |
+|---|---|---|---|
+| `assets/sons/ramassage-1.wav`, `-2`, `-3` | ramassage (variantes) | synthèse maison (`tools/generer-sons.mjs`) | propriété du projet |
+| `assets/sons/achat.wav` | achat au kiosque | synthèse maison | propriété du projet |
+| `assets/sons/palier.wav` | palier de valorisation, zone propre | synthèse maison | propriété du projet |
+| `assets/sons/ile.wav` | île propre | synthèse maison | propriété du projet |
+| `assets/sons/clic.wav` | clic d'interface | synthèse maison | propriété du projet |
+| `assets/sons/refus.wav` | clic pendant la recharge | synthèse maison | propriété du projet |
+| `assets/sons/mer.wav` | ambiance mer (boucle 16 s) | synthèse maison | propriété du projet |
+| `assets/sons/vent.wav` | ambiance vent (boucle 16 s) | synthèse maison | propriété du projet |
+| musique | emplacement prévu, vide | — | — |
 
 ## Bibliothèques
 

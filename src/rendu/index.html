@@ -44,7 +44,6 @@
     <div id="viseur"></div>
     <div id="recharge"><div id="recharge-barre"></div></div>
     <div id="bulles"></div>
-    <div id="annonces"></div>
 
     <div id="bas">
       <div id="outil-detail" class="panneau"></div>
@@ -63,6 +62,13 @@
         <button data-qualite="basse" data-infobulle="Pour les petits PC : sans ombres, moins de détails.">Basse</button>
         <button data-qualite="moyenne" data-infobulle="Bon équilibre entre beauté et fluidité.">Moyenne</button>
         <button data-qualite="haute" data-infobulle="Ombres fines, plus de nuages, déchets visibles plus loin.">Haute</button>
+      </div>
+      <div id="volumes" class="reglages-son">
+        <span class="petit"><span data-icone="son"></span>Son</span>
+        <label>Général<input type="range" min="0" max="100" data-canal="general"></label>
+        <label>Effets<input type="range" min="0" max="100" data-canal="effets"></label>
+        <label>Ambiance<input type="range" min="0" max="100" data-canal="ambiance"></label>
+        <label data-infobulle="Emplacement prévu : aucune musique pour l'instant.">Musique<input type="range" min="0" max="100" data-canal="musique"></label>
       </div>
       <ul class="aide">
         <li><kbd>Souris</kbd> regarder</li>
@@ -115,6 +121,8 @@
     </div>
   </div>
 
+  <!-- Couche d'effets au-dessus des menus : annonces, confettis, objets qui volent -->
+  <div id="effets"><div id="annonces"></div></div>
   <div id="infobulle" role="tooltip"></div>
 
   <script type="module" src="main.js"></script>

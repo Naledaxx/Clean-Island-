@@ -10,14 +10,13 @@ import { creerEnvironnement } from './scene/environnement.js';
 import { creerDecor } from './scene/decor.js';
 import { creerJoueur } from './scene/joueur.js';
 import { creerDechets } from './scene/dechets.js';
+import { creerParticules } from './scene/particules.js';
+import { creerAudio } from './audio.js';
+import { creerRetours } from './retours.js';
 import { creerHud } from './ui/hud.js';
 import { creerInventaire } from './ui/inventaire.js';
 import { creerBoutique } from './ui/boutique.js';
-import {
-  outilActif, statsOutil, restantZone, stockInitialZone, ileNettoyee, jeuTermine,
-} from '../logique/etat.js';
-import { EQUILIBRAGE } from '../donnees/equilibrage.js';
-import { formaterNombre } from '../logique/format.js';
+import { outilActif, statsOutil, restantZone, stockInitialZone, jeuTermine } from '../logique/etat.js';
 
 appliquerThemeCss();
 remplirIcones();
@@ -51,6 +50,8 @@ const environnement = creerEnvironnement(scene, renderer, qualite);
 const { obstacles } = creerDecor(scene);
 const joueur = creerJoueur(camera, canvas, obstacles);
 const dechets = creerDechets(scene, qualite);
+const particules = creerParticules(scene);
+const audio = creerAudio();
 
 // ---------------------------------------------------------------- état
 const modeDev = Boolean(window.plateforme?.dev);
@@ -59,23 +60,14 @@ const envoyer = (action) => moteur.envoyer(action);
 const hud = creerHud();
 const inventaire = creerInventaire({ envoyer });
 const boutique = creerBoutique({ envoyer, surFermeture: (reprendre) => fermerMenu(reprendre) });
+const retours = creerRetours({ audio, hud, particules, camera });
 hud.afficher(moteur.etat);
 inventaire.afficher(moteur.etat);
-moteur.abonner((etat, avant) => {
+moteur.abonner((etat, avant, action) => {
   hud.afficher(etat);
   inventaire.afficher(etat);
   boutique.afficher(etat);
-  if (etat.totalRamasse === avant.totalRamasse) return;
-  // Annonces : zone propre, île propre, fin du jeu.
-  const ile = etat.ileActuelle;
-  for (const [id, z] of Object.entries(etat.iles[ile].zones)) {
-    if (z.restant <= 0 && avant.iles[ile].zones[id].restant > 0) {
-      hud.annonce(`${EQUILIBRAGE.iles[ile].zones[id].nom} : zone propre !`);
-    }
-  }
-  if (ileNettoyee(etat, ile) && !ileNettoyee(avant, ile)) {
-    hud.annonce(`${EQUILIBRAGE.iles[ile].nom} est propre !`);
-  }
+  if (action.type !== 'tick') retours.changement(etat, avant); // le temps seul ne déclenche aucun effet
   if (jeuTermine(etat) && !jeuTermine(avant)) {
     document.getElementById('fin').classList.remove('cache');
     joueur.liberer();
@@ -139,6 +131,13 @@ for (const b of document.querySelectorAll('#qualite button')) {
 majBoutonsQualite();
 document.addEventListener('pointerlockchange', majAccueil);
 
+// Volumes (écran d'accueil / pause) : réglages propres au PC, hors sauvegarde.
+for (const curseur of document.querySelectorAll('#volumes input[data-canal]')) {
+  curseur.value = Math.round(audio.volumes[curseur.dataset.canal] * 100);
+  curseur.addEventListener('input', () => audio.definirVolume(curseur.dataset.canal, curseur.value / 100));
+  curseur.addEventListener('change', () => audio.jouer('ramassage'));
+}
+
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (e.code === 'KeyB') {
@@ -166,15 +165,15 @@ let cible = null;
 canvas.addEventListener('mousedown', (e) => {
   if (e.button !== 0) return;
   if (!joueur.actif) { joueur.verrouiller(); return; }
-  if (moteur.etat.recharge > 0) { hud.refus(); return; } // clic ignoré pendant la recharge
+  if (moteur.etat.recharge > 0) { hud.refus(); retours.refus(); return; } // clic ignoré pendant la recharge
   if (!cible) return;
   const avant = moteur.etat;
   const apres = moteur.envoyer({ type: 'ramasser', zone: cible.zone });
   const r = apres.dernierRamassage;
   if (apres.totalRamasse > avant.totalRamasse && r) {
     const { densites } = lectureZones(apres);
-    dechets.retirer(cible, r.quantite, densites[cible.zone] ?? 1, horloge.getElapsed());
-    hud.bulle(`+${formaterNombre(r.gain)}`);
+    const retires = dechets.retirer(cible, r.quantite, densites[cible.zone] ?? 1, horloge.getElapsed());
+    retours.ramassage(retires, r.gain);
     cible = null;
   }
 });
@@ -195,6 +194,8 @@ function boucle(t) {
   cible = joueur.actif && stats ? dechets.viser(camera, stats.portee) : null;
   hud.cible(Boolean(cible));
 
+  particules.mettreAJour(dt);
+  retours.ambiance(joueur.position, joueur.actif);
   environnement.mettreAJour(dt, joueur.position);
   renderer.render(scene, camera);
   requestAnimationFrame(boucle);
@@ -208,5 +209,6 @@ window.__plagePropre = {
   camera,
   scene,
   joueur,
+  audio: modeDev ? audio : undefined,
   envoyer: modeDev ? envoyer : undefined,
 };

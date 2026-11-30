@@ -13,7 +13,8 @@
     "dev": "electron . --dev",
     "test": "node --test \"tests/*.test.js\"",
     "dist": "electron-builder --win --x64",
-    "dist:dir": "electron-builder --dir"
+    "dist:dir": "electron-builder --dir",
+    "sons": "node tools/generer-sons.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

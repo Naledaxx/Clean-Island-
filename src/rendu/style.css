@@ -331,6 +331,28 @@ button.icone-seule .icone { width: 18px; height: 18px; }
 .avertissement { color: #ffb4a8; }
 #remplacer .fenetre p { margin: 6px 0; }
 
+/* Réglages du son (écran d'accueil / pause) */
+.reglages-son { display: grid; grid-template-columns: auto repeat(4, 1fr); gap: 4px 10px; align-items: end; margin-top: 12px; }
+.reglages-son > span { display: inline-flex; align-items: center; gap: 6px; align-self: center; }
+.reglages-son label { display: flex; flex-direction: column; gap: 2px; font-size: var(--taille-xs); color: var(--texte-doux); font-weight: 700; }
+.reglages-son input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+/* ================================================================ EFFETS */
+/* Couche au-dessus des menus : annonces, confettis, objets qui volent. */
+#effets { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+.vol-dechet { position: absolute; left: 0; top: 0; margin: -11px 0 0 -11px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)); }
+.vol-dechet .icone { width: 22px; height: 22px; display: block; }
+.vol-dechet .icone .aplat { fill-opacity: 0.85; }
+.confetti { position: absolute; left: 0; top: 0; width: 8px; height: 13px; border-radius: 2px; }
+.etincelle { position: absolute; left: 0; top: 0; margin: -8px 0 0 -8px; color: var(--accent); }
+.etincelle .icone { width: 16px; height: 16px; display: block; }
+.emplacement.recoit { animation: recoit 0.3s var(--courbe); }
+@keyframes recoit { 40% { box-shadow: 0 0 0 4px rgba(95, 211, 141, 0.55); border-color: var(--vert); } }
+.solde.flash { animation: depense 0.45s var(--courbe); }
+@keyframes depense { 30% { transform: scale(0.9); background: rgba(255, 140, 66, 0.35); } }
+.annonce.grande { font-size: 22px; padding: 12px 26px; border-color: var(--accent); }
+.annonce.grande .icone { color: var(--accent); }
+
 /* ================================================================ INFOBULLE */
 #infobulle {
   position: fixed; z-index: 50; max-width: 280px; padding: 8px 11px; pointer-events: none;
