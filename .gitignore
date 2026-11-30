@@ -1,0 +1,44 @@
+# Dépendances
+node_modules/
+
+# Builds (electron-builder) et exécutables
+dist/
+out/
+release/
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.blockmap
+
+# Sauvegardes de jeu
+sauvegarde*.json
+*.sauvegarde
+*.bak
+saves/
+
+# Secrets : variables d'environnement, clés, certificats
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.cer
+*.crt
+credentials*.json
+secrets*.json
+*.secret
+
+# Journaux et fichiers système
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Éditeurs et réglages locaux
+.vscode/
+.idea/
+.claude/settings.local.json

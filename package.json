@@ -1,0 +1,25 @@
+{
+  "name": "plage-propre",
+  "productName": "Plage Propre",
+  "version": "0.1.0",
+  "description": "Jeu incrémental de nettoyage de plages en 3D",
+  "main": "src/electron/main.cjs",
+  "type": "module",
+  "author": "Plage Propre",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "node --test tests/*.test.js",
+    "dist": "electron-builder --win --x64",
+    "dist:dir": "electron-builder --dir"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

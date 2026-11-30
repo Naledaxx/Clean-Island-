@@ -1,0 +1,228 @@
+# Plage Propre — règles du projet
+
+Jeu incrémental de nettoyage en 3D, application Windows (.exe) de bureau.
+Technologies : **Electron + Three.js**, JavaScript pur, **sans framework d'interface**.
+Tout le jeu (textes, interface, noms) est **en français**.
+
+---
+
+## 1. Concept
+
+- Le joueur est un jeune qui ramasse des déchets sur une petite plage, vue à la
+  **première personne**.
+- Petit à petit : il crée une association, achète de meilleurs outils, embauche des
+  bénévoles, achète des machines, puis voyage en bateau sur un archipel pour nettoyer
+  toutes les îles et l'océan.
+- Progression **en ligne droite** : **PAS de système de prestige**. Le jeu a une
+  **vraie fin**. Durée visée : **environ 20 heures** de jeu.
+- Ton **positif et écologique**.
+
+## 2. Objectif
+
+- **5 500 000 000** déchets à ramasser au total, répartis entre les îles.
+- Le jeu se termine quand tous sont ramassés.
+- Chaque île a un **stock fini**. Une île nettoyée est terminée, mais ses machines et
+  bénévoles continuent de compter (leurs bonus restent actifs).
+
+## 3. Économie
+
+- Une seule monnaie : les **« capsules »**. 1 déchet ramassé = 1 capsule de base.
+- Gain par déchet = `1 × produit des multiplicateurs de « Valorisation » achetés`.
+  Ce gain ne change **jamais** autrement.
+- Compteurs : **« total de déchets ramassés »** (ne diminue jamais) et
+  **« déchets restants »**. Les capsules sont séparées et peuvent dépasser 5,5 milliards.
+- Affichage lisible des grands nombres : **K, M, Md** (puis Bn, Bd… si besoin).
+- **AUCUN prix n'augmente automatiquement** avec le nombre d'achats. Chaque article est
+  un **palier unique à prix fixe affiché**.
+
+## 4. Ramassage manuel
+
+- Chaque outil ramasse une **quantité aléatoire dans une fourchette (min–max)** par
+  action, avec un **délai de recharge** entre deux actions.
+- Clic ignoré pendant la recharge ; **barre de recharge visible**.
+- Le joueur utilise l'**outil actif** choisi dans son inventaire.
+
+## 5. Inventaire (5 emplacements maximum)
+
+- 5 emplacements pour les objets de ramassage (icône, niveau, statistiques).
+- Inventaire plein : acheter un nouvel objet oblige à en **remplacer un** (le joueur
+  choisit lequel).
+- Certains objets ont un **bonus passif** (ex. « +10 % sur le sable »).
+- Bénévoles et machines ont un **écran séparé**.
+
+## 6. Shop
+
+Un shop **par île**. Le shop de départ vend les bases ; chaque autre île vend des objets
+spéciaux liés à son thème. Catégories :
+
+1. **Outils** : nombre limité de niveaux à prix fixes. Améliorer coûte peu pour un gain
+   modeste, de plus en plus petit à chaque niveau. L'outil suivant coûte très cher, mais
+   son niveau 1 est **meilleur que le niveau max** de l'ancien.
+   Outils : mains nues (gratuit), pince, filet, etc.
+2. **Valorisation** : paliers qui multiplient le gain par déchet (tri simple, tri par
+   matière, centre de recyclage, contrat avec une usine, label écologique).
+3. **Automatisation**, en catégories successives :
+   - **Bénévoles** : faible cadence. Contrainte : fatigue, local de repos.
+   - **Machines** (aspirateur à plage, cribleuse) : plus chères, plus efficaces.
+     Contrainte : carburant ou entretien payé en capsules.
+   - **Véhicules** (camion, bateau collecteur) : cadence très forte. Contrainte : météo
+     et saisons.
+   - **Drones et robots** : cadence énorme. Contrainte : batterie.
+   - **Usine de recyclage automatisée** : fin de jeu. Contrainte : énergie.
+   - Niveaux à prix fixes. L'efficacité varie selon l'île. Les bénévoles donnent un petit
+     bonus aux catégories suivantes. Chaque île visitée garde ses bénévoles et machines,
+     qui continuent à nettoyer quand le joueur est ailleurs.
+- Sur chaque article : afficher le **gain avant/après achat**.
+
+## 7. Archipel, bateau et exploration
+
+- Carte de l'archipel avec **brouillard** : seules les îles découvertes sont visibles.
+  Île de départ : plage de village. Ensuite : île touristique, île-port, côte à falaises,
+  île océanique, etc.
+- Le bateau est un **véhicule 3D**. Le joueur y monte et choisit une destination sur la
+  carte ; le trajet est un **déplacement calculé avec un temps de trajet** (pas de
+  simulation complexe), puis **voyage rapide** après la première visite.
+- Bateau améliorable (niveaux à prix fixes) : vitesse, autonomie, soute, équipement.
+- Chaque shop d'île vend un **radar** (niveaux à prix fixes) qui révèle l'emplacement des
+  prochaines îles, avec une portée croissante.
+- **Secrets en mer** : améliorations permanentes, coffres, événements, et **mini-îles
+  cachées** avec des shops d'objets encore meilleurs mais très chers.
+
+## 8. Gestion
+
+Énergie/fatigue des bénévoles, **saisons** (plus de déchets en été, tempêtes en hiver qui
+ralentissent les bateaux), **événements aléatoires** (marée de déchets, sponsor avec bonus
+temporaire), **succès** à débloquer.
+
+## 9. Rendu 3D et vue
+
+- Première personne : souris pour regarder, **ZQSD/WASD** pour se déplacer (codes
+  physiques `KeyW/KeyA/KeyS/KeyD`, donc AZERTY et QWERTY fonctionnent), clic pour
+  ramasser avec l'outil actif. Collisions simples avec le terrain.
+- Les déchets sont visibles au sol autour du joueur, mais le stock réel (5,5 milliards)
+  n'existe que **comme nombres dans la logique**. N'afficher qu'une partie des déchets
+  proches du joueur, et les faire réapparaître selon le stock restant de la zone.
+  Utiliser **InstancedMesh**.
+- Les déchets disparaissent quand on les ramasse, et la zone nettoyée reste visiblement
+  propre.
+- Style : **3D low poly simple et colorée**, éclairage doux, ciel et mer animés,
+  ambiance différente selon la saison et la météo.
+- Option de **qualité graphique** (basse, moyenne, haute).
+- Sons et musique : emplacements prévus (ramassage, achat, mer, musique) avec réglage du
+  volume ; fichiers **libres de droits ou créés par nous uniquement**.
+
+## 10. Système de modèles 3D (pour les modèles Blender)
+
+- Formes provisoires simples (cubes, cylindres, sphères), une par objet du jeu, créées
+  par une fonction centrale **`creerModele(id)`**.
+- Tout le jeu charge ses modèles **par identifiant via un chargeur unique**. Si
+  `assets/models/<id>.glb` existe, il est chargé à la place de la forme provisoire ;
+  sinon la forme provisoire est utilisée. **Aucun autre code ne doit dépendre de la
+  forme des modèles.**
+- `assets/models/MANIFEST.json` liste **tous** les modèles nécessaires, avec pour chacun :
+  `id`, `nom` (français), `description` visuelle, `taille` réelle en mètres, `origine`
+  (ex. « au sol, centré »), `budgetPolygones`, `orientation` (axe avant), `animations`,
+  `couleurs` principales, `statut` (« provisoire » ou « final »).
+- Mode développeur (touche de débogage) : afficher tous les modèles côte à côte avec leur
+  identifiant.
+
+### Conventions Blender (à respecter par la session Blender)
+
+| Règle | Valeur |
+|---|---|
+| Format | glTF binaire **`.glb`** (export glTF 2.0 de Blender) |
+| Fichier | `assets/models/<id>.glb`, `<id>` exactement comme dans MANIFEST.json |
+| Échelle | **1 unité = 1 mètre**, échelle appliquée (Ctrl+A → Scale) avant export |
+| Axe vertical | **Y vers le haut** (option « +Y Up » de l'export glTF) |
+| Axe avant | **-Z** dans le jeu (= l'avant regarde vers -Y dans Blender avant export), sauf indication contraire du manifeste |
+| Origine | celle indiquée par le manifeste (par défaut **au sol, centrée**) |
+| Polygones | respecter `budgetPolygones` du manifeste (style low poly) |
+| Matériaux | Principled BSDF simple, **couleurs unies** (vertex colors ou couleur de base), pas de texture lourde (max 256×256 si indispensable) |
+| Noms | objets, maillages, matériaux et animations nommés explicitement en français ou en anglais simple (`coque`, `voile`, `roue_avant`…) |
+| Animations | noms exacts listés dans le manifeste (`idle`, `marche`, `travail`…) |
+| Après export | passer `statut` à `"final"` dans MANIFEST.json et ajouter la ligne dans CREDITS.md |
+
+## 11. Interface (par-dessus la vue 3D)
+
+- HUD : capsules, nom de l'île, barre de recharge, viseur.
+- Inventaire de 5 emplacements toujours visible.
+- Progression globale : déchets restants (format lisible) **et** pourcentage ramassé
+  avec **au moins 9 décimales** (1 déchet ≈ 0,0000000182 %). Barre de progression par île.
+- Menus (shop, automatisation, carte, succès, options) par-dessus le jeu, souris libérée.
+
+## 12. Architecture (OBLIGATOIRE — prépare le multijoueur)
+
+Séparation stricte en trois couches :
+
+1. **`src/logique/`** — état et logique du jeu. **Aucun** accès à l'affichage
+   (DOM, Three.js) ni au disque (fs, localStorage). Testable sous Node.
+2. **`src/rendu/`** — rendu 3D et interface (Three.js + DOM).
+3. **`src/electron/`** — code Electron (fenêtre, fichiers, sauvegarde disque).
+
+Règles :
+- L'état du jeu est un **objet JSON sérialisable**.
+- Toute action (ramasser, acheter, voyager, changer d'objet…) passe par
+  **`appliquerAction(etat, action, ctx)`** qui renvoie le **nouvel état** (l'ancien n'est
+  pas modifié).
+- Le rendu 3D **lit** l'état mais ne le **modifie jamais** directement.
+- Le temps avance par un **`tick`** calculé à partir du temps écoulé (action `tick` avec
+  `dt` en secondes).
+- Le hasard passe par un **générateur à graine injecté** dans la logique
+  (`ctx.rng`). Son état est conservé dans l'état du jeu (`etat.graine`) pour rester
+  déterministe et sauvegardable.
+- **TOUTES** les valeurs d'équilibrage (coûts, fourchettes, délais, cadences,
+  multiplicateurs, stocks par île, distances, secrets) sont dans **un seul fichier de
+  données** : `src/donnees/equilibrage.js`. Aucun nombre d'équilibrage ailleurs.
+
+## 13. Technique
+
+- Sauvegarde automatique dans un fichier du dossier de données de l'application
+  (`app.getPath('userData')`), avec **copie de secours**, plus export/import.
+- Progression hors ligne **avec plafond**, en tenant compte de toutes les îles.
+- `npm run dev` : lancement en développement. `npm run dist` : création du .exe Windows
+  avec electron-builder. Fenêtre propre (nom, icône), **outils de développement
+  désactivés dans la version finale**.
+- `.gitignore` adapté. GitHub Actions : construire le .exe sur Windows et le publier dans
+  les Releases GitHub à chaque tag de version (`v*`).
+- `CREDITS.md` : chaque modèle, texture et son avec sa source et sa licence.
+
+## 14. Méthode de travail
+
+Procéder étape par étape et **demander la validation de l'utilisateur avant de
+continuer** à l'étape suivante :
+
+0. Prototype 3D : fenêtre Electron, une île simple, vue première personne, déplacement,
+   déchets ramassables, compteur de capsules.
+1. Boucle de base complète sur UNE île (recharge de l'outil, compteurs).
+2. Shop, outils, valorisation, inventaire de 5 objets.
+3. Système de modèles : chargeur par identifiant, formes provisoires, MANIFEST.json,
+   mode développeur.
+4. Bénévoles, puis machines (visibles dans le décor).
+5. Sauvegarde dans un fichier, hors ligne, grands nombres.
+6. Carte de l'archipel et bateau entre 2 îles.
+7. Plus d'îles, un shop par île, objets spéciaux.
+8. Radar, brouillard, secrets, mini-îles.
+9. Gestion (énergie, saisons, événements) et succès.
+10. (Modèles Blender dans une session séparée.) Sons et musique.
+11. Création du .exe et publication sur GitHub Releases.
+
+## 15. Commandes
+
+```bash
+npm install        # dépendances
+npm run dev        # lancer le jeu (mode développeur : F12 outils, F3 débogage)
+npm test           # tests de la logique (Node, sans affichage)
+npm run dist       # créer le .exe Windows (electron-builder)
+```
+
+## 16. Arborescence
+
+```
+src/
+  electron/     main.cjs, preload.cjs          (couche 3 — Electron)
+  logique/      etat, actions, rng, format…    (couche 1 — pure, sans DOM ni disque)
+  donnees/      equilibrage.js                 (TOUTES les valeurs d'équilibrage)
+  rendu/        index.html, Three.js, HUD      (couche 2 — affichage)
+assets/models/  MANIFEST.json + <id>.glb
+tests/          tests Node de la logique
+```

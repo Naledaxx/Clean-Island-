@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'sha256-pk/kcudWY92QDcPpO1XEspxbBaoExx4yfQ8k/G/zRqU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' file: blob: data:">
+  <title>Plage Propre</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "../../node_modules/three/build/three.module.js",
+                   "three/addons/": "../../node_modules/three/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="hud">
+    <div id="hud-haut">
+      <div class="panneau" id="capsules-boite">
+        <span class="icone-capsule"></span>
+        <span id="capsules">0</span>
+        <span class="petit">capsules</span>
+      </div>
+      <div class="panneau" id="ile-nom">Plage du village</div>
+    </div>
+    <div id="viseur"></div>
+    <div id="bulles"></div>
+  </div>
+
+  <div id="accueil" class="ecran">
+    <div class="carte-ecran">
+      <h1>Plage Propre</h1>
+      <p class="sous-titre">Chaque déchet compte. Rends sa plage au village&nbsp;!</p>
+      <button id="jouer">Cliquer pour jouer</button>
+      <ul class="aide">
+        <li><b>Souris</b> : regarder</li>
+        <li><b>ZQSD / WASD</b> : se déplacer</li>
+        <li><b>Clic gauche</b> : ramasser le déchet visé</li>
+        <li><b>Échap</b> : pause</li>
+      </ul>
+    </div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
