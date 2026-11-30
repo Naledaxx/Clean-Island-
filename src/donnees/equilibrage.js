@@ -69,11 +69,11 @@ export const EQUILIBRAGE = Object.freeze({
       icone: '🧹',
       description: 'Ratisse le sable et regroupe les petits déchets.',
       niveaux: [
-        { min: 6, max: 9, recharge: 0.7, portee: 3.4, capacite: 80, prix: 1_200, passif: { zone: 'sable', bonus: 0.10 } }, //  10,71 /s
-        { min: 7, max: 10, recharge: 0.7, portee: 3.4, capacite: 95, prix: 250, passif: { zone: 'sable', bonus: 0.10 } }, //  12,14 /s (+1,43)
-        { min: 8, max: 10, recharge: 0.68, portee: 3.5, capacite: 108, prix: 450, passif: { zone: 'sable', bonus: 0.12 } }, // 13,24 /s (+1,10)
-        { min: 8, max: 11, recharge: 0.68, portee: 3.5, capacite: 118, prix: 700, passif: { zone: 'sable', bonus: 0.12 } }, // 13,97 /s (+0,74)
-        { min: 8, max: 11, recharge: 0.66, portee: 3.6, capacite: 125, prix: 1_000, passif: { zone: 'sable', bonus: 0.15 } }, // 14,39 /s (+0,42)
+        { min: 9, max: 13, recharge: 0.7, portee: 3.4, capacite: 80, prix: 1_200, passif: { zone: 'sable', bonus: 0.10 } }, //  15,71 /s
+        { min: 10, max: 15, recharge: 0.7, portee: 3.4, capacite: 95, prix: 250, passif: { zone: 'sable', bonus: 0.10 } }, //  17,86 /s (+2,14)
+        { min: 11, max: 16, recharge: 0.68, portee: 3.5, capacite: 108, prix: 450, passif: { zone: 'sable', bonus: 0.12 } }, // 19,85 /s (+1,99)
+        { min: 12, max: 16, recharge: 0.66, portee: 3.5, capacite: 118, prix: 700, passif: { zone: 'sable', bonus: 0.12 } }, // 21,21 /s (+1,36)
+        { min: 12, max: 17, recharge: 0.65, portee: 3.6, capacite: 125, prix: 1_000, passif: { zone: 'sable', bonus: 0.15 } }, // 22,31 /s (+1,10)
       ],
     },
     sac: {
@@ -91,10 +91,10 @@ export const EQUILIBRAGE = Object.freeze({
       icone: '🥅',
       description: 'Un filet à large maille qui ramasse tout un coin de plage.',
       niveaux: [
-        { min: 18, max: 24, recharge: 0.8, portee: 4.0, capacite: 300, prix: 9_000 }, //  26,25 /s
-        { min: 20, max: 26, recharge: 0.8, portee: 4.0, capacite: 340, prix: 1_800 }, //  28,75 /s (+2,50)
-        { min: 21, max: 28, recharge: 0.8, portee: 4.2, capacite: 370, prix: 3_000 }, //  30,63 /s (+1,88)
-        { min: 22, max: 29, recharge: 0.8, portee: 4.2, capacite: 390, prix: 4_500 }, //  31,88 /s (+1,25)
+        { min: 30, max: 40, recharge: 0.8, portee: 4.0, capacite: 500, prix: 9_000 }, //  43,75 /s
+        { min: 34, max: 44, recharge: 0.8, portee: 4.0, capacite: 560, prix: 1_800 }, //  48,75 /s (+5,00)
+        { min: 37, max: 47, recharge: 0.8, portee: 4.2, capacite: 610, prix: 3_000 }, //  52,50 /s (+3,75)
+        { min: 39, max: 50, recharge: 0.8, portee: 4.2, capacite: 650, prix: 4_500 }, //  55,63 /s (+3,13)
       ],
     },
     tamis: {
@@ -102,10 +102,41 @@ export const EQUILIBRAGE = Object.freeze({
       icone: '🪣',
       description: 'Un grand tamis : le sable passe, les déchets restent. Vendu sur l\'Île aux Mouettes.',
       niveaux: [
-        { min: 32, max: 42, recharge: 0.75, portee: 4.4, capacite: 600, prix: 60_000, passif: { zone: 'plage', bonus: 0.10 } }, // 49,33 /s
-        { min: 36, max: 46, recharge: 0.75, portee: 4.4, capacite: 680, prix: 12_000, passif: { zone: 'plage', bonus: 0.10 } }, // 54,67 /s (+5,33)
-        { min: 39, max: 49, recharge: 0.75, portee: 4.6, capacite: 740, prix: 20_000, passif: { zone: 'plage', bonus: 0.12 } }, // 58,67 /s (+4,00)
-        { min: 41, max: 51, recharge: 0.75, portee: 4.6, capacite: 780, prix: 32_000, passif: { zone: 'plage', bonus: 0.15 } }, // 61,33 /s (+2,67)
+        { min: 52, max: 66, recharge: 0.75, portee: 4.4, capacite: 900, prix: 150_000, passif: { zone: 'plage', bonus: 0.10 } }, // 78,67 /s
+        { min: 58, max: 72, recharge: 0.75, portee: 4.4, capacite: 1_000, prix: 12_000, passif: { zone: 'plage', bonus: 0.10 } }, // 86,67 /s (+8,00)
+        { min: 62, max: 76, recharge: 0.75, portee: 4.6, capacite: 1_080, prix: 20_000, passif: { zone: 'plage', bonus: 0.12 } }, // 92,00 /s (+5,33)
+        { min: 64, max: 80, recharge: 0.75, portee: 4.6, capacite: 1_150, prix: 32_000, passif: { zone: 'plage', bonus: 0.15 } }, // 96,00 /s (+4,00)
+      ],
+    },
+    aspirateur_dos: {
+      nom: 'Aspirateur dorsal',
+      icone: '🎒',
+      description: 'Un aspirateur à dos sur batterie : il avale tout ce qui traîne. Vendu sur la Grande Île.',
+      niveaux: [
+        { min: 100, max: 130, recharge: 0.7, portee: 5.0, capacite: 2_200, prix: 900_000, passif: { zone: 'partout', bonus: 0.05 } }, // 164,3 /s
+        { min: 110, max: 140, recharge: 0.7, portee: 5.0, capacite: 2_400, prix: 150_000, passif: { zone: 'partout', bonus: 0.06 } }, // 178,6 /s (+14,3)
+        { min: 118, max: 146, recharge: 0.7, portee: 5.2, capacite: 2_550, prix: 260_000, passif: { zone: 'partout', bonus: 0.07 } }, // 188,6 /s (+10,0)
+        { min: 122, max: 152, recharge: 0.7, portee: 5.2, capacite: 2_650, prix: 420_000, passif: { zone: 'partout', bonus: 0.08 } }, // 195,7 /s (+7,1)
+      ],
+    },
+    bottes: {
+      nom: 'Bottes de mangrove',
+      icone: '🥾',
+      description: 'De hautes bottes étanches pour fouiller la mangrove sans s\'enliser.',
+      niveaux: [
+        { min: 20, max: 30, recharge: 0.6, portee: 3.6, capacite: 400, prix: 250_000, passif: { zone: 'mangrove', bonus: 0.25 } },
+        { min: 24, max: 34, recharge: 0.6, portee: 3.6, capacite: 450, prix: 120_000, passif: { zone: 'mangrove', bonus: 0.30 } },
+        { min: 26, max: 38, recharge: 0.6, portee: 3.8, capacite: 500, prix: 200_000, passif: { zone: 'mangrove', bonus: 0.35 } },
+      ],
+    },
+    baudrier: {
+      nom: 'Baudrier d\'escalade',
+      icone: '🧗',
+      description: 'Corde et baudrier : les déchets coincés dans les falaises ne t\'échappent plus.',
+      niveaux: [
+        { min: 20, max: 30, recharge: 0.6, portee: 3.6, capacite: 400, prix: 250_000, passif: { zone: 'falaises', bonus: 0.25 } },
+        { min: 24, max: 34, recharge: 0.6, portee: 3.6, capacite: 450, prix: 120_000, passif: { zone: 'falaises', bonus: 0.30 } },
+        { min: 26, max: 38, recharge: 0.6, portee: 3.8, capacite: 500, prix: 200_000, passif: { zone: 'falaises', bonus: 0.35 } },
       ],
     },
   },
@@ -120,9 +151,9 @@ export const EQUILIBRAGE = Object.freeze({
       description: 'Verre, métal, plastiques, filets : chaque matière se revend mieux.' },
     { id: 'centre_recyclage', nom: 'Centre de recyclage', icone: '🏭', multiplicateur: 3, prix: 40_000, ile: 'village',
       description: 'L\'association ouvre son petit centre de recyclage au village.' },
-    { id: 'contrat_usine', nom: 'Contrat avec une usine', icone: '📜', multiplicateur: 5, prix: 750_000, ile: 'mouettes',
+    { id: 'contrat_usine', nom: 'Contrat avec une usine', icone: '📜', multiplicateur: 5, prix: 1_500_000, ile: 'mouettes',
       description: 'Une usine rachète toute la matière triée à bon prix.' },
-    { id: 'label_ecologique', nom: 'Label écologique', icone: '🌿', multiplicateur: 10, prix: 25_000_000, ile: 'oceanique',
+    { id: 'label_ecologique', nom: 'Label écologique', icone: '🌿', multiplicateur: 10, prix: 200_000_000, ile: 'grande',
       description: 'Le label reconnu dans tout l\'archipel : tes matières valent de l\'or.' },
   ],
 
@@ -131,46 +162,124 @@ export const EQUILIBRAGE = Object.freeze({
   // Ce qui est ramassé va dans la RÉSERVE de l'île (bacs de tri), à vendre au
   // kiosque comme les déchets portés par les objets. Réserve pleine = arrêt.
   automatisation: {
+    // --- Île 2 et suivantes : bénévoles et machines ---
     benevoles: {
       nom: 'Bénévoles', categorie: 'benevoles', modele: 'benevole',
       description: 'Des jeunes du village rejoignent l\'association et ramassent avec toi.',
       unite: 'bénévole',
       cadence: 0.3, // déchets par seconde et par bénévole au travail
-      fatigue: { travail: 60, repos: 40 }, // secondes de travail, puis de repos (sans local)
-      niveaux: [{ prix: 120 }, { prix: 200 }, { prix: 320 }, { prix: 480 }, { prix: 700 },
-        { prix: 1_000 }, { prix: 1_400 }, { prix: 1_900 }, { prix: 2_600 }, { prix: 3_500 }],
+      cycle: 'fatigue', // travail puis repos (voir `cycles`)
+      niveaux: [{ prix: 600 }, { prix: 1_000 }, { prix: 1_600 }, { prix: 2_400 }, { prix: 3_500 },
+        { prix: 5_000 }, { prix: 7_000 }, { prix: 9_500 }, { prix: 13_000 }, { prix: 17_500 }],
     },
     local_repos: {
       nom: 'Local de repos', categorie: 'benevoles', modele: 'local_repos',
       description: 'Une cabane à l\'ombre avec de l\'eau fraîche : les bénévoles récupèrent plus vite.',
       requiert: { benevoles: 1 },
-      niveaux: [{ prix: 400, repos: 24 }, { prix: 1_500, repos: 14 }, { prix: 5_000, repos: 7 }],
+      niveaux: [{ prix: 2_000, repos: 24 }, { prix: 7_500, repos: 14 }, { prix: 25_000, repos: 7 }],
     },
     reserve: {
       nom: 'Bacs de tri', categorie: 'reserve', modele: 'poubelle_tri',
-      description: 'La réserve de l\'île : ce que ramassent bénévoles et machines y attend la vente.',
+      description: 'La réserve de l\'île : ce que ramasse l\'automatisation y attend la vente.',
       capaciteDeBase: 150, // sans bacs de tri
-      niveaux: [{ prix: 250, capacite: 600 }, { prix: 1_200, capacite: 2_000 }, { prix: 5_000, capacite: 6_000 },
-        { prix: 15_000, capacite: 15_000 }],
+      niveaux: [{ prix: 1_250, capacite: 600 }, { prix: 6_000, capacite: 2_000 }, { prix: 25_000, capacite: 6_000 },
+        { prix: 75_000, capacite: 15_000 }, { prix: 300_000, capacite: 60_000 }, { prix: 400_000, capacite: 400_000 },
+        { prix: 3_000_000, capacite: 4_000_000 }, { prix: 25_000_000, capacite: 50_000_000 },
+        { prix: 250_000_000, capacite: 800_000_000 }, { prix: 2_500_000_000, capacite: 15_000_000_000 }],
     },
     aspirateur: {
       nom: 'Aspirateur à plage', categorie: 'machines', modele: 'aspirateur_plage',
       description: 'Il aspire bouchons et petits plastiques sans abîmer le sable.',
       unite: 'aspirateur',
       requiert: { benevoles: 3 },
-      cadence: 2.2, // déchets par seconde et par machine
+      cadence: 4, // déchets par seconde et par machine
       entretien: 0.35, // capsules par seconde et par machine (carburant)
-      niveaux: [{ prix: 5_000 }, { prix: 8_000 }, { prix: 12_000 }, { prix: 17_000 }],
+      niveaux: [{ prix: 25_000 }, { prix: 40_000 }, { prix: 60_000 }, { prix: 85_000 }, { prix: 120_000 }, { prix: 165_000 }],
     },
     cribleuse: {
       nom: 'Cribleuse', categorie: 'machines', modele: 'cribleuse',
       description: 'Elle tamise toute la plage et sépare les déchets du sable.',
       unite: 'cribleuse',
       requiert: { benevoles: 6, aspirateur: 2 },
-      cadence: 7,
+      cadence: 15,
       entretien: 1.2,
-      niveaux: [{ prix: 30_000 }, { prix: 48_000 }, { prix: 70_000 }],
+      niveaux: [{ prix: 150_000 }, { prix: 240_000 }, { prix: 350_000 }, { prix: 500_000 }, { prix: 700_000 }],
     },
+
+    // --- Grande Île : véhicules, drones et robots, usine, vente automatique ---
+    camion: {
+      nom: 'Camion de collecte', categorie: 'vehicules', modele: 'camion',
+      description: 'Il sillonne les routes de l\'île et vide les gros dépôts sauvages.',
+      unite: 'camion',
+      requiert: { cribleuse: 3 },
+      cadence: 90,
+      entretien: 10, // carburant (la météo et les saisons arriveront à l'étape 9)
+      niveaux: [{ prix: 3_000_000 }, { prix: 4_250_000 }, { prix: 6_000_000 }, { prix: 8_500_000 },
+        { prix: 12_000_000 }, { prix: 17_000_000 }],
+    },
+    bateau_collecteur: {
+      nom: 'Bateau collecteur', categorie: 'vehicules', modele: 'bateau_collecteur',
+      description: 'Ses bras flottants ramassent les déchets le long des côtes et dans la mangrove.',
+      unite: 'bateau collecteur',
+      requiert: { camion: 3 },
+      cadence: 400,
+      entretien: 35,
+      niveaux: [{ prix: 40_000_000 }, { prix: 55_000_000 }, { prix: 75_000_000 }, { prix: 105_000_000 },
+        { prix: 145_000_000 }, { prix: 200_000_000 }],
+    },
+    drone: {
+      nom: 'Drone de collecte', categorie: 'robots', modele: 'drone',
+      description: 'Il repère et attrape les déchets là où personne ne passe : falaises, cimes, toits.',
+      unite: 'drone',
+      requiert: { bateau_collecteur: 2 },
+      cadence: 2_500,
+      cycle: 'batterie',
+      niveaux: [{ prix: 750_000_000 }, { prix: 1_050_000_000 }, { prix: 1_450_000_000 }, { prix: 2_000_000_000 },
+        { prix: 2_800_000_000 }, { prix: 3_900_000_000 }, { prix: 5_500_000_000 }, { prix: 7_500_000_000 }],
+    },
+    robot: {
+      nom: 'Robot de plage', categorie: 'robots', modele: 'robot',
+      description: 'Un robot à chenilles infatigable… tant que sa batterie tient.',
+      unite: 'robot',
+      requiert: { drone: 4 },
+      cadence: 12_000,
+      cycle: 'batterie',
+      niveaux: [{ prix: 15_000_000_000 }, { prix: 21_000_000_000 }, { prix: 29_500_000_000 }, { prix: 41_000_000_000 },
+        { prix: 57_500_000_000 }, { prix: 80_000_000_000 }, { prix: 112_500_000_000 }, { prix: 157_500_000_000 }],
+    },
+    bornes_recharge: {
+      nom: 'Bornes de recharge', categorie: 'robots', modele: 'borne_recharge',
+      description: 'Des bornes solaires : drones et robots rechargent leur batterie plus vite.',
+      requiert: { drone: 1 },
+      niveaux: [{ prix: 1_250_000_000, repos: 55 }, { prix: 10_000_000_000, repos: 30 }, { prix: 75_000_000_000, repos: 12 }],
+    },
+    centrale_solaire: {
+      nom: 'Centrale solaire', categorie: 'usine', modele: 'centrale_solaire',
+      description: 'Des champs de panneaux solaires qui alimentent l\'usine de recyclage.',
+      requiert: { robot: 2 },
+      niveaux: [{ prix: 50_000_000_000, energie: 10 }, { prix: 87_500_000_000, energie: 20 },
+        { prix: 150_000_000_000, energie: 35 }, { prix: 250_000_000_000, energie: 55 }],
+    },
+    usine_recyclage: {
+      nom: 'Usine de recyclage automatisée', categorie: 'usine', modele: 'usine_recyclage',
+      description: 'La fin du voyage : une usine qui avale et trie des montagnes de déchets.',
+      unite: 'usine',
+      requiert: { robot: 4, centrale_solaire: 1 },
+      cadence: 50_000,
+      besoinEnergie: 10, // par usine ; sans assez d'énergie, elle ralentit
+      niveaux: [{ prix: 100_000_000_000 }, { prix: 162_500_000_000 }, { prix: 262_500_000_000 },
+        { prix: 412_500_000_000 }, { prix: 650_000_000_000 }],
+    },
+    vente_automatique: {
+      nom: 'Vente automatique', categorie: 'reserve', modele: 'camion',
+      description: 'Un camion de livraison emporte la réserve et la vend à ta place, en continu.',
+      niveaux: [{ prix: 2_000_000, part: 0.8 }, { prix: 30_000_000, part: 0.9 }, { prix: 500_000_000, part: 1 }],
+    },
+  },
+  // Cycles de travail : `travail` s puis `repos` s ; l'article `ameliore` réduit le repos.
+  cycles: {
+    fatigue: { travail: 60, repos: 40, ameliore: 'local_repos' }, // bénévoles
+    batterie: { travail: 120, repos: 90, ameliore: 'bornes_recharge' }, // drones, robots
   },
   // Chaque bénévole donne ce bonus de cadence aux catégories suivantes (machines…).
   bonusBenevole: 0.03,
@@ -187,6 +296,13 @@ export const EQUILIBRAGE = Object.freeze({
       outils: ['tamis'],
       automatisation: ['benevoles', 'local_repos', 'reserve', 'aspirateur', 'cribleuse'],
     },
+    grande: {
+      nom: 'Grand comptoir',
+      outils: ['aspirateur_dos', 'bottes', 'baudrier'],
+      automatisation: ['benevoles', 'local_repos', 'reserve', 'aspirateur', 'cribleuse', 'camion',
+        'bateau_collecteur', 'drone', 'robot', 'bornes_recharge', 'centrale_solaire', 'usine_recyclage',
+        'vente_automatique'],
+    },
   },
 
   // --- Voyage entre les îles -----------------------------------------------------
@@ -197,6 +313,8 @@ export const EQUILIBRAGE = Object.freeze({
     prixBateau: 100_000,
     trajets: [
       { entre: ['village', 'mouettes'], duree: 30, dureeRapide: 6 },
+      { entre: ['mouettes', 'grande'], duree: 45, dureeRapide: 8 },
+      { entre: ['village', 'grande'], duree: 60, dureeRapide: 10 },
     ],
   },
 
@@ -223,6 +341,20 @@ export const EQUILIBRAGE = Object.freeze({
         plage: { nom: 'Plage', stock: 450_000 },
         galets: { nom: 'Galets', stock: 330_000 },
         marais: { nom: 'Marais', stock: 220_000 },
+      },
+    },
+    grande: {
+      nom: 'Grande Île',
+      efficacite: { benevoles: 1, machines: 1, vehicules: 1, robots: 1, usine: 1 },
+      acces: { depuis: 'mouettes', seuil: 1 }, // radar : île 2 propre à 100 %
+      // Six biomes : tout le reste des déchets (5 498 800 000).
+      zones: {
+        plage_tropicale: { nom: 'Plage tropicale', stock: 600_000_000 },
+        port: { nom: 'Port et ville', stock: 1_100_000_000 },
+        falaises: { nom: 'Falaises', stock: 800_000_000 },
+        foret: { nom: 'Forêt', stock: 900_000_000 },
+        mangrove: { nom: 'Mangrove', stock: 1_000_000_000 },
+        dunes: { nom: 'Dunes', stock: 1_098_800_000 },
       },
     },
   },

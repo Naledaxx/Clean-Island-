@@ -24,14 +24,14 @@ const acheter = (e, id, fois = 1) => { for (let i = 0; i < fois; i++) e = act(e,
 const attendre = (e, secondes, pas = 0.5) => { for (let t = 0; t < secondes; t += pas) e = act(e, { type: 'tick', dt: pas }); return e; };
 
 test('acheter des bénévoles : paliers à prix fixes, un bénévole par palier', () => {
-  let e = riche(1000);
+  let e = riche(1e6);
   e = acheter(e, 'benevoles', 3);
   assert.equal(e.iles.village.auto.niveaux.benevoles, 3);
-  assert.equal(1000 - e.capsules, A.benevoles.niveaux[0].prix + A.benevoles.niveaux[1].prix + A.benevoles.niveaux[2].prix);
+  assert.equal(1e6 - e.capsules, A.benevoles.niveaux[0].prix + A.benevoles.niveaux[1].prix + A.benevoles.niveaux[2].prix);
 });
 
 test('les bénévoles ramassent dans la réserve de l\'île (pas de capsules directes)', () => {
-  let e = acheter(riche(1000), 'benevoles', 2);
+  let e = acheter(riche(1e6), 'benevoles', 2);
   const c = e.capsules;
   e = attendre(e, 20);
   const attendu = 2 * A.benevoles.cadence * 20;
@@ -43,7 +43,7 @@ test('les bénévoles ramassent dans la réserve de l\'île (pas de capsules dir
 
 test('fatigue : les bénévoles se reposent, le local de repos raccourcit le repos', () => {
   let e = acheter(riche(), 'benevoles', 1);
-  e = attendre(e, A.benevoles.fatigue.travail + 1);
+  e = attendre(e, EQUILIBRAGE.cycles.fatigue.travail + 1);
   assert.equal(e.iles.village.auto.enRepos, true);
   const r = e.iles.village.auto.reserve;
   e = attendre(e, 10);

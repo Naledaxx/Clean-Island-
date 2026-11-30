@@ -79,6 +79,9 @@ export function completer(brut, donnees = EQUILIBRAGE) {
       auto.enRepos = Boolean(b.auto.enRepos);
       auto.accumulateur = Math.min(1, nombre(b.auto.accumulateur, 0));
       auto.ramasseTotal = Math.floor(nombre(b.auto.ramasseTotal, 0));
+      if (b.auto.batterie) {
+        auto.batterie = { energie: Math.min(1, nombre(b.auto.batterie.energie, 1)), enRepos: Boolean(b.auto.batterie.enRepos) };
+      }
     }
     ile.auto = auto;
   }

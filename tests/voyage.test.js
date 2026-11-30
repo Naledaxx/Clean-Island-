@@ -18,10 +18,13 @@ function ile1PresquePropre(n = 1, capsules = 1e7) {
   return e;
 }
 
-test('les stocks des îles 1 et 2 sont ceux du plan (200 000 et 1 000 000)', () => {
+test('les stocks des îles sont ceux du plan, et leur somme vaut exactement 5,5 milliards', () => {
   const stock = (i) => Object.values(EQUILIBRAGE.iles[i].zones).reduce((s, z) => s + z.stock, 0);
   assert.equal(stock('village'), 200_000);
   assert.equal(stock('mouettes'), 1_000_000);
+  assert.equal(stock('grande'), 5_498_800_000);
+  assert.equal(Object.keys(EQUILIBRAGE.iles).reduce((s, i) => s + stock(i), 0), EQUILIBRAGE.totalDechets);
+  assert.equal(Object.keys(EQUILIBRAGE.iles.grande.zones).length, 6, 'six biomes');
 });
 
 test('radar : l\'île 2 est détectée seulement quand l\'île 1 est propre à 100 %', () => {

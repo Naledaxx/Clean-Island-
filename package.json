@@ -15,7 +15,8 @@
     "test": "node --test \"tests/*.test.js\"",
     "dist": "electron-builder --win --x64",
     "dist:dir": "electron-builder --dir",
-    "sons": "node tools/generer-sons.mjs"
+    "sons": "node tools/generer-sons.mjs",
+    "simuler": "node tools/simuler.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"
