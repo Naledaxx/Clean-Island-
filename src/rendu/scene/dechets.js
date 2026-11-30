@@ -52,7 +52,7 @@ function choisirType(zone, r) {
 }
 
 export function creerDechets(scene, qualite = 'moyenne') {
-  const rayon = RAYONS[qualite] ?? 30;
+  let rayon = RAYONS[qualite] ?? 30;
   const maillages = TYPES.map((id) => {
     let source = null;
     creerModele(id).traverse((o) => { if (!source && o.isMesh) source = o; });
@@ -133,6 +133,13 @@ export function creerDechets(scene, qualite = 'moyenne') {
   const centre = new THREE.Vector2(0, 0);
 
   return {
+    /** Qualité graphique : rayon d'affichage des déchets et ombres portées. */
+    appliquerQualite(q) {
+      rayon = RAYONS[q] ?? 30;
+      for (const im of maillages) im.castShadow = q === 'haute';
+      sale = true;
+    },
+
     /** À appeler chaque image. `densites` et `restants` viennent de l'état (lecture seule). */
     mettreAJour(positionJoueur, densites, restants, maintenant) {
       const cellule = `${Math.floor(positionJoueur.x / CELLULE)},${Math.floor(positionJoueur.z / CELLULE)}`;

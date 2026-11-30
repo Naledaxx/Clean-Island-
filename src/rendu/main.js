@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { creerMoteur } from './moteur.js';
+import { appliquerThemeCss } from './theme.js';
 import { creerTerrain } from './scene/terrain.js';
 import { creerEnvironnement } from './scene/environnement.js';
 import { creerDecor } from './scene/decor.js';
@@ -17,15 +18,17 @@ import {
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { formaterNombre } from '../logique/format.js';
 
-const qualite = (() => {
-  try { return localStorage.getItem('pp-qualite') || 'moyenne'; } catch { return 'moyenne'; }
+appliquerThemeCss();
+
+// Qualité graphique (réglage d'affichage, propre à ce PC, hors sauvegarde de partie).
+const QUALITES = ['basse', 'moyenne', 'haute'];
+let qualite = (() => {
+  try { const q = localStorage.getItem('pp-qualite'); return QUALITES.includes(q) ? q : 'moyenne'; } catch { return 'moyenne'; }
 })();
 
 // ---------------------------------------------------------------- rendu 3D
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: qualite !== 'basse' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, qualite === 'haute' ? 2 : 1));
-renderer.shadowMap.enabled = qualite !== 'basse';
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -41,7 +44,7 @@ window.addEventListener('resize', redimensionner);
 redimensionner();
 
 scene.add(creerTerrain(qualite));
-const environnement = creerEnvironnement(scene, qualite);
+const environnement = creerEnvironnement(scene, renderer, qualite);
 const { obstacles } = creerDecor(scene);
 const joueur = creerJoueur(camera, canvas, obstacles);
 const dechets = creerDechets(scene, qualite);
@@ -114,6 +117,23 @@ function fermerMenu(reprendre) {
 }
 
 boutonJouer.addEventListener('click', () => joueur.verrouiller());
+
+// Choix de la qualité graphique (écran d'accueil / pause), appliqué tout de suite.
+// Seul le détail du terrain change au prochain lancement.
+function majBoutonsQualite() {
+  for (const b of document.querySelectorAll('#qualite button')) b.classList.toggle('actif', b.dataset.qualite === qualite);
+}
+for (const b of document.querySelectorAll('#qualite button')) {
+  b.addEventListener('click', () => {
+    qualite = b.dataset.qualite;
+    try { localStorage.setItem('pp-qualite', qualite); } catch { /* réglage non mémorisé */ }
+    environnement.appliquerQualite(qualite);
+    dechets.appliquerQualite(qualite);
+    redimensionner();
+    majBoutonsQualite();
+  });
+}
+majBoutonsQualite();
 document.addEventListener('pointerlockchange', majAccueil);
 
 window.addEventListener('keydown', (e) => {

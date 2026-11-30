@@ -1,0 +1,97 @@
+// ============================================================================
+// Plage Propre — THÈME VISUEL
+// Palette unique du jeu : toutes les couleurs de la 3D ET de l'interface
+// viennent d'ici. Pour changer l'ambiance, modifier ce fichier seulement.
+// (Purement visuel : aucune règle de jeu ici.)
+// ============================================================================
+
+export const PALETTE = Object.freeze({
+  // Sable chaud
+  sable: '#f3d9a4',
+  sableClair: '#f9e8c3',
+  sableDore: '#e9c88a',
+  sableMouille: '#d4b07a',
+  sableFond: '#c7ad78',
+
+  // Verts
+  herbe: '#7cc457',
+  herbeClaire: '#a5d86b',
+  herbeFoncee: '#5ba646',
+  feuillage: '#3fae4f',
+  feuillageFonce: '#2b8f43',
+
+  // Rochers
+  roche: '#9c958a',
+  rocheClaire: '#b9b2a4',
+  rocheFoncee: '#77736c',
+
+  // Bleus océan
+  lagon: '#5fd6cf',
+  oceanClair: '#36b4d8',
+  ocean: '#2391c4',
+  oceanProfond: '#145f94',
+  ecume: '#fbfaf3',
+  reflet: '#e6fbff', // reflets du soleil sur l'eau
+
+  // Ciel
+  cielZenith: '#3d97e0',
+  cielHorizon: '#d6efff',
+  brume: '#cfe9f4',
+  soleil: '#fff0cf',
+  nuage: '#fdfcf8',
+  nuageOmbre: '#dfe8ef',
+
+  // Bois et village
+  bois: '#a9794a',
+  boisFonce: '#6e4a2c',
+  tronc: '#9c6b3f',
+  mur: '#f2dcb0',
+  toit: '#e0663f',
+  porte: '#7a4a2a',
+
+  // Neutres et accents vifs
+  blancCasse: '#fbf8ef',
+  nuit: '#0c2838',
+  orange: '#ff8c42',
+  jaune: '#ffcf4a',
+  vert: '#5fd38d',
+  rouge: '#e8513f',
+  bleuVif: '#3aa6d8',
+
+  // Déchets (couleurs vives : bien visibles sur le sable)
+  dechetBouteille: '#5ec4e8',
+  dechetSac: '#f6f4ee',
+  dechetCanette: '#e0463c',
+  dechetFilet: '#2f9a6e',
+  dechetBouchon: '#ff9d2e',
+});
+
+// Intensités et réglages de lumière (ambiance de jour, temps clair).
+export const LUMIERE = Object.freeze({
+  soleilCouleur: '#ffe9c4',
+  soleilIntensite: 2.1,
+  soleilDirection: [0.45, 0.62, -0.64], // vers le soleil (normalisé plus tard)
+  hemisphereCiel: '#fff2dc', // lumière ambiante chaude venue du ciel
+  hemisphereSol: '#e8c993', // rebond chaud du sable
+  hemisphereIntensite: 1.15,
+  ambianteCouleur: '#ffe2bd',
+  ambianteIntensite: 0.25,
+  brouillardDensite: 0.0042,
+});
+
+// Interface : variables CSS injectées sur :root (style.css les utilise).
+const VARIABLES_CSS = {
+  '--texte': PALETTE.blancCasse,
+  '--accent': PALETTE.jaune,
+  '--accent-2': PALETTE.orange,
+  '--vert': PALETTE.vert,
+  '--bleu': PALETTE.bleuVif,
+  '--rouge': PALETTE.rouge,
+  '--nuit': PALETTE.nuit,
+  '--fond-panneau': 'rgba(12, 40, 56, 0.62)',
+  '--fond-fenetre': 'rgba(12, 40, 56, 0.92)',
+};
+
+export function appliquerThemeCss(racine = document.documentElement) {
+  for (const [nom, valeur] of Object.entries(VARIABLES_CSS)) racine.style.setProperty(nom, valeur);
+}

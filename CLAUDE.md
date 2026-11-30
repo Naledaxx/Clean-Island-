@@ -108,6 +108,11 @@ temporaire), **succès** à débloquer.
 - Style : **3D low poly simple et colorée**, éclairage doux, ciel et mer animés,
   ambiance différente selon la saison et la météo.
 - Option de **qualité graphique** (basse, moyenne, haute).
+- **Palette unique** : toutes les couleurs (3D et interface) et les réglages de lumière
+  sont dans `src/rendu/theme.js`. Aucune couleur codée en dur ailleurs (l'interface
+  reçoit la palette via des variables CSS injectées sur `:root`).
+- La qualité graphique est un réglage d'affichage propre au PC (localStorage), pas une
+  donnée de partie : elle ne va jamais dans la sauvegarde.
 - Sons et musique : emplacements prévus (ramassage, achat, mer, musique) avec réglage du
   volume ; fichiers **libres de droits ou créés par nous uniquement**.
 
