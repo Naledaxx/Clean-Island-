@@ -6,7 +6,19 @@ import { appliquerAction } from '../src/logique/actions.js';
 import { debitsAuto, capaciteReserve, prerequisManquants } from '../src/logique/automatisation.js';
 
 const A = EQUILIBRAGE.automatisation;
-const act = (e, a) => appliquerAction(e, a);
+// L'île 1 bloque l'automatisation (tutoriel manuel). Pour tester la mécanique, on
+// utilise une variante des données où l'île vend l'automatisation, comme l'île 2.
+const D = {
+  ...EQUILIBRAGE,
+  boutiques: { ...EQUILIBRAGE.boutiques, village: { ...EQUILIBRAGE.boutiques.village, automatisation: Object.keys(A) } },
+};
+const act = (e, a) => appliquerAction(e, a, { donnees: D });
+
+test('île 1 (tutoriel) : l\'automatisation est bloquée', () => {
+  const e = appliquerAction({ ...creerEtatInitial(), capsules: 1e9 }, { type: 'acheterAutomatisation', id: 'benevoles' });
+  assert.equal(e.iles.village.auto.niveaux.benevoles, 0);
+  assert.equal(e.capsules, 1e9);
+});
 const riche = (c = 1e9) => ({ ...creerEtatInitial(), capsules: c });
 const acheter = (e, id, fois = 1) => { for (let i = 0; i < fois; i++) e = act(e, { type: 'acheterAutomatisation', id }); return e; };
 const attendre = (e, secondes, pas = 0.5) => { for (let t = 0; t < secondes; t += pas) e = act(e, { type: 'tick', dt: pas }); return e; };

@@ -1,3 +1,4 @@
+import { EQUILIBRAGE } from '../src/donnees/equilibrage.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -67,7 +68,7 @@ test('progression globale et par île', () => {
   assert.equal(p.ramasses, 1);
   assert.equal(p.restants, 5_500_000_000 - 1);
   assert.equal(p.ile.ramasses, 1);
-  assert.equal(p.zones.find((z) => z.id === 'dune').restant, 11_999);
+  assert.equal(p.zones.find((z) => z.id === 'dune').restant, EQUILIBRAGE.iles.village.zones.dune.stock - 1);
 });
 
 test('une zone vide ne rapporte plus rien ; île nettoyée quand tout est vide', () => {
@@ -86,10 +87,10 @@ test('une zone vide ne rapporte plus rien ; île nettoyée quand tout est vide',
 test('les actions de développement sont refusées hors mode dev', () => {
   const e = creerEtatInitial();
   const refuse = appliquerAction(e, { type: 'dev_definirRestant', zone: 'sable', restant: 3 });
-  assert.equal(refuse.iles.village.zones.sable.restant, 30_000);
+  assert.equal(refuse.iles.village.zones.sable.restant, EQUILIBRAGE.iles.village.zones.sable.stock);
   const accepte = appliquerAction(e, { type: 'dev_definirRestant', zone: 'sable', restant: 3 }, { dev: true });
   assert.equal(accepte.iles.village.zones.sable.restant, 3);
-  assert.equal(accepte.totalRamasse, 29_997);
+  assert.equal(accepte.totalRamasse, EQUILIBRAGE.iles.village.zones.sable.stock - 3);
 });
 
 test('formaterDecimal garde les zéros de la partie entière', () => {

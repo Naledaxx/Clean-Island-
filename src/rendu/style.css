@@ -446,3 +446,9 @@ body:not(.mode-dev) .dev-seulement { display: none; }
 .statut-auto .alerte { color: var(--rouge); font-weight: 800; }
 .statut-auto .ok { color: var(--vert); font-weight: 800; }
 .statut-auto .attente { color: var(--accent); font-weight: 800; }
+.info-bloquee {
+  grid-column: 1 / -1; display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px;
+  border-radius: var(--rayon); background: rgba(0, 0, 0, 0.2); line-height: 1.5;
+}
+.info-bloquee > .icone { width: 34px; height: 34px; color: var(--accent); }
+.info-bloquee p { margin: 4px 0 0; color: var(--texte-doux); }

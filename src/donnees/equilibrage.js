@@ -162,22 +162,23 @@ export const EQUILIBRAGE = Object.freeze({
     village: {
       nom: 'Kiosque de la plage',
       outils: ['pince', 'gants', 'rateau', 'sac', 'filet'],
-      automatisation: ['benevoles', 'local_repos', 'reserve', 'aspirateur', 'cribleuse'],
+      automatisation: [], // île 1 = tutoriel manuel : automatisation bloquée (disponible dès l'île 2)
     },
   },
 
   // --- Îles ----------------------------------------------------------------
-  // Stocks finis par zone. (Les autres îles arrivent à l'étape 7 ; la somme de
-  // tous les stocks devra alors valoir exactement `totalDechets`.)
+  // Stocks finis par zone. Plan à 3 îles : île 1 = 200 000 (tutoriel manuel),
+  // île 2 = 1 000 000 (automatisation), île 3 = le reste (5 498 800 000).
+  // La somme de tous les stocks devra valoir exactement `totalDechets`.
   iles: {
     village: {
       nom: 'Plage du village',
       // Efficacité de l'automatisation sur cette île (1 = normale).
       efficacite: { benevoles: 1, machines: 1 },
       zones: {
-        sable: { nom: 'Sable', stock: 30_000 },
-        dune: { nom: 'Dunes', stock: 12_000 },
-        rochers: { nom: 'Rochers', stock: 8_000 },
+        sable: { nom: 'Sable', stock: 120_000 },
+        dune: { nom: 'Dunes', stock: 48_000 },
+        rochers: { nom: 'Rochers', stock: 32_000 },
       },
     },
   },

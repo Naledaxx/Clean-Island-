@@ -195,7 +195,13 @@ export function creerBoutique({ envoyer, surFermeture }) {
     $('boutique-vente').classList.toggle('vide', portes <= 0);
     if (onglet === 'outils') contenu.innerHTML = (b?.outils ?? []).map((id) => carteOutil(etat, id)).join('');
     else if (onglet === 'valorisation') contenu.innerHTML = cartesValorisation(etat);
-    else contenu.innerHTML = statutAutomatisation(etat) + (b?.automatisation ?? []).map((id) => carteAutomatisation(etat, id)).join('');
+    else if (!(b?.automatisation ?? []).length) {
+      // Île 1 : tutoriel manuel, automatisation pas encore disponible.
+      contenu.innerHTML = `<div class="info-bloquee">${icone('verrou')}
+        <div><b>Pas encore de bénévoles ni de machines ici.</b>
+        <p>Sur cette première île, tout se fait à la main : apprends à ramasser, vendre et choisir tes outils.
+        L'association pourra recruter des bénévoles et acheter des machines sur la deuxième île.</p></div></div>`;
+    } else contenu.innerHTML = statutAutomatisation(etat) + b.automatisation.map((id) => carteAutomatisation(etat, id)).join('');
   }
 
   // --------------------------------------------------------------- remplacement

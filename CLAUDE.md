@@ -19,7 +19,14 @@ Tout le jeu (textes, interface, noms) est **en français**.
 
 ## 2. Objectif
 
-- **5 500 000 000** déchets à ramasser au total, répartis entre les îles.
+- **5 500 000 000** déchets à ramasser au total, répartis entre **3 îles** *(décision de
+  l'utilisateur du 30/11/2026 : plus d'archipel)* :
+  1. **Île 1 — plage du village** : **200 000** déchets. **Automatisation bloquée** : tout
+     à la main. Sert de **tutoriel** (ramasser, vendre, outils, valorisation).
+  2. **Île 2** : **1 000 000** déchets. **L'automatisation devient disponible**
+     (bénévoles, machines…). Deuxième partie du tutoriel.
+  3. **Île 3 — île gigantesque à plusieurs biomes** : **tout le reste**, soit
+     **5 498 800 000** déchets. C'est là que se joue vraiment le jeu.
 - Le jeu se termine quand tous sont ramassés.
 - Chaque île a un **stock fini**. Une île nettoyée est terminée, mais ses machines et
   bénévoles continuent de compter (leurs bonus restent actifs).
@@ -83,24 +90,29 @@ spéciaux liés à son thème. Catégories :
      et saisons.
    - **Drones et robots** : cadence énorme. Contrainte : batterie.
    - **Usine de recyclage automatisée** : fin de jeu. Contrainte : énergie.
+   - **Bloquée sur l'île 1** (tutoriel manuel), disponible à partir de l'île 2.
    - Niveaux à prix fixes. L'efficacité varie selon l'île. Les bénévoles donnent un petit
      bonus aux catégories suivantes. Chaque île visitée garde ses bénévoles et machines,
      qui continuent à nettoyer quand le joueur est ailleurs.
 - Sur chaque article : afficher le **gain avant/après achat**.
 
-## 7. Archipel, bateau et exploration
+## 7. Trois îles, bateau et îles secrètes
 
-- Carte de l'archipel avec **brouillard** : seules les îles découvertes sont visibles.
-  Île de départ : plage de village. Ensuite : île touristique, île-port, côte à falaises,
-  île océanique, etc.
-- Le bateau est un **véhicule 3D**. Le joueur y monte et choisit une destination sur la
-  carte ; le trajet est un **déplacement calculé avec un temps de trajet** (pas de
-  simulation complexe), puis **voyage rapide** après la première visite.
-- Bateau améliorable (niveaux à prix fixes) : vitesse, autonomie, soute, équipement.
-- Chaque shop d'île vend un **radar** (niveaux à prix fixes) qui révèle l'emplacement des
-  prochaines îles, avec une portée croissante.
-- **Secrets en mer** : améliorations permanentes, coffres, événements, et **mini-îles
-  cachées** avec des shops d'objets encore meilleurs mais très chers.
+*(Remplace l'archipel — décision de l'utilisateur du 30/11/2026.)*
+
+- **Passage à l'île suivante** : le **radar** vers l'île suivante se débloque quand l'île
+  actuelle est **entièrement nettoyée** (seuil réglable dans `equilibrage.js`, 100 % par
+  défaut). Il faut ensuite **acheter le bateau** (prix fixe) pour partir. On peut revenir
+  sur les îles précédentes.
+- Le **bateau** est un véhicule 3D **simple, qui sert seulement à se déplacer** entre les
+  îles : on monte dedans au quai, on choisit l'île, court trajet animé avec temps de
+  trajet, puis voyage rapide. **Pas d'améliorations du bateau.**
+- **Îles secrètes** : petites îles cachées avec des **objets spéciaux** (shops d'objets
+  meilleurs mais très chers). Elles se **trouvent au hasard** (générateur à graine de la
+  logique), elles ne sont pas visibles d'avance.
+- **Île 3** : **plein de biomes différents** (plage tropicale, port et ville, falaises,
+  forêt et mangrove, etc.), chacun avec ses zones de déchets et son ambiance.
+- Plus de carte d'archipel à explorer ni de radar à niveaux.
 
 ## 8. Gestion
 
@@ -259,11 +271,14 @@ continuer** à l'étape suivante :
 2. Shop, outils, valorisation, inventaire de 5 objets.
 3. Système de modèles : chargeur par identifiant, formes provisoires, MANIFEST.json,
    mode développeur.
-4. Bénévoles, puis machines (visibles dans le décor).
+4. Bénévoles, puis machines (visibles dans le décor). *(Fait ; bloqués sur l'île 1,
+   disponibles à partir de l'île 2.)*
 5. Sauvegarde dans un fichier, hors ligne, grands nombres.
-6. Carte de l'archipel et bateau entre 2 îles.
-7. Plus d'îles, un shop par île, objets spéciaux.
-8. Radar, brouillard, secrets, mini-îles.
+6. Île 2 (1 M de déchets, automatisation), radar débloqué à 100 % de l'île 1, bateau
+   simple entre les îles.
+7. Île 3 gigantesque à plusieurs biomes (reste des déchets), son shop et ses objets.
+8. Îles secrètes trouvées au hasard, avec objets spéciaux.
+*(Plan révisé le 30/11/2026 : 3 îles au lieu d'un archipel.)*
 9. Gestion (énergie, saisons, événements) et succès.
 10. (Modèles Blender dans une session séparée.) Sons et musique.
 11. Création du .exe et publication sur GitHub Releases.
