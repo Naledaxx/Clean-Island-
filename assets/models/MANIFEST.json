@@ -1072,6 +1072,200 @@
       ],
       "statut": "provisoire",
       "note": "Coque inclinée sur le récif ; hauteur totale, partie immergée comprise."
+    },
+    {
+      "id": "outil_tamis",
+      "categorie": "outil",
+      "nom": "Tamis des pêcheurs",
+      "description": "Grand tamis rond à cadre en bois et grille métallique, deux poignées.",
+      "taille": {
+        "largeur": 0.7,
+        "hauteur": 0.07,
+        "profondeur": 0.7
+      },
+      "origine": "poignée",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [
+        "tamiser"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_aspirateur_dos",
+      "categorie": "outil",
+      "nom": "Aspirateur dorsal",
+      "description": "Réservoir orange porté sur le dos, long tuyau annelé et buse large.",
+      "taille": {
+        "largeur": 0.4,
+        "hauteur": 0.35,
+        "profondeur": 1.2
+      },
+      "origine": "poignée de la buse",
+      "budgetPolygones": 600,
+      "orientation": "-Z",
+      "animations": [
+        "aspirer"
+      ],
+      "couleurs": [
+        "#ff8c42",
+        "#2b3a44",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_bottes",
+      "categorie": "outil",
+      "nom": "Bottes de mangrove",
+      "description": "Paire de hautes bottes vertes en caoutchouc.",
+      "taille": {
+        "largeur": 0.35,
+        "hauteur": 0.5,
+        "profondeur": 0.32
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#2f9a6e",
+        "#2b3a44"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_baudrier",
+      "categorie": "outil",
+      "nom": "Baudrier d'escalade",
+      "description": "Baudrier rouge avec mousquetons et une corde enroulée.",
+      "taille": {
+        "largeur": 0.4,
+        "hauteur": 0.3,
+        "profondeur": 0.25
+      },
+      "origine": "centre",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#e8513f",
+        "#ffcf4a",
+        "#f6f1e4"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "borne_recharge",
+      "categorie": "automatisation",
+      "nom": "Borne de recharge",
+      "description": "Borne solaire blanche avec panneau incliné et voyant vert.",
+      "taille": {
+        "largeur": 0.8,
+        "hauteur": 2.2,
+        "profondeur": 0.8
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [
+        "voyant"
+      ],
+      "couleurs": [
+        "#fbf8ef",
+        "#3aa6d8",
+        "#5fd38d"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "centrale_solaire",
+      "categorie": "automatisation",
+      "nom": "Centrale solaire",
+      "description": "Rangée de panneaux solaires inclinés sur supports métalliques.",
+      "taille": {
+        "largeur": 12.0,
+        "hauteur": 2.4,
+        "profondeur": 6.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 800,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#2b5c8a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_immeuble",
+      "categorie": "decor",
+      "nom": "Immeuble du port",
+      "description": "Petit immeuble de trois étages aux façades colorées, toit plat.",
+      "taille": {
+        "largeur": 8.0,
+        "hauteur": 10.0,
+        "profondeur": 8.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#f2dcb0",
+        "#3aa6d8",
+        "#e0663f"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_paletuvier",
+      "categorie": "decor",
+      "nom": "Palétuvier",
+      "description": "Arbre de mangrove sur racines-échasses arquées, feuillage sombre.",
+      "taille": {
+        "largeur": 4.0,
+        "hauteur": 5.0,
+        "profondeur": 4.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 500,
+      "orientation": "-Z",
+      "animations": [
+        "vent"
+      ],
+      "couleurs": [
+        "#6e4a2c",
+        "#2b8f43"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_oyat",
+      "categorie": "decor",
+      "nom": "Touffe d'oyat",
+      "description": "Touffe d'herbes hautes et fines des dunes.",
+      "taille": {
+        "largeur": 1.2,
+        "hauteur": 0.9,
+        "profondeur": 1.2
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 80,
+      "orientation": "-Z",
+      "animations": [
+        "vent"
+      ],
+      "couleurs": [
+        "#b9c27a",
+        "#e9c88a"
+      ],
+      "statut": "provisoire"
     }
   ]
 }

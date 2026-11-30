@@ -132,6 +132,22 @@ spéciaux liés à son thème. Catégories :
     départ), **M** = carte des îles en lecture seule. Kiosque : onglet **Voyage**.
   - Ajouter une île : données (`iles`, `boutiques`, `voyage.trajets`), forme dans
     `formes.js`, recette dans `ILES_VISUELLES`, modèles éventuels au manifeste.
+- Mise en œuvre (étape 7) — **Grande Île** (`grande`) :
+  - 6 biomes = 6 zones : `plage_tropicale`, `port` (port et ville), `falaises`, `foret`,
+    `mangrove`, `dunes`. Forme : secteurs angulaires pondérés dans `formes.js` (relief et
+    profil de côte par biome, rayon ≈ 320 m) ; `typeVisuel` `urbain` pour le port.
+  - Kiosque « Grand comptoir » : Aspirateur dorsal, Bottes de mangrove, Baudrier
+    d'escalade (bonus de zone), label écologique, et toute l'automatisation avancée :
+    camion, bateau collecteur (carburant), drone et robot (cycle `batterie`, amélioré
+    par les bornes de recharge), centrale solaire → énergie de l'usine de recyclage,
+    vente automatique (part de la réserve vendue seule).
+  - Automatisation **générique** : toute unité avec `cadence` dans `equilibrage.js` est
+    gérée par la logique (`automatisation.js`), l'écran du kiosque et le décor
+    (`scene/automatisation.js` : `MODE`, `VITESSE`, `MAX_VISIBLES`, bâtiments posés à
+    leur emplacement de la recette).
+  - Décor répété en `InstancedMesh` via `poserEnSerie(id, liste)` dans les recettes.
+  - Équilibrage vérifié par **`npm run simuler`** (`tools/simuler.mjs`) : un joueur
+    automatique joue toute la partie avec la vraie logique (fin visée ≈ 17–20 h).
 
 ## 8. Gestion
 
@@ -329,6 +345,7 @@ npm test           # tests de la logique (Node, sans affichage)
 npm run dist       # créer le .exe Windows (electron-builder)
 npm run sons       # régénérer les sons (assets/sons/)
 npm run jouer      # jouer dans le navigateur (petit serveur local + ouverture du jeu)
+npm run simuler    # simuler une partie complète (équilibrage, durée par île)
 ```
 
 ## 16. Arborescence

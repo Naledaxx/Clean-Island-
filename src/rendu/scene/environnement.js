@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import { PALETTE, LUMIERE } from '../theme.js';
-import { hauteur } from './terrain.js';
+import { hauteur, rayonMaxActif } from './terrain.js';
 
 const c = (hex) => new THREE.Color(hex);
 
@@ -146,8 +146,12 @@ function creerMer(anneaux, secteurs) {
 // Bande qui suit le rivage (trouvé par dichotomie le long de rayons), animée
 // par un shader : lignes d'écume qui avancent vers la plage puis s'effacent.
 function rayonRivage(angle) {
-  let dedans = 10, dehors = 140;
-  for (let k = 0; k < 28; k++) {
+  // Depuis le large vers l'intérieur : premier point émergé (les mares intérieures sont ignorées).
+  const c = Math.cos(angle), sn = Math.sin(angle);
+  let dehors = rayonMaxActif();
+  while (dehors > 12 && hauteur(c * (dehors - 2), sn * (dehors - 2)) <= 0) dehors -= 2;
+  let dedans = Math.max(10, dehors - 2);
+  for (let k = 0; k < 20; k++) {
     const m = (dedans + dehors) / 2;
     if (hauteur(Math.cos(angle) * m, Math.sin(angle) * m) > 0) dedans = m;
     else dehors = m;

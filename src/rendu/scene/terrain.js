@@ -20,6 +20,11 @@ export function formeActive() {
   return idForme;
 }
 
+/** Distance maximale du rivage pour l'île active (recherche de la côte, écume). */
+export function rayonMaxActif() {
+  return forme.rayonMax ?? 140;
+}
+
 /** Hauteur du sol en (x, z). Le niveau de la mer est y = 0. */
 export function hauteur(x, z) {
   return forme.hauteur(x, z);
@@ -69,8 +74,11 @@ export function hauteurAffichee(x, z) {
 }
 
 export function creerTerrain(qualite = 'moyenne') {
-  const segments = { basse: 70, moyenne: 110, haute: 150 }[qualite] ?? 110;
-  const taille = 180;
+  // Même finesse (taille des facettes) sur toutes les îles, avec un plafond pour la grande île.
+  const taille = forme.taille ?? 180;
+  const base = { basse: 70, moyenne: 110, haute: 150 }[qualite] ?? 110;
+  const plafond = { basse: 150, moyenne: 230, haute: 300 }[qualite] ?? 230;
+  const segments = Math.min(plafond, Math.round((base * taille) / 180));
   grille.segments = segments;
   grille.taille = taille;
   let geo = new THREE.PlaneGeometry(taille, taille, segments, segments);

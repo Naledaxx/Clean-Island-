@@ -16,13 +16,14 @@ const RAYONS = { basse: 22, moyenne: 30, haute: 40 };
 
 // Purement visuel : à quel point chaque zone « paraît » sale quand elle est pleine,
 // et quels déchets on y voit le plus.
-const DENSITE_VISUELLE = { sable: 1, dune: 0.45, rochers: 0.8 };
+const DENSITE_VISUELLE = { sable: 1, dune: 0.45, rochers: 0.8, urbain: 0.9 };
 const ECHELLE = 1.5; // déchets un peu grossis pour rester lisibles en vue subjective
 const TOLERANCE_VISEE = 0.4; // mètres autour du rayon de visée
 const POIDS_TYPES = {
   sable: [3, 2, 3, 1, 4],
   dune: [2, 4, 2, 0, 2],
   rochers: [2, 1, 1, 4, 2],
+  urbain: [3, 3, 5, 0, 3], // port et ville : canettes, bouteilles, sacs
 };
 const REAPPARITION_BASE = 90; // secondes avant qu'un nouveau déchet échoue au même endroit
 

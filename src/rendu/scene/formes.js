@@ -123,6 +123,105 @@ const mouettes = {
   },
 };
 
+// ============================================================ Île 3 : Grande Île
+// Grande île (≈ 640 m) : six biomes autour de la côte, forêt au centre.
+// Angles (atan2(z, x)) : 0 = est, π/2 = sud (arrivée), -π/2 = nord.
+const RAYON_GRANDE = 320;
+const SECTEURS = [ // [biome, angle de début, angle de fin] (sens trigonométrique)
+  ['port', -0.05, 0.85],
+  ['plage_tropicale', 0.85, 2.25],
+  ['mangrove', 2.25, 3.34], // déborde après π (≈ -2.94)
+  ['foret', -2.94, -1.85],
+  ['falaises', -1.85, -0.85],
+  ['dunes', -0.85, -0.05],
+];
+const BIOMES = SECTEURS.map(([b]) => b);
+
+function infosGrande(x, z) {
+  const angle = Math.atan2(z, x);
+  const r = RAYON_GRANDE + 25 * Math.sin(3 * angle + 1) + 15 * Math.sin(5 * angle) + 8 * Math.sin(9 * angle + 2);
+  return { angle, t: Math.hypot(x, z) / r };
+}
+
+/** Poids de chaque biome selon l'angle (transitions douces de ±0,14 rad). */
+function poidsBiomes(angle) {
+  const p = {};
+  let total = 0;
+  for (const [b, a0, a1] of SECTEURS) {
+    let a = angle;
+    if (a1 > Math.PI && a < 0) a += 2 * Math.PI; // secteur qui passe par ±π
+    const w = lisse(a0 - 0.14, a0 + 0.14, a) * (1 - lisse(a1 - 0.14, a1 + 0.14, a));
+    p[b] = (p[b] ?? 0) + w;
+    total += w;
+  }
+  for (const b of BIOMES) p[b] = (p[b] ?? 0) / (total || 1);
+  return p;
+}
+
+/** Relief propre à chaque biome (au-dessus du niveau de la mer, avant la côte). */
+const RELIEFS = {
+  plage_tropicale: (x, z) => 2.4 + Math.sin(x * 0.03) * Math.cos(z * 0.025) * 0.8,
+  port: () => 1.7,
+  falaises: (x, z) => 20 + Math.sin(x * 0.04 + z * 0.03) * 3 + Math.abs(Math.sin(x * 0.11) * Math.cos(z * 0.09)) * 2.5,
+  foret: (x, z) => 6 + Math.sin(x * 0.02) * Math.cos(z * 0.018) * 3.5 + Math.sin(x * 0.07 + z * 0.05) * 1.2,
+  mangrove: (x, z) => 0.55 + 0.25 * Math.sin(x * 0.09) * Math.cos(z * 0.08),
+  dunes: (x, z) => 4 + 3 * Math.abs(Math.sin(x * 0.045 + Math.sin(z * 0.02) * 2)) + Math.sin(z * 0.03) * 1.2,
+};
+// Où commence la descente vers la mer (falaises : à pic au bord).
+const COTE = { plage_tropicale: [0.78, 0.96], port: [0.9, 0.975], falaises: [0.93, 0.985], foret: [0.8, 0.95], mangrove: [0.85, 0.99], dunes: [0.8, 0.96] };
+
+const grande = {
+  taille: 760, // côté du maillage du terrain (m)
+  rayonMax: 420, // pour trouver le rivage (écume)
+  hauteur(x, z) {
+    const { t, angle } = infosGrande(x, z);
+    const p = poidsBiomes(angle);
+    const interieur = 1 - lisse(0.32, 0.5, t); // le centre de l'île est une forêt
+    let h = 0;
+    for (const b of BIOMES) {
+      if (p[b] < 1e-3) continue;
+      const [c0, c1] = COTE[b];
+      const relief = RELIEFS[b](x, z) * (1 - interieur) + RELIEFS.foret(x, z) * interieur;
+      h += p[b] * (relief * (1 - lisse(c0, c1, t)) + 0.45 * (1 - lisse(c1 - 0.02, 1.02, t)));
+    }
+    h -= 4.5 * lisse(1.0, 1.22, t);
+    // Petits creux d'eau dans la mangrove (non marchables).
+    const m = p.mangrove * (1 - interieur);
+    if (m > 0.5 && t > 0.45 && t < 0.92) h -= Math.max(0, Math.sin(x * 0.12 + Math.sin(z * 0.05) * 3) * Math.cos(z * 0.1) - 0.75) * 2.4 * m;
+    return h;
+  },
+  zone(x, z, h) {
+    if (h < 0.05) return null;
+    const { t, angle } = infosGrande(x, z);
+    if (t < 0.42) return 'foret';
+    const p = poidsBiomes(angle);
+    let meilleur = 'foret', w = -1;
+    for (const b of BIOMES) if (p[b] > w) { w = p[b]; meilleur = b; }
+    return meilleur;
+  },
+  typeVisuel: { plage_tropicale: 'sable', port: 'urbain', falaises: 'rochers', foret: 'dune', mangrove: 'dune', dunes: 'sable' },
+  couleur(cible, x, z, y, zone) {
+    const n = bruit(x, z);
+    if (y < 0.05) return cible.copy(C.sableFond).lerp(C.sableMouille, n * 0.4);
+    if (y < 0.5 && zone !== 'port') return cible.copy(C.sableMouille).lerp(C.sable, n * 0.3); // estran
+    switch (zone) {
+      case 'plage_tropicale': return y > 3.2 ? cible.copy(C.herbe).lerp(C.herbeClaire, n) : couleurSable(cible, n, y);
+      case 'port': return (Math.floor(x / 9) + Math.floor(z / 9)) % 5 === 0
+        ? cible.copy(C.asphalte).lerp(C.quaiPierre, n * 0.3)
+        : cible.copy(C.betonPort).lerp(C.quaiPierre, n * 0.5);
+      case 'falaises': return y > 18.5 ? cible.copy(C.herbe).lerp(C.herbeFoncee, n)
+        : cible.copy(C.calcaire).lerp(C.calcaireClair, n).lerp(C.rocheFoncee, y < 6 ? 0.35 : 0);
+      case 'mangrove': {
+        cible.copy(C.mangrove).lerp(C.maraisFonce, n);
+        if (y < 0.55) cible.lerp(C.vaseSombre, 0.6);
+        return cible;
+      }
+      case 'dunes': return n < 0.5 ? cible.copy(C.duneOmbre).lerp(C.duneClaire, n * 2) : cible.copy(C.duneClaire).lerp(C.sableClair, (n - 0.5) * 2);
+      default: return cible.copy(n < 0.5 ? C.foretSombre : C.foret).lerp(n < 0.5 ? C.foret : C.foretClaire, (n % 0.5) * 2);
+    }
+  },
+};
+
 // ============================================================ Pleine mer (traversée)
 const mer = {
   hauteur: () => -12,
@@ -131,4 +230,4 @@ const mer = {
   couleur: (cible) => cible.copy(C.oceanProfond),
 };
 
-export const FORMES = { village, mouettes, mer };
+export const FORMES = { village, mouettes, grande, mer };

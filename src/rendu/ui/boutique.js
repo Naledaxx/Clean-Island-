@@ -132,6 +132,16 @@ export function creerBoutique({ envoyer, surFermeture }) {
       ? (auto.panne ? '<span class="alerte">En panne : plus de capsules pour le carburant</span>'
         : `<span class="ok">En marche</span> · carburant ${formaterDecimal(d.entretien * 60, 1)} capsules/min`)
       : '<span class="petit">Aucune machine pour l\'instant</span>';
+    // Batterie (drones, robots) et énergie (usine), seulement quand elles servent.
+    const nbRobots = niveauAuto(etat, ile, 'drone') + niveauAuto(etat, ile, 'robot');
+    const bat = auto.batterie ?? { energie: 1, enRepos: false };
+    const blocBatterie = nbRobots ? `<div class="bloc"><span class="titre-bloc">${icone('bornes_recharge')}Batterie (drones, robots)</span>
+        ${bat.enRepos ? `<span class="attente">En recharge — ${Math.ceil((1 - bat.energie) * dureeRepos(etat, ile, EQUILIBRAGE, 'batterie'))} s</span>`
+    : `<span class="ok">En vol / au travail — ${Math.round(bat.energie * 100)} %</span>`}
+        <div class="barre"><div class="remplissage" style="width:${bat.energie * 100}%"></div></div></div>` : '';
+    const blocEnergie = d.energie.besoin > 0 ? `<div class="bloc"><span class="titre-bloc">${icone('centrale_solaire')}Énergie de l'usine</span>
+        <span class="valeur">${d.energie.fournie} / ${d.energie.besoin}</span>
+        ${d.energie.facteur < 1 ? `<span class="alerte">Usine ralentie (${Math.round(d.energie.facteur * 100)} %) : agrandis la centrale</span>` : '<span class="ok">Énergie suffisante</span>'}</div>` : '';
     return `<div class="statut-auto">
       <div class="bloc"><span class="titre-bloc">${icone('benevoles')}Bénévoles : ${nb}</span>${etatBenevoles}
         <div class="barre"><div class="remplissage" style="width:${auto.energie * 100}%"></div></div></div>
@@ -140,6 +150,7 @@ export function creerBoutique({ envoyer, surFermeture }) {
         <span class="valeur">${formaterNombre(auto.reserve)} / ${formaterNombre(cap)}</span>
         ${plein ? '<span class="alerte">Pleine : vends pour relancer le ramassage</span>' : `<span class="petit">≈ ${parMinute(d.moyen)} en moyenne</span>`}
         <div class="barre"><div class="remplissage" style="width:${Math.min(100, (auto.reserve / cap) * 100)}%"></div></div></div>
+      ${blocBatterie}${blocEnergie}
     </div>`;
   }
 
@@ -154,20 +165,30 @@ export function creerBoutique({ envoyer, surFermeture }) {
     const av = debitsAuto(etat, ile, EQUILIBRAGE, niveaux);
     const ap = debitsAuto(etat, ile, EQUILIBRAGE, apresNiveaux);
     let comparaison = '';
-    if (id === 'benevoles' || id === 'aspirateur' || id === 'cribleuse') {
-      base.sous = `${n} ${def.unite}${n >= 2 ? 's' : ''}`;
+    if (def.cadence) { // articles qui ramassent
+      base.sous = `${n} ${def.unite}${n >= 2 && !def.unite.endsWith('s') ? 's' : ''}`;
       comparaison = ligneComparaison('Nombre', `${n}`, `${n + 1}`) +
         ligneComparaison('Ramassage moyen', parMinute(av.moyen), parMinute(ap.moyen), variation(av.moyen, ap.moyen));
       if (def.entretien) comparaison += ligneComparaison('Carburant', `${formaterDecimal(av.entretien * 60, 1)}/min`, `${formaterDecimal(ap.entretien * 60, 1)}/min`);
-      if (id === 'benevoles') comparaison += ligneReference(`Chaque bénévole : +${Math.round(EQUILIBRAGE.bonusBenevole * 100)} % de cadence aux machines`);
-    } else if (id === 'local_repos') {
-      const reposAv = dureeRepos(etat, ile);
+      if (def.besoinEnergie) comparaison += ligneComparaison('Énergie demandée', `${av.energie.besoin}`, `${ap.energie.besoin}`);
+      if (def.cycle === 'batterie') comparaison += ligneReference('Fonctionne sur batterie : pauses de recharge');
+      if (id === 'benevoles') comparaison += ligneReference(`Chaque bénévole : +${Math.round(EQUILIBRAGE.bonusBenevole * 100)} % de cadence aux autres catégories`);
+    } else if (id === 'local_repos' || id === 'bornes_recharge') {
+      const cycle = id === 'local_repos' ? 'fatigue' : 'batterie';
+      const reposAv = dureeRepos(etat, ile, EQUILIBRAGE, cycle);
       const reposAp = suivant ? suivant.repos : reposAv;
-      comparaison = ligneComparaison('Repos des bénévoles', `${reposAv} s`, `${reposAp} s`, variation(reposAv, reposAp)) +
+      comparaison = ligneComparaison(id === 'local_repos' ? 'Repos des bénévoles' : 'Temps de recharge', `${reposAv} s`, `${reposAp} s`, variation(reposAv, reposAp)) +
         ligneComparaison('Ramassage moyen', parMinute(av.moyen), parMinute(ap.moyen), variation(av.moyen, ap.moyen));
     } else if (id === 'reserve') {
       const capAv = capaciteReserve(etat, ile);
       comparaison = ligneComparaison('Capacité de la réserve', formaterNombre(capAv), formaterNombre(suivant ? suivant.capacite : capAv), suivant ? variation(capAv, suivant.capacite) : null);
+    } else if (id === 'centrale_solaire') {
+      comparaison = ligneComparaison('Énergie fournie', `${av.energie.fournie}`, `${ap.energie.fournie}`) +
+        ligneComparaison('Ramassage moyen', parMinute(av.moyen), parMinute(ap.moyen), variation(av.moyen, ap.moyen));
+    } else if (id === 'vente_automatique') {
+      const partAv = n > 0 ? def.niveaux[n - 1].part : 0;
+      comparaison = ligneComparaison('Part du prix de vente', `${Math.round(partAv * 100)} %`, `${Math.round((suivant?.part ?? partAv) * 100)} %`) +
+        ligneReference('La réserve de cette île se vend toute seule, en continu');
     }
     if (!suivant) return carteArticle({ ...base, etat: 'max', comparaison: '' });
     const manque = prerequisManquants(etat, ile, id);

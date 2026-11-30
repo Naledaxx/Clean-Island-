@@ -155,6 +155,28 @@ const FABRIQUES = {
     return groupe(tube(0.02, 0.85, P.bois, 'z', 0, 0.05, -0.4, 6), maillage(cerceau, P.metal), maillage(poche, P.dechetFilet));
   },
 
+  outil_tamis: () => {
+    const cadre = new THREE.TorusGeometry(0.33, 0.03, 4, 14);
+    cadre.rotateX(Math.PI / 2);
+    cadre.translate(0, 0.05, 0);
+    return groupe(maillage(cadre, P.bois), cyl(0.31, 0.31, 0.01, P.metal, 0, 0.04, 0, 14),
+      boite(0.12, 0.03, 0.03, P.bois, 0.39, 0.04, 0), boite(0.12, 0.03, 0.03, P.bois, -0.39, 0.04, 0));
+  },
+  outil_aspirateur_dos: () => groupe(
+    boite(0.35, 0.3, 0.22, P.orange, 0, 0.02, 0.45),
+    tube(0.04, 0.8, P.sombre, 'z', 0, 0.1, -0.05, 6),
+    boite(0.3, 0.06, 0.12, P.metal, 0, 0.07, -0.5),
+  ),
+  outil_bottes: () => groupe(
+    boite(0.13, 0.42, 0.13, P.dechetFilet, -0.09, 0.06, 0.04), boite(0.14, 0.07, 0.28, P.sombre, -0.09, 0, -0.01),
+    boite(0.13, 0.42, 0.13, P.dechetFilet, 0.09, 0.06, 0.04), boite(0.14, 0.07, 0.28, P.sombre, 0.09, 0, -0.01),
+  ),
+  outil_baudrier: () => {
+    const corde = new THREE.TorusGeometry(0.11, 0.025, 4, 10);
+    corde.translate(0.12, 0.15, 0);
+    return groupe(boite(0.34, 0.08, 0.22, P.rouge, 0, 0.1, 0), maillage(corde, P.blancCasse), boule(0.04, P.jaune, -0.12, 0.08, -0.1));
+  },
+
   // ---- Automatisation ----
   benevole: () => groupe(
     boite(0.16, 0.8, 0.18, P.sombre, -0.1, 0),
@@ -226,6 +248,26 @@ const FABRIQUES = {
     cyl(0.8, 1.0, 12, P.beton, -8, 0, -5, 8),
     boite(6, 1, 1.2, P.sombre, 3, 2, -6.5),
   ),
+
+  borne_recharge: () => {
+    const panneau = new THREE.BoxGeometry(0.8, 0.05, 0.6);
+    panneau.rotateX(-0.5);
+    panneau.translate(0, 2.0, 0);
+    return groupe(boite(0.35, 1.7, 0.35, P.blancCasse, 0, 0), maillage(panneau, P.bleuVif), boule(0.06, P.vert, 0, 1.4, -0.19));
+  },
+  centrale_solaire: () => {
+    const g = groupe();
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 2; j++) {
+        const p = new THREE.BoxGeometry(2.6, 0.06, 2.0);
+        p.rotateX(-0.45);
+        p.translate(-4.5 + i * 3, 1.7, -1.5 + j * 3);
+        g.add(maillage(p, P.oceanProfond));
+        g.add(cyl(0.05, 0.05, 1.5, P.metal, -4.5 + i * 3, 0, -1.5 + j * 3, 5));
+      }
+    }
+    return g;
+  },
 
   // ---- Shops ----
   shop_village: () => groupe(
@@ -366,6 +408,37 @@ const FABRIQUES = {
     cyl(0.8, 0.8, 1.4, P.jaune, 0, 11),
     cone(1.0, 1.6, P.rouge, 0, 12.4, 0, 8),
   ),
+  decor_immeuble: () => groupe(
+    boite(8, 9.4, 8, P.mur, 0, 0),
+    boite(8.2, 0.6, 8.2, P.toit, 0, 9.4),
+    ...[2, 5, 8].flatMap((y) => [-2.5, 0, 2.5].map((x) => boite(1.2, 1.4, 0.08, P.bleuVif, x, y - 0.8, -4.02))),
+  ),
+  decor_paletuvier: () => {
+    const g = groupe();
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const r = new THREE.CylinderGeometry(0.06, 0.08, 2.2, 4);
+      r.rotateZ(0.5);
+      r.translate(Math.cos(a) * 0.9, 0.9, 0);
+      const racine = maillage(r, P.boisFonce);
+      racine.rotation.y = a;
+      g.add(racine);
+    }
+    g.add(cyl(0.18, 0.22, 2.2, P.boisFonce, 0, 1.6), boule(1.7, P.feuillageFonce, 0, 4.0, 0, 1.15, 0.6, 1.15));
+    return g;
+  },
+  decor_oyat: () => {
+    const g = groupe();
+    for (let i = 0; i < 6; i++) {
+      const brin = new THREE.ConeGeometry(0.12, 0.9, 3);
+      brin.translate(0, 0.45, 0);
+      const b = maillage(brin, i % 2 ? P.herbeClaire : P.sableDore);
+      b.position.set(Math.cos(i * 1.1) * 0.4, 0, Math.sin(i * 1.1) * 0.4);
+      b.rotation.set(Math.sin(i) * 0.3, 0, Math.cos(i) * 0.3);
+      g.add(b);
+    }
+    return g;
+  },
   decor_arbre_tropical: () => groupe(
     cyl(0.25, 0.35, 3.2, P.boisFonce, 0, 0),
     boule(2.0, P.feuillageFonce, 0, 4.2, 0, 1, 0.8, 1),

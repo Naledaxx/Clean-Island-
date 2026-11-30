@@ -49,6 +49,19 @@ export const PALETTE = Object.freeze({
   maraisFonce: '#5f7d45',
   vase: '#8c7b58',
 
+  // Grande Île : port, falaises, forêt, mangrove, dunes
+  betonPort: '#a9a59c',
+  asphalte: '#6f7275',
+  quaiPierre: '#8f8b84',
+  calcaireClair: '#ece2cc',
+  foret: '#3f8f45',
+  foretClaire: '#5aa84e',
+  foretSombre: '#2c6e37',
+  mangrove: '#4f7a3f',
+  vaseSombre: '#6b5d43',
+  duneClaire: '#f6e2b4',
+  duneOmbre: '#e2c58c',
+
   // Bois et village
   bois: '#a9794a',
   boisFonce: '#6e4a2c',
