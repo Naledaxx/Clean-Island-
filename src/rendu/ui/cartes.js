@@ -60,9 +60,11 @@ function pastillesNiveau(niveau, max) {
  * @param {object} [o.action]   action envoyée au clic (si l'état le permet)
  * @param {number} [o.capsules] pour « Il manque X »
  * @param {string} [o.raison]   explication du verrouillage
+ * @param {string} [o.badge]    texte du badge (remplace celui de l'état)
  */
 export function carteArticle(o) {
-  const [icoBadge, texteBadge] = BADGES[o.etat] ?? ['info', ''];
+  const [icoBadge, texteParDefaut] = BADGES[o.etat] ?? ['info', ''];
+  const texteBadge = o.badge ?? texteParDefaut;
   let bouton;
   if (o.etat === 'disponible') {
     bouton = `<button data-action='${JSON.stringify(o.action)}'>${o.texteBouton ?? 'Acheter'}</button>`;

@@ -1,11 +1,23 @@
-// Automatisation (bénévoles, machines) : calculs purs sur l'état.
-// Aucune dépendance d'affichage ni de disque. Les valeurs viennent de
-// donnees.automatisation (src/donnees/equilibrage.js).
+// Automatisation (bénévoles, machines, véhicules, drones et robots, usine) :
+// calculs purs sur l'état. Aucune dépendance d'affichage ni de disque.
+// Les valeurs viennent de donnees.automatisation (src/donnees/equilibrage.js).
+//
+// Chaque article d'automatisation peut avoir :
+//   cadence          déchets/s par unité (articles qui ramassent)
+//   entretien        capsules/s par unité (carburant) ; panne sans capsules
+//   cycle            'fatigue' (bénévoles) ou 'batterie' (drones, robots) : travail puis repos
+//   besoinEnergie    énergie par unité (usine) ; fournie par les articles à `energie`
+//   niveaux[]        paliers à prix fixes (niveau n = n-ième achat), avec selon l'article :
+//                    repos (réduit un cycle), capacite (réserve), energie (fournie), part (vente auto)
 
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
+import { effetsEquipement, bonusCadence } from './equipement.js';
+import { facteursGestion, facteurAuto } from './gestion.js';
 
-export const IDS_UNITES = ['benevoles', 'aspirateur', 'cribleuse']; // articles qui ramassent
-export const IDS_MACHINES = ['aspirateur', 'cribleuse'];
+/** Articles qui ramassent (ont une cadence). */
+export function idsUnites(donnees = EQUILIBRAGE) {
+  return Object.keys(donnees.automatisation).filter((id) => donnees.automatisation[id].cadence > 0);
+}
 
 /** État d'automatisation vide d'une île (niveaux à 0). */
 export function creerAutomatisation(donnees = EQUILIBRAGE) {
@@ -13,8 +25,9 @@ export function creerAutomatisation(donnees = EQUILIBRAGE) {
   return {
     niveaux, // id d'article → niveau acheté (bénévoles : nombre de bénévoles, etc.)
     reserve: 0, // déchets en attente de vente au kiosque
-    energie: 1, // énergie des bénévoles (0 à 1)
-    enRepos: false, // bénévoles partis se reposer
+    energie: 1, // cycle « fatigue » des bénévoles : énergie (0 à 1)…
+    enRepos: false, // … et repos en cours
+    batterie: { energie: 1, enRepos: false }, // cycle « batterie » des drones et robots
     panne: false, // machines arrêtées faute de capsules pour le carburant
     accumulateur: 0, // fraction de déchet en cours (production continue)
     ramasseTotal: 0, // déchets ramassés par l'automatisation sur cette île
@@ -25,42 +38,85 @@ export function niveauAuto(etat, ile, id) {
   return etat.iles[ile]?.auto?.niveaux[id] ?? 0;
 }
 
+/** Valeur du niveau acheté d'un article (ex. capacité de la réserve), ou `defaut`. */
+function valeurNiveau(niveaux, id, champ, defaut, donnees) {
+  const n = niveaux[id] ?? 0;
+  return n > 0 ? donnees.automatisation[id].niveaux[n - 1][champ] : defaut;
+}
+
 export function capaciteReserve(etat, ile, donnees = EQUILIBRAGE) {
-  const def = donnees.automatisation.reserve;
-  const n = niveauAuto(etat, ile, 'reserve');
-  return n > 0 ? def.niveaux[n - 1].capacite : def.capaciteDeBase;
+  return valeurNiveau(etat.iles[ile]?.auto?.niveaux ?? {}, 'reserve', 'capacite', donnees.automatisation.reserve.capaciteDeBase, donnees);
 }
 
-export function dureeRepos(etat, ile, donnees = EQUILIBRAGE) {
-  const n = niveauAuto(etat, ile, 'local_repos');
-  return n > 0 ? donnees.automatisation.local_repos.niveaux[n - 1].repos : donnees.automatisation.benevoles.fatigue.repos;
+/** Durée de repos d'un cycle, réduite par l'article qui l'améliore (local de repos, bornes). */
+function reposCycle(nomCycle, niveaux, donnees) {
+  const c = donnees.cycles[nomCycle];
+  return valeurNiveau(niveaux, c.ameliore, 'repos', c.repos, donnees);
 }
 
-/** Bonus des bénévoles aux catégories suivantes (machines). */
+export function dureeRepos(etat, ile, donnees = EQUILIBRAGE, nomCycle = 'fatigue') {
+  return reposCycle(nomCycle, etat.iles[ile]?.auto?.niveaux ?? {}, donnees);
+}
+
+/** État d'un cycle sur une île : { energie, enRepos } (la fatigue est rangée à la racine). */
+export function etatCycle(auto, nomCycle) {
+  return nomCycle === 'fatigue' ? auto : auto.batterie;
+}
+
+/** Bonus des bénévoles aux catégories suivantes. */
 export function bonusDesBenevoles(etat, ile, donnees = EQUILIBRAGE) {
   return niveauAuto(etat, ile, 'benevoles') * donnees.bonusBenevole;
+}
+
+/** Énergie fournie et demandée sur une île (usine). */
+function bilanEnergie(niveaux, donnees, solaire = 1) {
+  let fournie = 0, besoin = 0;
+  for (const [id, def] of Object.entries(donnees.automatisation)) {
+    const n = niveaux[id] ?? 0;
+    if (!n) continue;
+    if (def.niveaux[0].energie !== undefined) fournie += def.niveaux[n - 1].energie * solaire; // nuages et pluie : moins de soleil
+    if (def.besoinEnergie) besoin += n * def.besoinEnergie;
+  }
+  return { fournie, besoin, facteur: besoin > 0 ? Math.min(1, fournie / besoin) : 1 };
+}
+
+/** Débit plein (déchets/s) d'un article sur une île, sans repos ni panne. */
+function debitPlein(id, niveaux, ile, donnees, effets, gestion = null) {
+  const def = donnees.automatisation[id];
+  const n = niveaux[id] ?? 0;
+  if (!n || !def.cadence) return 0;
+  const eff = donnees.iles[ile]?.efficacite?.[def.categorie] ?? 1;
+  const bonus = def.categorie === 'benevoles' ? 1 : 1 + (niveaux.benevoles ?? 0) * donnees.bonusBenevole;
+  return n * def.cadence * eff * bonus * (1 + bonusCadence(effets, def.categorie)) * (gestion ? facteurAuto(gestion, id, def) : 1);
 }
 
 /**
  * Débits théoriques (déchets/s) d'une île, à niveaux donnés (pour l'avant/après des
  * achats). `niveaux` remplace les niveaux de l'état si fourni.
+ * Renvoie aussi : benevolesPlein / benevolesMoyen, machines (tout sauf les bénévoles),
+ * entretien (capsules/s), energie { fournie, besoin, facteur }, moyen (déchets/s moyens).
  */
 export function debitsAuto(etat, ile, donnees = EQUILIBRAGE, niveaux = etat.iles[ile]?.auto?.niveaux ?? {}) {
-  const a = donnees.automatisation;
-  const eff = donnees.iles[ile]?.efficacite ?? { benevoles: 1, machines: 1 };
-  const nb = niveaux.benevoles ?? 0;
-  const fatigue = a.benevoles.fatigue.travail;
-  const repos = (niveaux.local_repos ?? 0) > 0 ? a.local_repos.niveaux[niveaux.local_repos - 1].repos : a.benevoles.fatigue.repos;
-  const benevolesPlein = nb * a.benevoles.cadence * eff.benevoles; // quand ils travaillent
-  const benevolesMoyen = benevolesPlein * (fatigue / (fatigue + repos)); // en tenant compte du repos
-  const bonus = 1 + nb * donnees.bonusBenevole;
-  let machines = 0, entretien = 0;
-  for (const id of IDS_MACHINES) {
-    const n = niveaux[id] ?? 0;
-    machines += n * a[id].cadence * eff.machines * bonus;
-    entretien += n * a[id].entretien;
+  const gestion = facteursGestion(etat, donnees);
+  const energie = bilanEnergie(niveaux, donnees, gestion.solaire);
+  const effets = effetsEquipement(etat, donnees);
+  const parId = {};
+  let benevolesPlein = 0, benevolesMoyen = 0, machines = 0, entretien = 0;
+  for (const id of idsUnites(donnees)) {
+    const def = donnees.automatisation[id];
+    const plein = debitPlein(id, niveaux, ile, donnees, effets, gestion);
+    if (!plein) continue;
+    let moyen = plein;
+    if (def.cycle) {
+      const c = donnees.cycles[def.cycle];
+      moyen *= c.travail / (c.travail + reposCycle(def.cycle, niveaux, donnees));
+    }
+    if (def.besoinEnergie) moyen *= energie.facteur;
+    parId[id] = moyen;
+    entretien += (niveaux[id] ?? 0) * (def.entretien ?? 0) * effets.entretien;
+    if (def.categorie === 'benevoles') { benevolesPlein += plein; benevolesMoyen += moyen; } else machines += moyen;
   }
-  return { benevolesPlein, benevolesMoyen, machines, entretien, moyen: benevolesMoyen + machines };
+  return { parId, benevolesPlein, benevolesMoyen, machines, entretien, energie, moyen: benevolesMoyen + machines };
 }
 
 /** Prochain niveau achetable d'un article (ou null au maximum). */
@@ -98,55 +154,67 @@ function retirerDesZones(ileEtat, k) {
   return k - reste;
 }
 
+/** Fait avancer un cycle travail/repos pendant dt ; renvoie le temps de travail effectif. */
+function avancerCycle(cycle, dt, dTravail, dRepos) {
+  let travail = 0, t = dt;
+  for (let garde = 0; t > 1e-9 && garde < 1000; garde++) {
+    if (!cycle.enRepos) {
+      const d = Math.min(t, cycle.energie * dTravail);
+      cycle.energie -= d / dTravail;
+      travail += d;
+      t -= d;
+      if (cycle.energie <= 1e-9) { cycle.energie = 0; cycle.enRepos = true; }
+    } else {
+      const d = Math.min(t, (1 - cycle.energie) * dRepos);
+      cycle.energie += d / dRepos;
+      t -= d;
+      if (cycle.energie >= 1 - 1e-9) { cycle.energie = 1; cycle.enRepos = false; }
+    }
+  }
+  return travail;
+}
+
 /**
  * Fait travailler l'automatisation de toutes les îles pendant `dt` secondes.
- * Bénévoles : cycles travail/repos (fatigue). Machines : carburant payé en capsules,
- * arrêt si les capsules manquent. Tout s'arrête quand la réserve est pleine.
+ * Cycles (fatigue, batterie) ; carburant payé en capsules (panne sans capsules) ;
+ * énergie de l'usine ; arrêt quand la réserve est pleine ; vente automatique.
  */
 export function avancerAutomatisation(etat, dt, donnees = EQUILIBRAGE) {
-  const a = donnees.automatisation;
+  const A = donnees.automatisation;
+  const unites = idsUnites(donnees);
+  const effets = effetsEquipement(etat, donnees);
+  const gestion = facteursGestion(etat, donnees);
   for (const [idIle, ileEtat] of Object.entries(etat.iles)) {
     const auto = ileEtat.auto;
     if (!auto) continue;
-    const eff = donnees.iles[idIle]?.efficacite ?? { benevoles: 1, machines: 1 };
-    const nb = auto.niveaux.benevoles ?? 0;
+    auto.batterie ??= { energie: 1, enRepos: false };
+    const niveaux = auto.niveaux;
+
+    // --- Cycles : temps de travail effectif pendant dt (seulement s'ils servent)
+    const travailParCycle = {};
+    for (const nomCycle of Object.keys(donnees.cycles)) {
+      const utilise = unites.some((id) => A[id].cycle === nomCycle && (niveaux[id] ?? 0) > 0);
+      travailParCycle[nomCycle] = utilise
+        ? avancerCycle(etatCycle(auto, nomCycle), dt, donnees.cycles[nomCycle].travail, reposCycle(nomCycle, niveaux, donnees))
+        : dt;
+    }
+
     const place = capaciteReserve(etat, idIle, donnees) - auto.reserve - auto.accumulateur;
+    if (place <= 0) { auto.panne = false; venteAuto(etat, auto, niveaux, donnees); continue; }
 
-    // --- Bénévoles : temps de travail effectif pendant dt (cycles travail / repos)
-    let travail = 0;
-    if (nb > 0) {
-      const dTravail = a.benevoles.fatigue.travail;
-      const dRepos = dureeRepos(etat, idIle, donnees);
-      let t = dt;
-      for (let garde = 0; t > 1e-9 && garde < 1000; garde++) {
-        if (!auto.enRepos) {
-          const d = Math.min(t, auto.energie * dTravail);
-          auto.energie -= d / dTravail;
-          travail += d;
-          t -= d;
-          if (auto.energie <= 1e-9) { auto.energie = 0; auto.enRepos = true; }
-        } else {
-          const d = Math.min(t, (1 - auto.energie) * dRepos);
-          auto.energie += d / dRepos;
-          t -= d;
-          if (auto.energie >= 1 - 1e-9) { auto.energie = 1; auto.enRepos = false; }
-        }
-      }
+    // --- Production potentielle pendant dt, séparée selon le carburant
+    const { facteur: facteurEnergie } = bilanEnergie(niveaux, donnees, gestion.solaire);
+    let sansCarburant = 0, avecCarburant = 0, cout = 0;
+    for (const id of unites) {
+      const plein = debitPlein(id, niveaux, idIle, donnees, effets, gestion);
+      if (!plein) continue;
+      const def = A[id];
+      const temps = def.cycle ? travailParCycle[def.cycle] : dt;
+      const prod = plein * temps * (def.besoinEnergie ? facteurEnergie : 1);
+      if (def.entretien) { avecCarburant += prod; cout += niveaux[id] * def.entretien * effets.entretien * dt; } else sansCarburant += prod;
     }
-    if (place <= 0) { auto.panne = false; continue; } // réserve pleine : tout est à l'arrêt
-
-    const prodBenevoles = nb * a.benevoles.cadence * eff.benevoles * travail;
-
-    // --- Machines : production et carburant, limités par la place et les capsules
-    const bonus = 1 + nb * donnees.bonusBenevole;
-    let prodMachines = 0, cout = 0;
-    for (const id of IDS_MACHINES) {
-      const n = auto.niveaux[id] ?? 0;
-      prodMachines += n * a[id].cadence * eff.machines * bonus * dt;
-      cout += n * a[id].entretien * dt;
-    }
-    // Les machines ne tournent que pour la place laissée par les bénévoles.
-    let fraction = prodMachines > 0 ? Math.min(1, Math.max(0, place - prodBenevoles) / prodMachines) : 0;
+    // Les unités à carburant ne tournent que pour la place laissée par les autres.
+    let fraction = avecCarburant > 0 ? Math.min(1, Math.max(0, place - sansCarburant) / avecCarburant) : 0;
     auto.panne = false;
     if (cout * fraction > etat.capsules) {
       fraction = cout > 0 ? etat.capsules / cout : 0;
@@ -156,7 +224,7 @@ export function avancerAutomatisation(etat, dt, donnees = EQUILIBRAGE) {
     etat.stats.capsulesDepensees += cout * fraction;
 
     // --- Déchets réellement ramassés (entiers), versés dans la réserve
-    auto.accumulateur += Math.min(place, prodBenevoles + prodMachines * fraction);
+    auto.accumulateur += Math.min(place, sansCarburant + avecCarburant * fraction);
     const k = Math.floor(auto.accumulateur);
     if (k > 0) {
       const pris = retirerDesZones(ileEtat, k);
@@ -165,5 +233,20 @@ export function avancerAutomatisation(etat, dt, donnees = EQUILIBRAGE) {
       auto.ramasseTotal += pris;
       etat.totalRamasse += pris;
     }
+    venteAuto(etat, auto, niveaux, donnees);
   }
+}
+
+/** Vente automatique de la réserve d'une île (si achetée), avec la part prévue par le niveau. */
+function venteAuto(etat, auto, niveaux, donnees) {
+  const n = niveaux.vente_automatique ?? 0;
+  if (!n || auto.reserve <= 0) return;
+  const part = donnees.automatisation.vente_automatique.niveaux[n - 1].part;
+  let m = 1;
+  for (const v of donnees.valorisations) if (etat.valorisations.includes(v.id)) m *= v.multiplicateur;
+  const gain = auto.reserve * m * part;
+  etat.capsules += gain;
+  etat.stats.vendus += auto.reserve;
+  etat.stats.capsulesGagnees += gain;
+  auto.reserve = 0;
 }

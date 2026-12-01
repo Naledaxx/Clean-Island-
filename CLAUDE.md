@@ -83,8 +83,24 @@ spéciaux liés à son thème. Catégories :
    modeste, de plus en plus petit à chaque niveau. L'outil suivant coûte très cher, mais
    son niveau 1 est **meilleur que le niveau max** de l'ancien.
    Outils : mains nues (gratuit), pince, filet, etc.
-2. **Valorisation** : paliers qui multiplient le gain par déchet (tri simple, tri par
-   matière, centre de recyclage, contrat avec une usine, label écologique).
+   **À prix proche, les outils d'un même palier ont des avantages différents**
+   *(décision de l'utilisateur du 01/12/2026)* : `style` dans `equilibrage.js` —
+   gros volume (beaucoup par action, recharge lente), rapide (peu par action, recharge
+   très courte), grande capacité (débit un peu plus faible, énorme capacité),
+   spécialiste (bonus fort sur une zone). Ligne principale : mains → pince → râteau →
+   filet → crible → tamis → aspirateur dorsal.
+2. **Valorisation** : paliers qui multiplient le gain par déchet (tri simple, consigne,
+   tri par matière, atelier de récup', centre de recyclage, marché des artisans,
+   réparation des filets, contrat avec une usine, coopérative, label écologique).
+   Achetés **dans l'ordre de leur île** (un palier oublié sur une île ne bloque pas
+   ceux d'une autre).
+2 bis. **Équipement** et **Association** *(ajout du 01/12/2026 : beaucoup plus d'achats
+   sur les îles 1 et 2)* : achats uniques à prix fixe, onglets du kiosque, sans place
+   dans l'inventaire (`equipements` dans `equilibrage.js`, logique dans
+   `src/logique/equipement.js`, action `acheterEquipement`, liste `etat.equipements`).
+   Équipement = le joueur (capacité de tous les objets, recharge, portée, vitesse de
+   marche) ; Association = bonus de ramassage par zone, chance de coup double, cadence
+   des bénévoles/machines, carburant. Ils ne changent **jamais** le prix de vente.
 3. **Automatisation**, en catégories successives :
    - **Bénévoles** : faible cadence. Contrainte : fatigue, local de repos.
    - **Machines** (aspirateur à plage, cribleuse) : plus chères, plus efficaces.
@@ -116,12 +132,74 @@ spéciaux liés à son thème. Catégories :
 - **Île 3** : **plein de biomes différents** (plage tropicale, port et ville, falaises,
   forêt et mangrove, etc.), chacun avec ses zones de déchets et son ambiance.
 - Plus de carte d'archipel à explorer ni de radar à niveaux.
+- Mise en œuvre (étape 8) — **îles secrètes** : `tortues` (Îlot des Tortues),
+  `corail` (Récif de Corail), `phare` (Île du Phare oublié), dans `iles` avec
+  `secrete: { apres }` et **sans déchets** (le total de 5,5 Md ne change pas).
+  - Trouvées une à une, dans l'ordre, dès que l'île `apres` a été visitée
+    (`src/logique/secrets.js`) : bouteille à la mer (chance par action manuelle),
+    traversée (chance à l'arrivée), ou garantie après un temps de jeu ; réglages dans
+    `secrets` de `equilibrage.js`. Tirages par `ctx.rng` uniquement quand une île est à
+    trouver. `etat.secrets.attente` = temps accumulé pour la garantie.
+  - Une île secrète est reliée à toutes les autres (`secrets.trajet`). Invisible sur la
+    carte avant d'être trouvée (carte : « Îles secrètes X / 3 »).
+  - Kiosque de chaque île secrète : un outil `legendaire` (meilleur que tout à son
+    époque, très cher) et des articles d'équipement/association légendaires.
+  - Rendu : formes `tortues`, `corail`, `phare` dans `formes.js` (zone() = null),
+    recettes dans `ILES_VISUELLES`. Le simulateur ignore les îles secrètes.
+- Mise en œuvre (étape 6) :
+  - Logique : `src/logique/voyage.js` (radar `majDecouvertes` après chaque action,
+    `empechementDepart`, `dureeTrajet`, `avancerVoyage` dans le tick) ; actions
+    `acheterBateau`, `partir`. En mer, seuls `tick`, `rattraper`, `choisirEmplacement`
+    sont acceptés. Données : `voyage` (prix du bateau, trajets) et `iles.<id>.acces`.
+  - Île 2 = « Île aux Mouettes » (plage, galets, marais) ; son kiosque vend le Tamis,
+    l'automatisation et le « Contrat avec une usine ».
+  - Rendu : forme de chaque île dans `src/rendu/scene/formes.js` (relief, zones,
+    couleurs ; `typeVisuel` relie une zone à sable/dune/rochers pour les déchets) ;
+    recette visuelle de chaque île dans `ILES_VISUELLES` de `src/rendu/scene/decor.js`
+    (départ, quai, kiosque, emplacements, décor). `main.js` reconstruit le monde quand
+    l'île change (`construireIle`) ; traversée = pleine mer + barque (forme `mer`).
+  - Bateau amarré au bout du quai : **E** au pied du quai pour embarquer (carte avec
+    départ), **M** = carte des îles en lecture seule. Kiosque : onglet **Voyage**.
+  - Ajouter une île : données (`iles`, `boutiques`, `voyage.trajets`), forme dans
+    `formes.js`, recette dans `ILES_VISUELLES`, modèles éventuels au manifeste.
+- Mise en œuvre (étape 7) — **Grande Île** (`grande`) :
+  - 6 biomes = 6 zones : `plage_tropicale`, `port` (port et ville), `falaises`, `foret`,
+    `mangrove`, `dunes`. Forme : secteurs angulaires pondérés dans `formes.js` (relief et
+    profil de côte par biome, rayon ≈ 320 m) ; `typeVisuel` `urbain` pour le port.
+  - Kiosque « Grand comptoir » : Aspirateur dorsal, Bottes de mangrove, Baudrier
+    d'escalade (bonus de zone), label écologique, et toute l'automatisation avancée :
+    camion, bateau collecteur (carburant), drone et robot (cycle `batterie`, amélioré
+    par les bornes de recharge), centrale solaire → énergie de l'usine de recyclage,
+    vente automatique (part de la réserve vendue seule).
+  - Automatisation **générique** : toute unité avec `cadence` dans `equilibrage.js` est
+    gérée par la logique (`automatisation.js`), l'écran du kiosque et le décor
+    (`scene/automatisation.js` : `MODE`, `VITESSE`, `MAX_VISIBLES`, bâtiments posés à
+    leur emplacement de la recette).
+  - Décor répété en `InstancedMesh` via `poserEnSerie(id, liste)` dans les recettes.
+  - Équilibrage vérifié par **`npm run simuler`** (`tools/simuler.mjs`) : un joueur
+    automatique joue toute la partie avec la vraie logique (fin visée ≈ 17–20 h).
 
 ## 8. Gestion
 
 Énergie/fatigue des bénévoles, **saisons** (plus de déchets en été, tempêtes en hiver qui
 ralentissent les bateaux), **événements aléatoires** (marée de déchets, sponsor avec bonus
 temporaire), **succès** à débloquer.
+
+Mise en œuvre (étape 9) :
+- `src/logique/gestion.js` (pur) : **saison** tirée du temps de jeu (`gestion.dureeSaison`,
+  une année = 1 h ; été ×1,15 de ramassage, hiver ×0,9) ; **météo** tirée au hasard
+  (`ctx.rng`) selon la saison (soleil, nuageux, pluie, tempête) : ralentit véhicules et
+  bateaux collecteurs, la centrale solaire, et rallonge les traversées ; **événements**
+  (marée de déchets, fête de la mer, petit vent frais, sponsor — ce dernier seulement avec
+  de l'automatisation), bonus temporaires. `facteursGestion(etat)` réunit tout ;
+  `etat.gestion` = { meteo, meteoFin, evenement, prochainEvenement }. **Jamais** d'effet
+  sur le prix de vente. Sans `donnees.gestion`, tout vaut 1 (tests).
+- `src/logique/succes.js` : succès honorifiques (données `succes`), vérifiés après chaque
+  action (`etat.succes`, `etat.dernierSucces`) ; écran **J** (`src/rendu/ui/succes.js`).
+- Rendu : HUD saison/météo/événement, annonces (`retours.gestion`), ambiance du ciel, de
+  la brume et de la lumière selon météo et saison (`AMBIANCES` dans `theme.js`,
+  `environnement.ambiance()`), pluie et éclairs ; plus de déchets visibles en été et
+  pendant une marée.
 
 ## 9. Rendu 3D et vue
 
@@ -134,6 +212,16 @@ temporaire), **succès** à débloquer.
   Utiliser **InstancedMesh**.
 - Les déchets disparaissent quand on les ramasse, et la zone nettoyée reste visiblement
   propre.
+- **Tapis de déchets** *(décision de l'utilisateur du 02/12/2026)* : toute l'île est
+  couverte d'un tapis de déchets fixe (`src/rendu/scene/dechets.js`). Les petites îles
+  sont affichées en entier, la Grande Île autour du joueur. Chaque déchet affiché est un
+  petit tas qui vaut K déchets du stock (30 au plus) : il rétrécit sous un petit outil et
+  disparaît quand il est vide. Le tapis s'éclaircit avec le stock restant (rang fixe par
+  emplacement). **Aucun déchet n'apparaît dans le champ de vision à moins de 50 m**, et
+  un tas ramassé ne revient jamais. Densité **triplée** le 02/12/2026 (≈ 40 000 tas sur
+  le village, ≈ 5 déchets par tas) : un ramassage cache ou rétrécit les tas sans
+  recalculer le tapis ; recalcul complet seulement quand le stock d'une zone a assez
+  baissé, ou tous les 8 m sur la Grande Île.
 - Style : **3D low poly simple et colorée**, éclairage doux, ciel et mer animés,
   ambiance différente selon la saison et la météo.
 - Option de **qualité graphique** (basse, moyenne, haute).
@@ -155,6 +243,11 @@ temporaire), **succès** à débloquer.
     jamais de plantage. Tout son ajouté ou remplacé est noté dans CREDITS.md.
   - Les volumes (général, effets, ambiance, musique) sont des réglages du PC
     (localStorage), jamais dans la sauvegarde de partie.
+  - Étape 10 : effets (succès, événement, île secrète, coup double, tonnerre après
+    chaque éclair, corne du bateau), ambiances en boucle mixées selon la position, la
+    météo et l'automatisation de l'île (mer, vent, pluie, oiseaux, machines), et une
+    **musique par saison** en fondu enchaîné (`audio.musique(saison)`), toutes
+    composées par synthèse dans `tools/generer-sons.mjs`.
 - Retours visuels et sonores : `src/rendu/retours.js` (lecture seule de l'état). Leur
   quantité suit la qualité graphique.
 
@@ -280,6 +373,17 @@ Règles :
 - `.gitignore` adapté. GitHub Actions : construire le .exe sur Windows et le publier dans
   les Releases GitHub à chaque tag de version (`v*`).
 - `CREDITS.md` : chaque modèle, texture et son avec sa source et sa licence.
+- Mise en œuvre (étape 11) :
+  - Configuration electron-builder dans `package.json` (`build`) : installateur NSIS en
+    français (choix du dossier, raccourcis) + version portable, Windows x64, icône
+    `build/icon.png` (source `build/icone.svg` ; `assets/icone.png` pour la fenêtre).
+    **Attention** : electron-builder exclut les dossiers `examples` de `node_modules` ;
+    les modules `three/examples/jsm` sont ajoutés explicitement (`files`, `from`/`to`).
+  - Mode développeur (`--dev`) **impossible dans la version installée** (`app.isPackaged`),
+    outils de développement et F12 désactivés.
+  - `.github/workflows/publier.yml` : sur un tag `v*`, construit sur Windows, lance
+    `npm test`, publie dans les Releases (`--publish always`, `GITHUB_TOKEN`). La
+    version du tag doit être celle de `package.json`. Le .exe n'est pas signé.
 
 ## 14. Méthode de travail
 
@@ -313,6 +417,7 @@ npm test           # tests de la logique (Node, sans affichage)
 npm run dist       # créer le .exe Windows (electron-builder)
 npm run sons       # régénérer les sons (assets/sons/)
 npm run jouer      # jouer dans le navigateur (petit serveur local + ouverture du jeu)
+npm run simuler    # simuler une partie complète (équilibrage, durée par île)
 ```
 
 ## 16. Arborescence

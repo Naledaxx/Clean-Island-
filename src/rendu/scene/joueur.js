@@ -9,7 +9,8 @@ const HAUTEUR_YEUX = 1.65;
 const VITESSE = 5.5; // m/s
 const SENSIBILITE = 0.0022;
 
-export function creerJoueur(camera, canvas, obstacles = []) {
+export function creerJoueur(camera, canvas, obstaclesDepart = []) {
+  let obstacles = obstaclesDepart;
   const position = new THREE.Vector3(0, 0, 40);
   let lacet = Math.PI; // rotation gauche/droite (départ : face à la mer, vers +Z)
   let tangage = -0.25; // rotation haut/bas
@@ -39,6 +40,8 @@ export function creerJoueur(camera, canvas, obstacles = []) {
     return false;
   }
 
+  let facteur = 1;
+
   function mettreAJour(dt) {
     let avant = 0, cote = 0;
     if (touches.has('KeyW') || touches.has('ArrowUp')) avant += 1;
@@ -49,7 +52,7 @@ export function creerJoueur(camera, canvas, obstacles = []) {
     const bouge = avant !== 0 || cote !== 0;
     if (bouge) {
       const n = Math.hypot(avant, cote);
-      const v = (VITESSE * (touches.has('ShiftLeft') ? 1.6 : 1) * dt) / n;
+      const v = (VITESSE * facteur * (touches.has('ShiftLeft') ? 1.6 : 1) * dt) / n;
       const sin = Math.sin(lacet), cos = Math.cos(lacet);
       const dx = (-sin * avant + cos * cote) * v;
       const dz = (-cos * avant - sin * cote) * v;
@@ -69,11 +72,30 @@ export function creerJoueur(camera, canvas, obstacles = []) {
   return {
     position,
     get actif() { return actif; },
+    /** Vitesse relative donnée par l'équipement (baskets, vélo…), lue dans l'état. */
+    get facteurVitesse() { return facteur; },
+    set facteurVitesse(v) { facteur = v > 0 ? v : 1; },
     verrouiller: () => {
       // Peut échouer (ex. juste après Échap) : l'écran de pause reste alors affiché.
       try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* ignoré */ }
     },
     liberer: () => document.exitPointerLock(),
     mettreAJour,
+    /** Arrivée sur une île : position de départ, regard, et obstacles de cette île. */
+    placer(x, z, regard, nouveauxObstacles) {
+      position.set(x, hauteur(x, z) + HAUTEUR_YEUX, z);
+      lacet = regard;
+      tangage = -0.2;
+      obstacles = nouveauxObstacles;
+      touches.clear();
+    },
+    /** Oriente le regard (ex. vers l'avant du bateau au départ). */
+    orienter(regard, inclinaison = -0.25) {
+      lacet = regard;
+      tangage = inclinaison;
+    },
+    /** Regard actuel (pour la traversée en bateau). */
+    get lacet() { return lacet; },
+    get tangage() { return tangage; },
   };
 }

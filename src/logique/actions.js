@@ -6,10 +6,15 @@
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { creerRng } from './rng.js';
 import { avancerAutomatisation, prochainNiveauAuto, prerequisManquants } from './automatisation.js';
+import { majDecouvertes, avancerVoyage, empechementDepart, dureeTrajet } from './voyage.js';
+import { tenterSecret, avancerSecrets } from './secrets.js';
+import { avancerGestion, facteursGestion } from './gestion.js';
+import { majSucces } from './succes.js';
 import {
-  outilActif, statsOutil, multiplicateurGain, bonusZone, boutiqueIle, prochaineValorisation, inventairePlein,
-  placeRestante,
+  outilActif, statsEffectives, multiplicateurGain, bonusRamassage, chanceDouble, boutiqueIle, prochaineValorisation,
+  inventairePlein, placeRestante, capaciteObjet,
 } from './etat.js';
+import { empechementEquipement } from './equipement.js';
 
 function payer(etat, prix) {
   if (!(prix >= 0) || etat.capsules < prix) return false;
@@ -30,28 +35,39 @@ function encaisser(etat, quantite, donnees) {
 }
 
 const GESTIONNAIRES = {
-  tick(etat, { dt }, { donnees }) {
+  tick(etat, { dt }, { rng, donnees }) {
     if (!(dt > 0)) return etat;
     etat.temps += dt;
     etat.recharge = Math.max(0, etat.recharge - dt);
     avancerAutomatisation(etat, dt, donnees);
+    const enMer = Boolean(etat.voyage);
+    avancerVoyage(etat, dt);
+    // Fin d'une traversée : en mer, on aperçoit parfois une île secrète.
+    if (enMer && !etat.voyage) tenterSecret(etat, rng, donnees.secrets.chanceTraversee, 'traversee', donnees);
+    avancerSecrets(etat, dt, donnees);
+    avancerGestion(etat, rng, donnees);
     return etat;
   },
 
   ramasser(etat, { zone }, { rng, donnees }) {
     if (etat.recharge > 0) return etat; // clic ignoré pendant la recharge
     const objet = outilActif(etat);
-    const stats = statsOutil(objet, donnees);
+    const stats = statsEffectives(etat, objet, donnees);
     if (!stats) return etat;
-    const place = placeRestante(objet, donnees);
+    const place = placeRestante(objet, donnees, etat);
     if (place <= 0) return etat; // objet plein : il faut vendre au kiosque
     const z = etat.iles[etat.ileActuelle]?.zones[zone];
     if (!z || z.restant <= 0) return etat;
 
     // Quantité tirée dans la fourchette, puis bonus passifs de l'inventaire.
     // La partie décimale devient une chance d'un déchet en plus.
-    const brute = rng.entier(stats.min, stats.max) * (1 + bonusZone(etat.inventaire, zone, donnees));
-    const tiree = Math.floor(brute) + (rng.suivant() < brute - Math.floor(brute) ? 1 : 0);
+    // Saison et événement (marée de déchets…) multiplient aussi la quantité.
+    const brute = rng.entier(stats.min, stats.max) * (1 + bonusRamassage(etat, zone, donnees)) * facteursGestion(etat, donnees).ramassage;
+    let tiree = Math.floor(brute) + (rng.suivant() < brute - Math.floor(brute) ? 1 : 0);
+    // Association : petite chance de ramasser le double (tirage seulement si la chance existe).
+    const double = chanceDouble(etat, donnees);
+    const coupDouble = double > 0 && rng.suivant() < double;
+    if (coupDouble) { tiree *= 2; etat.stats.coupsDoubles = (etat.stats.coupsDoubles ?? 0) + 1; }
     const quantite = Math.min(z.restant, tiree, place);
     z.restant -= quantite;
     etat.totalRamasse += quantite;
@@ -60,7 +76,9 @@ const GESTIONNAIRES = {
     etat.rechargeMax = stats.recharge;
     etat.stats.actionsManuelles += 1;
     etat.stats.ramasseManuel += quantite;
-    etat.dernierRamassage = { quantite, zone, ile: etat.ileActuelle, temps: etat.temps };
+    etat.dernierRamassage = { quantite, zone, ile: etat.ileActuelle, temps: etat.temps, double: coupDouble };
+    // Parfois, une bouteille à la mer contient la carte d'une île secrète.
+    tenterSecret(etat, rng, donnees.secrets.chanceBouteille, 'bouteille', donnees);
     return etat;
   },
 
@@ -141,7 +159,7 @@ const GESTIONNAIRES = {
     return etat;
   },
 
-  /** Achète le prochain palier de valorisation, s'il est vendu sur cette île. */
+  /** Achète le prochain palier de valorisation de cette île (dans l'ordre de l'île). */
   acheterValorisation(etat, { id }, { donnees }) {
     const v = prochaineValorisation(etat, donnees);
     if (!v || v.id !== id || v.ile !== etat.ileActuelle) return etat;
@@ -150,10 +168,18 @@ const GESTIONNAIRES = {
     return etat;
   },
 
+  /** Achète un article d'équipement ou de l'association (achat unique, prix fixe). */
+  acheterEquipement(etat, { id }, { donnees }) {
+    if (empechementEquipement(etat, id, donnees)) return etat;
+    if (!payer(etat, donnees.equipements[id].prix)) return etat;
+    etat.equipements = [...(etat.equipements ?? []), id];
+    return etat;
+  },
+
   /** Dév. : remplit l'objet actif (sans toucher aux stocks des îles) pour tester l'état « plein ». */
   dev_remplirObjet(etat, _a, { dev, donnees }) {
     const objet = outilActif(etat);
-    if (dev && objet) objet.charge = statsOutil(objet, donnees)?.capacite ?? 0;
+    if (dev && objet) objet.charge = capaciteObjet(objet, donnees, etat);
     return etat;
   },
 
@@ -169,6 +195,26 @@ const GESTIONNAIRES = {
     return etat;
   },
 
+  /** Achète le bateau de l'association (une seule fois, prix fixe). */
+  acheterBateau(etat, _a, { donnees }) {
+    if (etat.bateau || etat.voyage) return etat;
+    if (!payer(etat, donnees.voyage.prixBateau)) return etat;
+    etat.bateau = true;
+    return etat;
+  },
+
+  /** Part en bateau vers une île découverte. Le trajet avance avec le temps (tick). */
+  partir(etat, { vers }, { donnees }) {
+    if (empechementDepart(etat, vers, donnees)) return etat;
+    // Pluie et tempête rallongent la traversée.
+    const f = facteursGestion(etat, donnees);
+    const duree = dureeTrajet(etat, vers, donnees) * f.trajet;
+    etat.voyage = { de: etat.ileActuelle, vers, duree, ecoule: 0 };
+    if (etat.gestion?.meteo === 'tempete') etat.stats.traverseesTempete = (etat.stats.traverseesTempete ?? 0) + 1;
+    etat.recharge = 0;
+    return etat;
+  },
+
   dev_ajouterCapsules(etat, { quantite }, { dev }) {
     if (dev && quantite > 0) etat.capsules += quantite;
     return etat;
@@ -181,14 +227,19 @@ const GESTIONNAIRES = {
 };
 
 export const TYPES_ACTIONS = Object.keys(GESTIONNAIRES);
+const EN_MER_AUTORISEES = new Set(['tick', 'rattraper', 'choisirEmplacement']);
 
 export function appliquerAction(etat, action, ctx = {}) {
   const gestion = GESTIONNAIRES[action?.type];
   if (!gestion) return etat;
   const donnees = ctx.donnees ?? EQUILIBRAGE;
   const rng = ctx.rng ?? creerRng(etat.graine);
+  // En mer, on ne ramasse, n'achète et ne vend rien : seuls le temps et le choix d'objet avancent.
+  if (etat.voyage && !EN_MER_AUTORISEES.has(action.type) && !action.type.startsWith('dev_')) return etat;
   const copie = structuredClone(etat);
   const resultat = gestion(copie, action, { rng, donnees, dev: Boolean(ctx.dev) });
+  majDecouvertes(resultat, donnees); // radar : une île propre révèle la suivante
+  majSucces(resultat, donnees);
   resultat.graine = rng.etat();
   return resultat;
 }

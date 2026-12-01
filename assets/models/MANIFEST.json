@@ -1072,6 +1072,552 @@
       ],
       "statut": "provisoire",
       "note": "Coque inclinée sur le récif ; hauteur totale, partie immergée comprise."
+    },
+    {
+      "id": "outil_tamis",
+      "categorie": "outil",
+      "nom": "Tamis des pêcheurs",
+      "description": "Grand tamis rond à cadre en bois et grille métallique, deux poignées.",
+      "taille": {
+        "largeur": 0.7,
+        "hauteur": 0.07,
+        "profondeur": 0.7
+      },
+      "origine": "poignée",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [
+        "tamiser"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_aspirateur_dos",
+      "categorie": "outil",
+      "nom": "Aspirateur dorsal",
+      "description": "Réservoir orange porté sur le dos, long tuyau annelé et buse large.",
+      "taille": {
+        "largeur": 0.4,
+        "hauteur": 0.35,
+        "profondeur": 1.2
+      },
+      "origine": "poignée de la buse",
+      "budgetPolygones": 600,
+      "orientation": "-Z",
+      "animations": [
+        "aspirer"
+      ],
+      "couleurs": [
+        "#ff8c42",
+        "#2b3a44",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_bottes",
+      "categorie": "outil",
+      "nom": "Bottes de mangrove",
+      "description": "Paire de hautes bottes vertes en caoutchouc.",
+      "taille": {
+        "largeur": 0.35,
+        "hauteur": 0.5,
+        "profondeur": 0.32
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#2f9a6e",
+        "#2b3a44"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_baudrier",
+      "categorie": "outil",
+      "nom": "Baudrier d'escalade",
+      "description": "Baudrier rouge avec mousquetons et une corde enroulée.",
+      "taille": {
+        "largeur": 0.4,
+        "hauteur": 0.3,
+        "profondeur": 0.25
+      },
+      "origine": "centre",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#e8513f",
+        "#ffcf4a",
+        "#f6f1e4"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_filet_tortues",
+      "categorie": "outil",
+      "nom": "Filet des tortues",
+      "description": "Grand filet vert en fibres d'algues, cerceau doré, manche en bois sombre.",
+      "taille": {
+        "largeur": 0.77,
+        "hauteur": 0.42,
+        "profondeur": 1.55
+      },
+      "origine": "poignée",
+      "budgetPolygones": 400,
+      "orientation": "-Z",
+      "animations": [
+        "ramasser"
+      ],
+      "couleurs": [
+        "#3fae6a",
+        "#ffcf4a",
+        "#6b4a2b"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_trident_corail",
+      "categorie": "outil",
+      "nom": "Trident de corail",
+      "description": "Trident rose taillé dans du corail, trois pointes plus foncées.",
+      "taille": {
+        "largeur": 0.28,
+        "hauteur": 0.2,
+        "profondeur": 1.33
+      },
+      "origine": "poignée",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [
+        "piquer"
+      ],
+      "couleurs": [
+        "#ff8a8a",
+        "#d9576b"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_gant_gardien",
+      "categorie": "outil",
+      "nom": "Gant du gardien",
+      "description": "Gant articulé en fer avec un poignet en cuir jaune.",
+      "taille": {
+        "largeur": 0.16,
+        "hauteur": 0.09,
+        "profondeur": 0.39
+      },
+      "origine": "centre",
+      "budgetPolygones": 400,
+      "orientation": "-Z",
+      "animations": [
+        "saisir"
+      ],
+      "couleurs": [
+        "#c9ced3",
+        "#ffcf4a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_pelle",
+      "categorie": "outil",
+      "nom": "Pelle de plage",
+      "description": "Pelle à manche en bois et large lame métallique.",
+      "taille": {
+        "largeur": 0.24,
+        "hauteur": 0.05,
+        "profondeur": 1.2
+      },
+      "origine": "poignée",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [
+        "pelleter"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_pique",
+      "categorie": "outil",
+      "nom": "Pique-déchets",
+      "description": "Long bâton en bois terminé par une pointe métallique.",
+      "taille": {
+        "largeur": 0.03,
+        "hauteur": 0.13,
+        "profondeur": 1.07
+      },
+      "origine": "poignée",
+      "budgetPolygones": 120,
+      "orientation": "-Z",
+      "animations": [
+        "piquer"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_seau",
+      "categorie": "outil",
+      "nom": "Seau de plage",
+      "description": "Grand seau bleu en plastique avec une anse métallique.",
+      "taille": {
+        "largeur": 0.3,
+        "hauteur": 0.28,
+        "profondeur": 0.32
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#2f7fd1",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_telescopique",
+      "categorie": "outil",
+      "nom": "Pince télescopique",
+      "description": "Pince en métal à deux segments emboîtés, mâchoires jaunes.",
+      "taille": {
+        "largeur": 0.06,
+        "hauteur": 0.07,
+        "profondeur": 1.42
+      },
+      "origine": "poignée",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [
+        "attraper"
+      ],
+      "couleurs": [
+        "#c9ced3",
+        "#ffcf4a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_pince_double",
+      "categorie": "outil",
+      "nom": "Pince double",
+      "description": "Deux manches en bois parallèles reliés par une double mâchoire.",
+      "taille": {
+        "largeur": 0.22,
+        "hauteur": 0.07,
+        "profondeur": 1
+      },
+      "origine": "poignée",
+      "budgetPolygones": 250,
+      "orientation": "-Z",
+      "animations": [
+        "attraper"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_brouette",
+      "categorie": "outil",
+      "nom": "Brouette",
+      "description": "Brouette verte à une roue avec deux brancards en bois.",
+      "taille": {
+        "largeur": 0.6,
+        "hauteur": 0.57,
+        "profondeur": 1.63
+      },
+      "origine": "au sol, roue à l'avant",
+      "budgetPolygones": 500,
+      "orientation": "-Z",
+      "animations": [
+        "rouler"
+      ],
+      "couleurs": [
+        "#3fae6a",
+        "#2b3a44",
+        "#a9794a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_crible",
+      "categorie": "outil",
+      "nom": "Crible à main",
+      "description": "Cadre en bois rectangulaire avec une grille métallique.",
+      "taille": {
+        "largeur": 0.7,
+        "hauteur": 0.06,
+        "profondeur": 0.5
+      },
+      "origine": "poignée",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [
+        "secouer"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_pince_pro",
+      "categorie": "outil",
+      "nom": "Pince de compétition",
+      "description": "Pince légère orange au manche fin, mâchoires en métal.",
+      "taille": {
+        "largeur": 0.07,
+        "hauteur": 0.05,
+        "profondeur": 1.17
+      },
+      "origine": "poignée",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [
+        "attraper"
+      ],
+      "couleurs": [
+        "#ff8c42",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_chariot",
+      "categorie": "outil",
+      "nom": "Chariot de plage",
+      "description": "Chariot bleu à grosses roues et poignée de poussée.",
+      "taille": {
+        "largeur": 1.14,
+        "hauteur": 0.7,
+        "profondeur": 1.07
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 600,
+      "orientation": "-Z",
+      "animations": [
+        "rouler"
+      ],
+      "couleurs": [
+        "#2f7fd1",
+        "#2b3a44",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_crochet",
+      "categorie": "outil",
+      "nom": "Crochet à galets",
+      "description": "Manche en bois terminé par un crochet métallique arrondi.",
+      "taille": {
+        "largeur": 0.14,
+        "hauteur": 0.09,
+        "profondeur": 0.92
+      },
+      "origine": "poignée",
+      "budgetPolygones": 150,
+      "orientation": "-Z",
+      "animations": [
+        "fouiller"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_hotte",
+      "categorie": "outil",
+      "nom": "Hotte de pêcheur",
+      "description": "Hotte en osier tressé avec deux bretelles en bois.",
+      "taille": {
+        "largeur": 0.42,
+        "hauteur": 0.6,
+        "profondeur": 0.44
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#a9794a",
+        "#6b4a2b"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_epuisette",
+      "categorie": "outil",
+      "nom": "Épuisette des marais",
+      "description": "Épuisette à long manche, cerceau métallique et poche turquoise.",
+      "taille": {
+        "largeur": 0.43,
+        "hauteur": 0.27,
+        "profondeur": 1.51
+      },
+      "origine": "poignée",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [
+        "repecher"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3",
+        "#3fb7c4"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "borne_recharge",
+      "categorie": "automatisation",
+      "nom": "Borne de recharge",
+      "description": "Borne solaire blanche avec panneau incliné et voyant vert.",
+      "taille": {
+        "largeur": 0.8,
+        "hauteur": 2.2,
+        "profondeur": 0.8
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [
+        "voyant"
+      ],
+      "couleurs": [
+        "#fbf8ef",
+        "#3aa6d8",
+        "#5fd38d"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "centrale_solaire",
+      "categorie": "automatisation",
+      "nom": "Centrale solaire",
+      "description": "Rangée de panneaux solaires inclinés sur supports métalliques.",
+      "taille": {
+        "largeur": 12.0,
+        "hauteur": 2.4,
+        "profondeur": 6.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 800,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#2b5c8a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_immeuble",
+      "categorie": "decor",
+      "nom": "Immeuble du port",
+      "description": "Petit immeuble de trois étages aux façades colorées, toit plat.",
+      "taille": {
+        "largeur": 8.0,
+        "hauteur": 10.0,
+        "profondeur": 8.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#f2dcb0",
+        "#3aa6d8",
+        "#e0663f"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_paletuvier",
+      "categorie": "decor",
+      "nom": "Palétuvier",
+      "description": "Arbre de mangrove sur racines-échasses arquées, feuillage sombre.",
+      "taille": {
+        "largeur": 4.0,
+        "hauteur": 5.0,
+        "profondeur": 4.0
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 500,
+      "orientation": "-Z",
+      "animations": [
+        "vent"
+      ],
+      "couleurs": [
+        "#6e4a2c",
+        "#2b8f43"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_oyat",
+      "categorie": "decor",
+      "nom": "Touffe d'oyat",
+      "description": "Touffe d'herbes hautes et fines des dunes.",
+      "taille": {
+        "largeur": 1.2,
+        "hauteur": 0.9,
+        "profondeur": 1.2
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 80,
+      "orientation": "-Z",
+      "animations": [
+        "vent"
+      ],
+      "couleurs": [
+        "#b9c27a",
+        "#e9c88a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_tortue",
+      "categorie": "decor",
+      "nom": "Tortue de mer",
+      "description": "Tortue verte couchée sur le sable, carapace bombée, quatre nageoires.",
+      "taille": {
+        "largeur": 0.74,
+        "hauteur": 0.31,
+        "profondeur": 1.07
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [
+        "respirer"
+      ],
+      "couleurs": [
+        "#2f6b3a",
+        "#3fae6a"
+      ],
+      "statut": "provisoire"
     }
   ]
 }

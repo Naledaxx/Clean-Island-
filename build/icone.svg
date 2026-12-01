@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d97e0"/><stop offset="1" stop-color="#bfe6fb"/>
+    </linearGradient>
+    <linearGradient id="mer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fd6cf"/><stop offset="1" stop-color="#1f7fb6"/>
+    </linearGradient>
+    <clipPath id="coins"><rect width="512" height="512" rx="104"/></clipPath>
+  </defs>
+  <g clip-path="url(#coins)">
+    <rect width="512" height="512" fill="url(#ciel)"/>
+    <circle cx="380" cy="128" r="54" fill="#ffe08a"/>
+    <rect y="300" width="512" height="212" fill="url(#mer)"/>
+    <path d="M0 318c40-14 80-14 120 0s80 14 120 0 80-14 120 0 80 14 152 0" fill="none" stroke="#e9fbff" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+    <ellipse cx="256" cy="372" rx="190" ry="62" fill="#f2d28c"/>
+    <ellipse cx="256" cy="362" rx="168" ry="44" fill="#f8e2a8"/>
+    <!-- palmier -->
+    <path d="M232 360c4-70 14-130 40-180" fill="none" stroke="#8a5a32" stroke-width="20" stroke-linecap="round"/>
+    <g fill="#2f9a6e">
+      <path d="M272 182c-40-36-96-36-132-8 44-6 88 4 132 8z"/>
+      <path d="M272 182c-20-52-70-80-118-74 40 16 78 40 118 74z"/>
+      <path d="M272 182c24-48 76-66 122-52-42 8-84 24-122 52z"/>
+      <path d="M272 182c44-20 98-6 124 30-40-20-82-28-124-30z"/>
+      <path d="M272 182c8 30-4 64-30 84 10-30 18-58 30-84z"/>
+    </g>
+    <!-- feuille du recyclage -->
+    <g transform="translate(330 300) rotate(-18)">
+      <path d="M0 50C0 12 30-18 78-22c-4 46-34 74-78 72z" fill="#5fd36f" stroke="#1f6b3a" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M4 46L60 -4" stroke="#1f6b3a" stroke-width="8" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

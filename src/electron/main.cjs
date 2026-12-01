@@ -5,7 +5,9 @@ const { app, BrowserWindow, Menu, ipcMain, dialog } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
-const estDev = !app.isPackaged || process.argv.includes('--dev');
+// Mode développeur (galerie F3, actions de test) : seulement avec `npm run dev`,
+// jamais dans la version installée (.exe), même avec --dev.
+const estDev = !app.isPackaged && process.argv.includes('--dev');
 
 // Tests automatiques : dossier de données séparé (ne touche pas à la vraie sauvegarde).
 if (process.env.PLAGE_PROPRE_DONNEES) app.setPath('userData', process.env.PLAGE_PROPRE_DONNEES);
@@ -17,7 +19,7 @@ function creerFenetre() {
     minWidth: 960,
     minHeight: 600,
     title: 'Clean Island',
-    icon: path.join(__dirname, '..', '..', 'build', 'icone.png'),
+    icon: path.join(__dirname, '..', '..', 'assets', 'icone.png'),
     backgroundColor: '#7ec8e3',
     show: false,
     autoHideMenuBar: true,

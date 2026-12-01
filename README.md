@@ -3,6 +3,24 @@
 Jeu incrémental de nettoyage de plages en 3D : ramasse les déchets, vends-les au
 kiosque, achète de meilleurs outils, recrute des bénévoles… et nettoie trois îles.
 
+## Installer le jeu sur Windows (.exe)
+
+Sur la page **Releases** du dépôt GitHub, télécharge l'un des deux fichiers de la
+dernière version :
+
+- **`Clean-Island-Installation-<version>.exe`** : installe le jeu (raccourcis sur le
+  bureau et dans le menu Démarrer, désinstallation par les Paramètres de Windows).
+- **`Clean-Island-Portable-<version>.exe`** : se lance directement, sans installation.
+
+La partie est sauvegardée dans le dossier de données de Windows
+(`%APPDATA%\Clean Island`), avec une copie de secours.
+
+**Avertissement de Windows** : le jeu n'est pas signé (un certificat de signature
+coûte cher). Windows peut afficher « Windows a protégé votre ordinateur » : clique sur
+**Informations complémentaires → Exécuter quand même**. Si **Smart App Control** est
+activé, il peut bloquer complètement le .exe : utilise alors la version navigateur
+ci-dessous.
+
 ## Jouer (dans ton navigateur)
 
 ### 1. Une seule fois : installer Node.js
@@ -53,6 +71,8 @@ connecter depuis Internet ou le réseau.
 | Clic gauche | ramasser le déchet visé |
 | 1 à 5 / molette | changer d'objet |
 | B | kiosque : vendre tes déchets, acheter |
+| M | carte des îles · E : monter dans le bateau (au bout du quai) |
+| J | succès |
 | Échap | pause, réglages, sauvegarde |
 
 ### Un problème ?
@@ -68,4 +88,17 @@ connecter depuis Internet ou le réseau.
 ## Développement
 
 Voir `CLAUDE.md` (règles du projet). Commandes : `npm install`, `npm run dev`
-(version Electron, mode développeur), `npm test`, `npm run sons`.
+(version Electron, mode développeur), `npm test`, `npm run sons`, `npm run simuler`.
+
+### Publier une nouvelle version (.exe)
+
+1. Changer `"version"` dans `package.json` (ex. `1.0.1`) et faire un commit.
+2. Créer et envoyer le tag correspondant :
+   ```
+   git tag v1.0.1
+   git push origin v1.0.1
+   ```
+3. GitHub Actions (`.github/workflows/publier.yml`) construit le jeu sur Windows,
+   lance les tests et publie l'installateur et la version portable dans **Releases**.
+
+`npm run dist` construit le .exe en local (sur un PC Windows).

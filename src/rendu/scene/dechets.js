@@ -1,30 +1,46 @@
-// Déchets VISIBLES autour du joueur (InstancedMesh, un par type de déchet).
-// Le vrai stock n'existe que dans la logique : ici on affiche seulement un
-// échantillon proche du joueur, dont la densité suit le stock restant de
-// chaque zone. Les déchets ramassés disparaissent ; ils ne reviennent
-// qu'après un délai, et jamais si la zone est vide (elle reste propre).
+// Déchets VISIBLES : un « tapis » de déchets posé une fois pour toutes sur l'île
+// (InstancedMesh, un par type de déchet). Le vrai stock n'existe que dans la logique :
+// chaque emplacement de déchet a un rang fixe, et il reste visible tant que le stock
+// de sa zone est assez grand pour lui. Ainsi :
+//   - le tapis ne bouge pas quand on marche (pas de déchets qui « poussent » à côté) ;
+//   - chaque déchet affiché est un petit tas qui représente K déchets du stock : un
+//     outil faible le fait rétrécir, un outil fort en ramasse plusieurs d'un coup ;
+//     un tas vidé disparaît pour de bon (aucune réapparition près du joueur) ;
+//   - quand le stock d'une zone baisse (à la main ou par l'automatisation), le tapis
+//     s'éclaircit petit à petit, et une zone vide reste propre ;
+//   - les ajustements (tas ramassés par les machines, compensations) ne font jamais
+//     apparaître un déchet sous les yeux du joueur.
+// Les petites îles sont couvertes en entier ; sur la Grande Île, le tapis est affiché
+// autour du joueur (rayon selon la qualité), au-delà la brume le cache.
 
 import * as THREE from 'three';
 import { geometrieInstanciable } from '../modeles/chargeur.js';
-import { hauteurAffichee as hauteur, zoneA } from './terrain.js';
+import { hauteurAffichee as hauteur, zoneA, typeVisuelZone, rayonMaxActif } from './terrain.js';
 
 const TYPES = ['dechet_bouteille', 'dechet_sac', 'dechet_canette', 'dechet_filet', 'dechet_bouchon'];
 const CELLULE = 4; // mètres
-const CANDIDATS = 4; // emplacements possibles par cellule
-const CAPACITE = 1500; // instances max par type
-const RAYONS = { basse: 22, moyenne: 30, haute: 40 };
+const MAX_PAR_CELLULE = 96; // emplacements calculés par cellule (la qualité en utilise une partie)
+const PAR_CELLULE = { basse: 48, moyenne: 72, haute: 96 }; // ≈ 3 à 6 tas par m² : un vrai tapis (densité triplée le 02/12/2026)
+const RAYONS = { basse: 45, moyenne: 60, haute: 80 }; // tapis affiché autour du joueur (m) — les petites îles sont couvertes en entier
+const CAPACITE = 70000; // instances max par type
+const MAX_EMPLACEMENTS_EN_CACHE = 400_000; // au-delà, les cellules les plus anciennes sont oubliées
+const DEPLACEMENT_RECONSTRUCTION = 8; // Grande Île : le tapis suit le joueur tous les 8 m
+const PETITE_ILE = 140; // île dont tout le tapis est affiché d'un coup (village, Mouettes…)
+const K_MAX = 30; // un tas affiché ne représente jamais plus de 30 déchets quand on le ramasse
+const DISTANCE_SANS_APPARITION = 50; // aucun déchet n'apparaît plus près que ça dans le champ de vision
+const ECHELLE_MIN_TAS = 0.45; // un tas presque vide garde une taille lisible
 
 // Purement visuel : à quel point chaque zone « paraît » sale quand elle est pleine,
 // et quels déchets on y voit le plus.
-const DENSITE_VISUELLE = { sable: 1, dune: 0.45, rochers: 0.8 };
+const DENSITE_VISUELLE = { sable: 1, dune: 0.55, rochers: 0.85, urbain: 0.9 };
 const ECHELLE = 1.5; // déchets un peu grossis pour rester lisibles en vue subjective
 const TOLERANCE_VISEE = 0.4; // mètres autour du rayon de visée
 const POIDS_TYPES = {
   sable: [3, 2, 3, 1, 4],
   dune: [2, 4, 2, 0, 2],
   rochers: [2, 1, 1, 4, 2],
+  urbain: [3, 3, 5, 0, 3], // port et ville : canettes, bouteilles, sacs
 };
-const REAPPARITION_BASE = 90; // secondes avant qu'un nouveau déchet échoue au même endroit
 
 /** Hachage entier bien mélangé (FNV-1a + finalisation murmur3) → [0, 1). */
 function hash(a, b, c) {
@@ -41,7 +57,7 @@ function hash(a, b, c) {
 }
 
 function choisirType(zone, r) {
-  const poids = POIDS_TYPES[zone];
+  const poids = POIDS_TYPES[typeVisuelZone(zone)] ?? POIDS_TYPES.sable;
   const total = poids.reduce((s, p) => s + p, 0);
   let x = r * total;
   for (let i = 0; i < poids.length; i++) {
@@ -51,8 +67,20 @@ function choisirType(zone, r) {
   return 0;
 }
 
+/** Décalages de cellules dans un rayon, du plus proche au plus lointain. */
+function decalages(rayon) {
+  const r = Math.ceil(rayon / CELLULE);
+  const liste = [];
+  for (let dx = -r; dx <= r; dx++) {
+    for (let dz = -r; dz <= r; dz++) if (dx * dx + dz * dz <= r * r) liste.push([dx * dx + dz * dz, dx, dz]);
+  }
+  return liste.sort((a, b) => a[0] - b[0]).map(([, dx, dz]) => [dx, dz]);
+}
+
 export function creerDechets(scene, qualite = 'moyenne') {
-  let rayon = RAYONS[qualite] ?? 30;
+  let rayon = RAYONS[qualite] ?? 60;
+  let parCellule = PAR_CELLULE[qualite] ?? 72;
+  let ordre = decalages(rayon);
   const maillages = TYPES.map((id) => {
     const { geometrie, materiau } = geometrieInstanciable(id);
     const im = new THREE.InstancedMesh(geometrie, materiau, CAPACITE);
@@ -60,71 +88,195 @@ export function creerDechets(scene, qualite = 'moyenne') {
     im.castShadow = qualite === 'haute';
     im.count = 0;
     im.frustumCulled = false;
-    im.userData.cles = [];
     scene.add(im);
     return im;
   });
 
-  const ramasses = new Map(); // clé → date (s) de réapparition possible
-  const visibles = new Map(); // clé → { x, z, zone }
-  let derniereCellule = '';
-  let prochainRecalcul = 0;
+  const ramasses = new Set(); // tas vidés : ne reviennent jamais (sur cette île)
+  const tas = new Map(); // tas entamés : clé → déchets restants dans le tas
+  let montres = new Set(); // tas affichés à la dernière reconstruction
+  let premiere = true; // première construction sur l'île : tout le tapis apparaît d'un coup
+  let surfaces = null; // zone → nombre d'emplacements possibles sur toute l'île
+  let stocks = {}; // zone → stock initial (déduit de restant / densité)
+  const retiresParZone = {}; // zone → tas retirés (joueur + machines), compensés dans le seuil
+  const frustum = new THREE.Frustum();
+  const pv = new THREE.Matrix4();
+  const cache = new Map(); // « cx,cz » → emplacements de la cellule (calculés une fois)
+  let enCache = 0;
+  let occupants = TYPES.map(() => []); // par type : instance n → emplacement affiché
+  let petiteIle = false;
+  let centreX = Infinity, centreZ = Infinity; // position du dernier recalcul
+  const grille = new Map(); // « cx,cz » → emplacements visibles de la cellule (requêtes proches)
+  let nbVisibles = 0;
+  let derniereSignature = '';
   let sale = true;
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const eul = new THREE.Euler();
-  const s = new THREE.Vector3(1, 1, 1);
+  const s = new THREE.Vector3();
   const p = new THREE.Vector3();
+  const v = new THREE.Vector3();
 
-  function reconstruire(positionJoueur, densites, restants, maintenant) {
-    for (const im of maillages) { im.count = 0; im.userData.cles.length = 0; }
-    visibles.clear();
-    const parZone = {};
-    const ccx = Math.floor(positionJoueur.x / CELLULE);
-    const ccz = Math.floor(positionJoueur.z / CELLULE);
-    const r = Math.ceil(rayon / CELLULE);
+  /** Emplacements fixes d'une cellule (position, zone, rang, type, matrice). */
+  function emplacements(cx, cz) {
+    const k = `${cx},${cz}`;
+    let liste = cache.get(k);
+    if (liste) return liste;
+    liste = [];
+    for (let i = 0; i < MAX_PAR_CELLULE; i++) {
+      const x = (cx + hash(cx, cz, i * 3 + 1)) * CELLULE;
+      const z = (cz + hash(cx, cz, i * 3 + 2)) * CELLULE;
+      const zone = zoneA(x, z);
+      if (!zone) continue;
+      const t = choisirType(zone, hash(cx, cz, i + 101));
+      eul.set((hash(cx, cz, i + 7) - 0.5) * 0.4, hash(cx, cz, i + 11) * Math.PI * 2, (hash(cx, cz, i + 13) - 0.5) * 0.4);
+      q.setFromEuler(eul);
+      s.setScalar(ECHELLE * (0.85 + hash(cx, cz, i + 17) * 0.4));
+      p.set(x, hauteur(x, z), z);
+      const matrice = new Float32Array(16);
+      m.compose(p, q, s).toArray(matrice);
+      liste.push({ cle: `${cx},${cz},${i}`, i, x, y: p.y, z, zone, t, type: TYPES[t], rang: hash(cx, cz, i * 3 + 3), matrice,
+        quat: q.toArray(), echelle: s.x });
+    }
+    while (enCache > MAX_EMPLACEMENTS_EN_CACHE && cache.size) { // oublie les cellules les plus anciennes
+      const [k0, l0] = cache.entries().next().value;
+      enCache -= l0.length;
+      cache.delete(k0);
+    }
+    cache.set(k, liste);
+    enCache += liste.length;
+    return liste;
+  }
 
-    // Du plus proche au plus lointain, pour que le plafond par zone garde les proches.
-    const cellules = [];
-    for (let dx = -r; dx <= r; dx++) {
-      for (let dz = -r; dz <= r; dz++) {
-        if (dx * dx + dz * dz <= r * r) cellules.push([dx * dx + dz * dz, ccx + dx, ccz + dz]);
+  /** Nombre d'emplacements possibles par zone sur toute l'île (échantillonnage du terrain). */
+  function estimerSurfaces() {
+    const R = rayonMaxActif();
+    const pas = Math.max(2, R / 120);
+    const n = {};
+    for (let x = -R; x <= R; x += pas) {
+      for (let z = -R; z <= R; z += pas) {
+        const zone = zoneA(x, z);
+        if (zone) n[zone] = (n[zone] ?? 0) + 1;
       }
     }
-    cellules.sort((a, b) => a[0] - b[0]);
+    const parM2 = parCellule / (CELLULE * CELLULE);
+    return Object.fromEntries(Object.entries(n).map(([z, k]) => [z, Math.max(1, k * pas * pas * parM2)]));
+  }
 
-    for (const [, cx, cz] of cellules) {
-      for (let i = 0; i < CANDIDATS; i++) {
-        const x = (cx + hash(cx, cz, i * 3 + 1)) * CELLULE;
-        const z = (cz + hash(cx, cz, i * 3 + 2)) * CELLULE;
-        const zone = zoneA(x, z);
-        if (!zone) continue;
-        const restant = restants[zone] ?? 0;
-        if (restant <= 0) continue;
-        if (hash(cx, cz, i * 3 + 3) >= (DENSITE_VISUELLE[zone] ?? 0.5) * Math.sqrt(densites[zone] ?? 0)) continue;
-        const cle = `${cx},${cz},${i}`;
-        const retour = ramasses.get(cle);
-        if (retour !== undefined) {
-          if (maintenant < retour) continue;
-          ramasses.delete(cle);
-        }
-        if ((parZone[zone] = (parZone[zone] ?? 0) + 1) > restant) continue;
-        const t = choisirType(zone, hash(cx, cz, i + 101));
-        const im = maillages[t];
+  /** Déchets que représente un tas affiché dans une zone. */
+  function dechetsParTas(zone) {
+    const visiblesPleins = (surfaces?.[zone] ?? 1) * (DENSITE_VISUELLE[typeVisuelZone(zone)] ?? 0.6);
+    return Math.max(1, Math.min(K_MAX, (stocks[zone] ?? 1) / visiblesPleins));
+  }
+
+  /**
+   * Seuil de rang : un emplacement est visible si son rang est sous le seuil. Les tas déjà
+   * retirés sont compensés, pour que le nombre affiché suive le stock restant.
+   */
+  function seuil(zone, densites) {
+    const base = (DENSITE_VISUELLE[typeVisuelZone(zone)] ?? 0.6) * Math.max(0, densites[zone] ?? 0);
+    return Math.min(1, base + (retiresParZone[zone] ?? 0) / (surfaces?.[zone] ?? 1));
+  }
+
+  function dansLeChamp(e, position) {
+    if ((e.x - position.x) ** 2 + (e.z - position.z) ** 2 > DISTANCE_SANS_APPARITION ** 2) return false;
+    v.set(e.x, e.y + 0.1, e.z);
+    return frustum.containsPoint(v);
+  }
+
+  /** Écrit la matrice d'un tas dans son instance (plus petit s'il est entamé). */
+  function ecrireMatrice(e, n) {
+    const im = maillages[e.t];
+    const reste = tas.get(e.cle);
+    if (reste === undefined) im.instanceMatrix.array.set(e.matrice, n * 16);
+    else {
+      const f = Math.max(ECHELLE_MIN_TAS, Math.sqrt(reste / dechetsParTas(e.zone)));
+      m.compose(p.set(e.x, e.y, e.z), q.fromArray(e.quat), s.setScalar(e.echelle * f)).toArray(im.instanceMatrix.array, n * 16);
+    }
+  }
+
+  /** Cache un tas affiché sans tout recalculer : la dernière instance prend sa place. */
+  function cacher(e) {
+    const im = maillages[e.t];
+    const n = e.slot;
+    if (n === undefined || occupants[e.t][n] !== e) return;
+    const dernier = im.count - 1;
+    const remplacant = occupants[e.t][dernier];
+    if (n !== dernier) {
+      im.instanceMatrix.array.copyWithin(n * 16, dernier * 16, dernier * 16 + 16);
+      occupants[e.t][n] = remplacant;
+      remplacant.slot = n;
+    }
+    occupants[e.t].length = dernier;
+    im.count = dernier;
+    e.slot = undefined;
+    im.instanceMatrix.needsUpdate = true;
+    const k = `${Math.floor(e.x / CELLULE)},${Math.floor(e.z / CELLULE)}`;
+    const liste = grille.get(k);
+    if (liste) { const i = liste.indexOf(e); if (i >= 0) liste.splice(i, 1); }
+    montres.delete(e.cle);
+    nbVisibles--;
+  }
+
+  function reconstruire(position, densites, restants, camera) {
+    for (const im of maillages) im.count = 0;
+    occupants = TYPES.map(() => []);
+    grille.clear();
+    nbVisibles = 0;
+    if (camera) frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const nouveauxMontres = new Set();
+    const parZone = {};
+    const ccx = Math.floor(position.x / CELLULE), ccz = Math.floor(position.z / CELLULE);
+    for (const [dx, dz] of ordre) { // du plus proche au plus lointain
+      const cx = ccx + dx, cz = ccz + dz;
+      const liste = emplacements(cx, cz);
+      let visiblesCellule = null;
+      for (const e of liste) {
+        if (e.i >= parCellule || ramasses.has(e.cle)) continue;
+        if ((restants[e.zone] ?? 0) <= 0 || e.rang >= seuil(e.zone, densites)) continue;
+        // Pas d'apparition sous les yeux du joueur (sauf à l'arrivée sur l'île).
+        if (!premiere && camera && !montres.has(e.cle) && dansLeChamp(e, position)) continue;
+        if ((parZone[e.zone] = (parZone[e.zone] ?? 0) + 1) > restants[e.zone]) continue; // jamais plus que le stock
+        const im = maillages[e.t];
         if (im.count >= CAPACITE) continue;
-        eul.set((hash(cx, cz, i + 7) - 0.5) * 0.4, hash(cx, cz, i + 11) * Math.PI * 2, (hash(cx, cz, i + 13) - 0.5) * 0.4);
-        q.setFromEuler(eul);
-        s.setScalar(ECHELLE * (0.85 + hash(cx, cz, i + 17) * 0.4));
-        p.set(x, hauteur(x, z), z);
-        im.setMatrixAt(im.count, m.compose(p, q, s));
-        im.userData.cles[im.count] = cle;
+        const reste = tas.get(e.cle);
+        ecrireMatrice(e, im.count);
+        occupants[e.t][im.count] = e;
+        e.slot = im.count;
         im.count++;
-        visibles.set(cle, { x, z, zone, type: TYPES[t] });
+        nouveauxMontres.add(e.cle);
+        (visiblesCellule ??= []).push(e);
+        nbVisibles++;
       }
+      if (visiblesCellule) grille.set(`${cx},${cz}`, visiblesCellule);
     }
     for (const im of maillages) {
       im.instanceMatrix.needsUpdate = true;
       im.computeBoundingSphere();
+    }
+    montres = nouveauxMontres;
+    premiere = false;
+  }
+
+  /** Emplacements visibles dans un rayon autour d'un point (via la grille). */
+  function* proches(x, z, r) {
+    const c0x = Math.floor((x - r) / CELLULE), c1x = Math.floor((x + r) / CELLULE);
+    const c0z = Math.floor((z - r) / CELLULE), c1z = Math.floor((z + r) / CELLULE);
+    for (let cx = c0x; cx <= c1x; cx++) {
+      for (let cz = c0z; cz <= c1z; cz++) {
+        const liste = grille.get(`${cx},${cz}`);
+        if (!liste) continue;
+        for (const e of liste) if (!ramasses.has(e.cle) && (e.x - x) ** 2 + (e.z - z) ** 2 <= r * r) yield e;
+      }
+    }
+  }
+
+  function enlever(liste) {
+    for (const e of liste) {
+      ramasses.add(e.cle);
+      tas.delete(e.cle);
+      retiresParZone[e.zone] = (retiresParZone[e.zone] ?? 0) + 1;
+      cacher(e);
     }
   }
 
@@ -134,107 +286,146 @@ export function creerDechets(scene, qualite = 'moyenne') {
   return {
     /** Débogage (tests) : déchets visibles, à portée d'un point, et le plus proche. */
     compter(position, portee) {
-      let n = 0, proches = 0, plusProche = null, dMin = Infinity;
-      for (const v of visibles.values()) {
-        n++;
-        const d = Math.hypot(v.x - position.x, v.z - position.z);
-        if (d <= portee) proches++;
-        if (d > 0.8 && d < dMin) { dMin = d; plusProche = { x: v.x, y: hauteur(v.x, v.z), z: v.z }; }
+      let proches_ = 0, plusProche = null, dMin = Infinity;
+      for (const e of proches(position.x, position.z, Math.max(portee, 30))) {
+        const d = Math.hypot(e.x - position.x, e.z - position.z);
+        if (d <= portee) proches_++;
+        if (d > 0.8 && d < dMin) { dMin = d; plusProche = { x: e.x, y: e.y, z: e.z }; }
       }
-      return { visibles: n, aPortee: proches, plusProche };
+      return { visibles: nbVisibles, aPortee: proches_, plusProche };
     },
 
-    /** Qualité graphique : rayon d'affichage des déchets et ombres portées. */
-    appliquerQualite(q) {
-      rayon = RAYONS[q] ?? 30;
-      for (const im of maillages) im.castShadow = q === 'haute';
+    /** Changement d'île : nouveau tapis, rien de ramassé. */
+    reinitialiser() {
+      ramasses.clear();
+      tas.clear();
+      montres = new Set();
+      premiere = true;
+      surfaces = null;
+      stocks = {};
+      for (const k of Object.keys(retiresParZone)) delete retiresParZone[k];
+      cache.clear();
+      enCache = 0;
+      occupants = TYPES.map(() => []);
+      centreX = Infinity; centreZ = Infinity;
+      grille.clear();
+      for (const im of maillages) im.count = 0;
+      nbVisibles = 0;
+      ordre = decalages(rayon);
+      ordre.rayon = rayon;
+      sale = true;
+    },
+    /** Pendant une traversée, aucun déchet n'est affiché. */
+    afficher(oui) {
+      for (const im of maillages) im.visible = oui;
+    },
+
+    /** Qualité graphique : rayon et densité du tapis, ombres portées. */
+    appliquerQualite(qu) {
+      rayon = RAYONS[qu] ?? 60;
+      parCellule = PAR_CELLULE[qu] ?? 72;
+      ordre = decalages(rayon);
+      ordre.rayon = rayon;
+      for (const im of maillages) im.castShadow = qu === 'haute';
+      surfaces = null;
+      premiere = true;
       sale = true;
     },
 
     /** À appeler chaque image. `densites` et `restants` viennent de l'état (lecture seule). */
-    mettreAJour(positionJoueur, densites, restants, maintenant) {
-      const cellule = `${Math.floor(positionJoueur.x / CELLULE)},${Math.floor(positionJoueur.z / CELLULE)}`;
-      if (sale || cellule !== derniereCellule || maintenant >= prochainRecalcul) {
-        reconstruire(positionJoueur, densites, restants, maintenant);
-        derniereCellule = cellule;
-        prochainRecalcul = maintenant + 1;
+    mettreAJour(position, densites, restants, camera = null) {
+      if (!surfaces) {
+        surfaces = estimerSurfaces();
+        // Petite île : tout le tapis est affiché, où que soit le joueur.
+        petiteIle = rayonMaxActif() <= PETITE_ILE;
+        const r = petiteIle ? PETITE_ILE : rayon;
+        if (ordre.rayon !== r) { ordre = decalages(r); ordre.rayon = r; }
+      }
+      for (const z of Object.keys(restants)) if (densites[z] > 0) stocks[z] = restants[z] / densites[z];
+      // Le tapis n'est recalculé que si le joueur s'est assez déplacé (Grande Île : le tapis
+      // le suit ; petite île : tout est déjà affiché) ou si un stock a assez baissé pour
+      // masquer des emplacements. Un ramassage ne fait que cacher ou rétrécir des tas.
+      const loin = !petiteIle && Math.hypot(position.x - centreX, position.z - centreZ) > DEPLACEMENT_RECONSTRUCTION;
+      const signature = Object.keys(restants).map((z) => `${z}:${Math.round(seuil(z, densites) * 2000)}:${restants[z] > 0 ? 1 : 0}`).join('|');
+      if (sale || loin || signature !== derniereSignature) {
+        reconstruire(position, densites, restants, camera);
+        centreX = position.x; centreZ = position.z;
+        derniereSignature = signature;
         sale = false;
       }
     },
 
     /**
      * Déchet visé au centre de l'écran, à portée ; null sinon.
-     * Visée tolérante : on prend le déchet le plus proche du rayon de visée
-     * (moins de TOLERANCE_VISEE mètres), plutôt qu'un test au pixel près.
+     * Visée tolérante : le déchet le plus proche du rayon de visée (moins de
+     * TOLERANCE_VISEE mètres), plutôt qu'un test au pixel près.
      */
     viser(camera, portee) {
       raycaster.setFromCamera(centre, camera);
-      const rayon = raycaster.ray;
+      const r = raycaster.ray;
       let meilleur = null, meilleurScore = Infinity;
-      for (const [cle, v] of visibles) {
-        const dxz = Math.hypot(v.x - camera.position.x, v.z - camera.position.z);
-        if (dxz > portee) continue;
-        p.set(v.x, hauteur(v.x, v.z) + 0.05, v.z);
-        if (p.clone().sub(rayon.origin).dot(rayon.direction) <= 0) continue; // derrière
-        const d = Math.sqrt(rayon.distanceSqToPoint(p));
-        if (d < TOLERANCE_VISEE && d < meilleurScore) {
-          meilleurScore = d;
-          meilleur = { cle, ...v };
-        }
+      for (const e of proches(camera.position.x, camera.position.z, portee)) {
+        v.set(e.x, e.y + 0.05, e.z);
+        if (v.clone().sub(r.origin).dot(r.direction) <= 0) continue; // derrière
+        const d = Math.sqrt(r.distanceSqToPoint(v));
+        if (d < TOLERANCE_VISEE && d < meilleurScore) { meilleurScore = d; meilleur = e; }
       }
-      return meilleur;
+      return meilleur && { cle: meilleur.cle, x: meilleur.x, z: meilleur.z, zone: meilleur.zone, type: meilleur.type };
     },
 
     /**
      * Fait disparaître jusqu'à `n` déchets visibles près d'un point (bénévoles, machines).
      * Renvoie les déchets retirés ({ x, y, z, type }).
      */
-    retirerPres(position, rayonMax, n, densite, maintenant) {
-      const delai = REAPPARITION_BASE / Math.max(densite, 0.05);
-      const proches = [...visibles.entries()]
-        .map(([cle, v]) => [cle, v, (v.x - position.x) ** 2 + (v.z - position.z) ** 2])
-        .filter(([, , d2]) => d2 < rayonMax * rayonMax)
-        .sort((a, b) => a[2] - b[2])
-        .slice(0, n);
-      for (const [cle] of proches) {
-        ramasses.set(cle, maintenant + delai * (0.8 + Math.random() * 0.4));
-        visibles.delete(cle);
-      }
-      if (proches.length) sale = true;
-      return proches.map(([, v]) => ({ x: v.x, y: hauteur(v.x, v.z), z: v.z, type: v.type }));
+    retirerPres(position, rayonMax, n) {
+      const liste = [...proches(position.x, position.z, rayonMax)]
+        .map((e) => [e, (e.x - position.x) ** 2 + (e.z - position.z) ** 2])
+        .sort((a, b) => a[1] - b[1]).slice(0, n).map(([e]) => e);
+      enlever(liste);
+      return liste.map((e) => ({ x: e.x, y: e.y, z: e.z, type: e.type }));
     },
 
     /** Déchet visible le plus proche d'un point (pour guider un bénévole), ou null. */
     plusProcheDe(position, rayonMax) {
-      let meilleur = null, dMin = rayonMax * rayonMax;
-      for (const v of visibles.values()) {
-        const d2 = (v.x - position.x) ** 2 + (v.z - position.z) ** 2;
-        if (d2 < dMin) { dMin = d2; meilleur = v; }
+      let meilleur = null, dMin = Infinity;
+      for (const e of proches(position.x, position.z, rayonMax)) {
+        const d2 = (e.x - position.x) ** 2 + (e.z - position.z) ** 2;
+        if (d2 < dMin) { dMin = d2; meilleur = e; }
       }
       return meilleur;
     },
 
     /**
-     * Fait disparaître le déchet visé + (quantite - 1) voisins de la même zone.
-     * Renvoie les déchets retirés ({ x, y, z, type }) pour les effets visuels.
+     * Ramasse `quantite` déchets en commençant par le tas visé, puis les tas voisins de la
+     * même zone (3 m autour, 12 tas au plus). Un tas entamé rétrécit, un tas vidé disparaît.
+     * Renvoie les déchets touchés ({ x, y, z, type }) pour les effets visuels.
      */
-    retirer(cible, quantite, densite, maintenant) {
-      const delai = REAPPARITION_BASE / Math.max(densite, 0.05);
-      const voisins = [...visibles.entries()]
-        .filter(([cle, v]) => cle !== cible.cle && v.zone === cible.zone)
-        .map(([cle, v]) => [cle, (v.x - cible.x) ** 2 + (v.z - cible.z) ** 2])
-        .filter(([, d2]) => d2 < 9)
-        .sort((a, b) => a[1] - b[1]);
-      const cles = [cible.cle, ...voisins.slice(0, Math.min(quantite, 12) - 1).map(([c]) => c)];
-      const retires = [];
-      for (const cle of cles) {
-        const v = visibles.get(cle) ?? cible;
-        retires.push({ x: v.x, y: hauteur(v.x, v.z), z: v.z, type: v.type ?? cible.type });
-        ramasses.set(cle, maintenant + delai * (0.8 + Math.random() * 0.4));
-        visibles.delete(cle);
+    retirer(cible, quantite) {
+      const k = dechetsParTas(cible.zone);
+      const voisins = [...proches(cible.x, cible.z, 3)]
+        .filter((e) => e.cle !== cible.cle && e.zone === cible.zone)
+        .map((e) => [e, (e.x - cible.x) ** 2 + (e.z - cible.z) ** 2])
+        .sort((a, b) => a[1] - b[1])
+        .slice(0, 11)
+        .map(([e]) => e);
+      const vise = [...proches(cible.x, cible.z, 0.01)].find((e) => e.cle === cible.cle)
+        ?? { cle: cible.cle, x: cible.x, y: hauteur(cible.x, cible.z), z: cible.z, zone: cible.zone, type: cible.type };
+      let reste = quantite;
+      const touches = [], vides = [];
+      for (const e of [vise, ...voisins]) {
+        if (reste <= 0) break;
+        const dans = tas.get(e.cle) ?? k;
+        const pris = Math.min(dans, reste);
+        reste -= pris;
+        touches.push({ x: e.x, y: e.y, z: e.z, type: e.type });
+        if (pris >= dans - 1e-9) vides.push(e);
+        else { // tas entamé : il rétrécit sur place
+          tas.set(e.cle, dans - pris);
+          if (e.slot !== undefined && occupants[e.t][e.slot] === e) { ecrireMatrice(e, e.slot); maillages[e.t].instanceMatrix.needsUpdate = true; }
+        }
       }
-      sale = true;
-      return retires;
+      enlever(vides);
+      return touches;
     },
   };
 }

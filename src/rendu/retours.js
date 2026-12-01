@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { ileNettoyee } from '../logique/etat.js';
 import { capaciteReserve } from '../logique/automatisation.js';
+import { saison, meteo, evenementEnCours } from '../logique/gestion.js';
 import { formaterNombre, formaterDecimal } from '../logique/format.js';
 import { PALETTE, COULEURS_DECHETS } from './theme.js';
 import { hauteur } from './scene/terrain.js';
@@ -43,8 +44,8 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
 
   return {
     /** Déchets ramassés : son, gerbe de particules, icônes qui volent vers l'objet, « +X déchets ». */
-    ramassage(retires, quantite) {
-      audio.jouer('ramassage', { vitesse: 0.92 + Math.random() * 0.2 });
+    ramassage(retires, quantite, double = false) {
+      audio.jouer(double ? 'coupDouble' : 'ramassage', { vitesse: 0.92 + Math.random() * 0.2 });
       const slot = document.querySelector('#inventaire .emplacement.actif');
       retires.forEach((d, i) => {
         const couleur = COULEURS_DECHETS[d.type] ?? PALETTE.blancCasse;
@@ -54,7 +55,7 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
           if (e.devant) envolerVers(e.x, e.y, slot, couleur, i * 45);
         }
       });
-      hud.bulle(`+${formaterNombre(quantite)}`, 'dechet');
+      hud.bulle(double ? `Coup double ! +${formaterNombre(quantite)}` : `+${formaterNombre(quantite)}`, 'dechet');
     },
 
     /** Clic avec un objet plein : rappel (au plus toutes les 4 s) d'aller vendre. */
@@ -121,6 +122,53 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
       }
     },
 
+    /** Voyage : le radar détecte une île ; arrivée sur une île. */
+    voyage(etat, avant) {
+      if (etat.voyage && !avant.voyage) audio.jouer('depart'); // corne du bateau au départ
+      // (comparaison par valeur : l'état est recopié à chaque action, les objets changent toujours)
+      if (etat.derniereDecouverte && etat.derniereDecouverte.ile !== avant.derniereDecouverte?.ile) {
+        const d = etat.derniereDecouverte;
+        const nom = EQUILIBRAGE.iles[d.ile].nom;
+        const partir = etat.bateau ? 'Prends le bateau au bout du quai' : 'Achète le bateau au kiosque';
+        audio.jouer(d.secrete ? 'decouverte' : 'palier');
+        confettis(Math.round((d.secrete ? 90 : 60) * niveau.confettis));
+        if (!d.secrete) hud.annonce(`Radar : nouvelle île détectée — ${nom} ! ${partir}`, { grande: true, icone: 'radar' });
+        else {
+          const comment = { bouteille: 'Une bouteille à la mer ! Dedans, une vieille carte', traversee: 'Terre en vue ! Une île inconnue au loin',
+            garantie: 'Un pêcheur te confie un secret' }[d.comment] ?? 'Île secrète trouvée';
+          hud.annonce(`${comment} : ${nom} ! ${partir}`, { grande: true, icone: d.comment === 'bouteille' ? 'bouteille_mer' : 'ile_secrete' });
+        }
+      }
+      if (etat.derniereArrivee && etat.derniereArrivee.temps !== avant.derniereArrivee?.temps) {
+        audio.jouer('ile', { volume: 0.7 });
+        hud.annonce(`Bienvenue sur ${EQUILIBRAGE.iles[etat.derniereArrivee.ile].nom} !`, { grande: true, icone: 'ile' });
+      }
+    },
+
+    /** Gestion : nouvelle saison, tempête, événements, succès débloqués. */
+    gestion(etat, avant) {
+      const sa = saison(etat), sb = saison(avant);
+      if (sa && sb && sa.id !== sb.id) hud.annonce(`C'est ${sa.id === 'ete' ? 'l\'été' : sa.id === 'hiver' ? 'l\'hiver' : sa.id === 'automne' ? 'l\'automne' : 'le printemps'} !${sa.ramassage > 1 ? ' Plus de déchets sur les plages.' : sa.ramassage < 1 ? ' Les tempêtes arrivent.' : ''}`, { icone: sa.id });
+      const ma = meteo(etat), mb = meteo(avant);
+      if (ma && mb && ma.id !== mb.id && (ma.id === 'tempete' || mb.id === 'tempete')) {
+        hud.annonce(ma.id === 'tempete' ? 'Tempête ! Bateaux et véhicules ralentis' : 'La tempête est passée', { icone: ma.id, alerte: ma.id === 'tempete' });
+      }
+      const ea = evenementEnCours(etat), eb = evenementEnCours(avant);
+      if (ea && ea.id !== eb?.id) {
+        audio.jouer('evenement');
+        hud.annonce(`${ea.nom} ! ${ea.description}`, { grande: true, icone: ea.id });
+      } else if (!ea && eb) hud.annonce(`Fin de l'événement : ${eb.nom}`, { icone: eb.id });
+      const s = etat.dernierSucces;
+      if (s && s.id !== avant.dernierSucces?.id) {
+        const def = EQUILIBRAGE.succes.find((x) => x.id === s.id);
+        if (def) {
+          audio.jouer('succes');
+          confettis(Math.round(40 * niveau.confettis));
+          hud.annonce(`Succès débloqué : ${def.nom}`, { grande: true, icone: 'trophee' });
+        }
+      }
+    },
+
     /** Automatisation : prévient quand la réserve se remplit ou que les machines tombent en panne. */
     automatisation(etat, avant) {
       const ile = etat.ileActuelle;
@@ -137,12 +185,23 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
       }
     },
 
-    /** Ambiance : la mer s'entend surtout près du rivage, le vent sur les hauteurs. */
-    ambiance(position, actif) {
-      const h = hauteur(position.x, position.z);
-      const mer = THREE.MathUtils.clamp(1.15 - h / 2.6, 0.3, 1);
-      const vent = THREE.MathUtils.clamp(0.2 + h / 5, 0.2, 0.65);
-      audio.reglerAmbiance({ mer: actif ? mer : mer * 0.5, vent: actif ? vent : vent * 0.5 });
+    /**
+     * Ambiance : la mer s'entend surtout près du rivage, le vent sur les hauteurs ;
+     * pluie et tempête selon la météo affichée ; oiseaux par beau temps ; machines
+     * quand l'île en a. `pluie` = intensité affichée (0 à ~2,2).
+     */
+    ambiance(position, actif, { pluie = 0, machines = 0, enMer = false } = {}) {
+      const h = enMer ? 0 : hauteur(position.x, position.z);
+      const f = actif ? 1 : 0.5;
+      const mer = enMer ? 1 : THREE.MathUtils.clamp(1.15 - h / 2.6, 0.3, 1);
+      const vent = THREE.MathUtils.clamp(0.2 + h / 5 + pluie * 0.2, 0.2, 0.9);
+      const oiseaux = enMer ? 0.15 : THREE.MathUtils.clamp(0.55 - pluie * 0.5, 0, 0.55);
+      audio.reglerAmbiance({ mer: mer * f, vent: vent * f, pluie: Math.min(1, pluie / 1.6) * f,
+        oiseaux: oiseaux * f, machines: enMer ? 0 : Math.min(0.5, machines) * f });
+    },
+    /** Éclair de tempête : le tonnerre suit, un peu plus tard. */
+    eclair() {
+      audio.jouerApres(0.4 + Math.random() * 1.6, 'tonnerre', { volume: 0.6 + Math.random() * 0.4 });
     },
   };
 }

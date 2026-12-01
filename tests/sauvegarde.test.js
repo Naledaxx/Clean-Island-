@@ -81,9 +81,11 @@ test('hors ligne : l\'automatisation de toutes les îles rattrape le temps, comm
   let e = { ...creerEtatInitial(), capsules: 1e6 };
   for (let i = 0; i < 6; i++) e = act(e, { type: 'acheterAutomatisation', id: 'benevoles' }, D);
   for (let i = 0; i < 4; i++) e = act(e, { type: 'acheterAutomatisation', id: 'reserve' }, D);
-  const hors = act(e, { type: 'rattraper', secondes: 1200 });
+  // Sans météo ni événements (tirés au hasard à des instants qui dépendent du pas).
+  const calme = { donnees: { ...EQUILIBRAGE, gestion: undefined } };
+  const hors = appliquerAction(e, { type: 'rattraper', secondes: 1200 }, calme);
   let enJeu = e;
-  for (let t = 0; t < 1200; t += 0.5) enJeu = act(enJeu, { type: 'tick', dt: 0.5 });
+  for (let t = 0; t < 1200; t += 0.5) enJeu = appliquerAction(enJeu, { type: 'tick', dt: 0.5 }, calme);
   assert.ok(hors.dernierRattrapage.ramasse > 0);
   const ecart = Math.abs(hors.totalRamasse - enJeu.totalRamasse) / enJeu.totalRamasse;
   assert.ok(ecart < 0.02, `hors ligne ${hors.totalRamasse} ≈ en jeu ${enJeu.totalRamasse}`);

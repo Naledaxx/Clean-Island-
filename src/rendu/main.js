@@ -6,7 +6,10 @@ import { creerMoteur } from './moteur.js';
 import { appliquerThemeCss } from './theme.js';
 import { remplirIcones, activerInfobulles } from './ui/ecrans.js';
 import { prechargerModeles } from './modeles/chargeur.js';
-import { creerTerrain } from './scene/terrain.js';
+import { creerTerrain, activerForme } from './scene/terrain.js';
+import { obtenirModele } from './modeles/chargeur.js';
+import { creerCarte } from './ui/carte.js';
+import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { creerEnvironnement } from './scene/environnement.js';
 import { creerDecor } from './scene/decor.js';
 import { creerJoueur } from './scene/joueur.js';
@@ -21,7 +24,9 @@ import { creerInventaire } from './ui/inventaire.js';
 import { creerBoutique } from './ui/boutique.js';
 import { creerStockage } from './stockage.js';
 import { chargerPartie, brancherPartie } from './ui/partie.js';
-import { outilActif, statsOutil, restantZone, stockInitialZone, jeuTermine, placeRestante } from '../logique/etat.js';
+import { saison, meteo } from '../logique/gestion.js';
+import { creerSucces } from './ui/succes.js';
+import { outilActif, statsOutil, statsEffectives, restantZone, stockInitialZone, jeuTermine, placeRestante, facteurVitesse } from '../logique/etat.js';
 
 appliquerThemeCss();
 remplirIcones();
@@ -53,34 +58,77 @@ redimensionner();
 // Modèles Blender (.glb) éventuels, avant de construire la scène.
 await prechargerModeles();
 
-scene.add(creerTerrain(qualite));
-const environnement = creerEnvironnement(scene, renderer, qualite);
-const decor = creerDecor(scene);
-const joueur = creerJoueur(camera, canvas, decor.obstacles);
-const dechets = creerDechets(scene, qualite);
-const particules = creerParticules(scene);
-const automatisationVisible = creerAutomatisationVisible(scene, decor, dechets);
-const audio = creerAudio();
-
 // ---------------------------------------------------------------- état
 const modeDev = Boolean(window.plateforme?.dev);
 // Sauvegarde : fichier (Electron) ou stockage du navigateur ; copie de secours si besoin.
 const stockage = creerStockage();
 const partieChargee = await chargerPartie(stockage);
 const moteur = creerMoteur(partieChargee.etat ?? undefined, { dev: modeDev });
+
+// ---------------------------------------------------------------- monde
+// L'île affichée est celle où se trouve le joueur ; en traversée, la pleine mer.
+const ileVoulue = (etat) => (etat.voyage ? 'mer' : etat.ileActuelle);
+activerForme(ileVoulue(moteur.etat));
+const environnement = creerEnvironnement(scene, renderer, qualite);
+const joueur = creerJoueur(camera, canvas, []);
+const dechets = creerDechets(scene, qualite);
+const particules = creerParticules(scene);
+const audio = creerAudio();
+const bateauTraversee = obtenirModele('bateau_1'); // le bateau sous nos pieds pendant la traversée
+bateauTraversee.visible = false;
+scene.add(bateauTraversee);
+let monde = null; // { id, terrain, decor, auto }
+const POS_TRAVERSEE = new THREE.Vector3(0, 0, 150); // où se trouve la barque pendant la traversée
+
+function construireIle(id) {
+  if (monde) {
+    scene.remove(monde.terrain);
+    monde.terrain.geometry.dispose();
+    monde.decor?.detruire();
+  }
+  activerForme(id);
+  const terrain = creerTerrain(qualite);
+  scene.add(terrain);
+  dechets.reinitialiser();
+  environnement.changerIle();
+  if (id === 'mer') {
+    monde = { id, terrain, decor: null, auto: null };
+    terrain.visible = false; // pleine mer : pas de fond visible sous l'eau
+    dechets.afficher(false);
+    bateauTraversee.visible = true;
+    joueur.orienter(0, -0.3); // regard vers l'avant de la barque (avant = -Z)
+    return;
+  }
+  const decor = creerDecor(scene, id);
+  monde = { id, terrain, decor, auto: creerAutomatisationVisible(decor, dechets) };
+  dechets.afficher(true);
+  bateauTraversee.visible = false;
+  const d = decor.conf.depart;
+  joueur.placer(d.x, d.z, d.lacet, decor.obstacles);
+}
+construireIle(ileVoulue(moteur.etat));
 const envoyer = (action) => moteur.envoyer(action);
 const hud = creerHud();
 const inventaire = creerInventaire({ envoyer });
 const boutique = creerBoutique({ envoyer, surFermeture: (reprendre) => fermerMenu(reprendre) });
 const retours = creerRetours({ audio, hud, particules, camera, qualite });
+const carte = creerCarte({ envoyer, surFermeture: (motif) => fermerMenu(motif === true) });
+const ecranSucces = creerSucces({ surFermeture: (reprendre) => fermerMenu(reprendre) });
+environnement.surEclair = () => retours.eclair(); // le tonnerre suit l'éclair
 hud.afficher(moteur.etat);
 inventaire.afficher(moteur.etat);
+joueur.facteurVitesse = facteurVitesse(moteur.etat);
 moteur.abonner((etat, avant, action) => {
   hud.afficher(etat);
   inventaire.afficher(etat);
+  if (etat.equipements !== avant.equipements) joueur.facteurVitesse = facteurVitesse(etat); // équipement : vitesse de marche
   boutique.afficher(etat);
   if (action.type !== 'tick') retours.changement(etat, avant); // achats, ventes, paliers…
   else retours.automatisation(etat, avant); // réserve pleine, panne
+  retours.voyage(etat, avant); // radar, arrivée sur une île
+  retours.gestion(etat, avant); // saison, tempête, événements, succès
+  carte.afficher(etat);
+  ecranSucces.afficher(etat);
   if (jeuTermine(etat) && !jeuTermine(avant)) {
     document.getElementById('fin').classList.remove('cache');
     joueur.liberer();
@@ -101,17 +149,32 @@ function lectureZones(etat) {
 const accueil = document.getElementById('accueil');
 const boutonJouer = document.getElementById('jouer');
 const ecranFin = document.getElementById('fin');
-let menuOuvert = null; // 'boutique' | 'galerie' | null
+let menuOuvert = null; // 'boutique' | 'carte' | 'succes' | 'galerie' | null
 
 function majAccueil() {
   const fini = !ecranFin.classList.contains('cache');
-  accueil.classList.toggle('cache', joueur.actif || fini || menuOuvert !== null);
+  const enMer = Boolean(moteur.etat.voyage);
+  accueil.classList.toggle('cache', joueur.actif || fini || menuOuvert !== null || enMer);
   if (!joueur.actif) boutonJouer.textContent = 'Reprendre';
 }
 
 function ouvrirBoutique() {
   menuOuvert = 'boutique';
   boutique.ouvrir(moteur.etat);
+  joueur.liberer();
+  majAccueil();
+}
+
+function ouvrirCarte(auBateau) {
+  menuOuvert = 'carte';
+  carte.ouvrir(moteur.etat, auBateau);
+  joueur.liberer();
+  majAccueil();
+}
+
+function ouvrirSucces() {
+  menuOuvert = 'succes';
+  ecranSucces.ouvrir(moteur.etat);
   joueur.liberer();
   majAccueil();
 }
@@ -130,6 +193,8 @@ function ouvrirGalerie() {
 /** Ferme le menu ; `reprendre` = re-verrouiller la souris (sinon écran de pause). */
 function fermerMenu(reprendre) {
   boutique.fermer();
+  carte.fermer();
+  ecranSucces.fermer();
   galerie?.fermer();
   document.body.classList.remove('mode-galerie');
   menuOuvert = null;
@@ -173,8 +238,22 @@ window.addEventListener('keydown', (e) => {
     else if (!menuOuvert) ouvrirGalerie();
     return;
   }
+  if (e.code === 'KeyM') {
+    if (menuOuvert === 'carte') fermerMenu(true);
+    else if (joueur.actif || (!menuOuvert && moteur.etat.voyage)) ouvrirCarte(false);
+    return;
+  }
+  if (e.code === 'KeyJ') {
+    if (menuOuvert === 'succes') fermerMenu(true);
+    else if (joueur.actif) ouvrirSucces();
+    return;
+  }
+  if (e.code === 'KeyE' && joueur.actif && pretAEmbarquer) {
+    ouvrirCarte(true);
+    return;
+  }
   if (e.code === 'KeyB') {
-    if (menuOuvert === 'galerie') return;
+    if (menuOuvert === 'galerie' || menuOuvert === 'carte' || menuOuvert === 'succes' || moteur.etat.voyage) return;
     if (menuOuvert === 'boutique') fermerMenu(true);
     else if (joueur.actif) ouvrirBoutique();
     return;
@@ -197,11 +276,11 @@ window.addEventListener('wheel', (e) => {
 
 let cible = null;
 canvas.addEventListener('mousedown', (e) => {
-  if (e.button !== 0 || menuOuvert) return; // la galerie utilise la souris librement
+  if (e.button !== 0 || menuOuvert || moteur.etat.voyage) return; // la galerie utilise la souris librement
   if (!joueur.actif) { joueur.verrouiller(); return; }
   if (moteur.etat.recharge > 0) { hud.refus(); retours.refus(); return; } // clic ignoré pendant la recharge
   const objet = outilActif(moteur.etat);
-  if (placeRestante(objet) <= 0) { hud.refus(); retours.plein(statsOutil(objet).nom); return; } // objet plein
+  if (placeRestante(objet, undefined, moteur.etat) <= 0) { hud.refus(); retours.plein(statsOutil(objet).nom); return; } // objet plein
   if (!cible) return;
   const avant = moteur.etat;
   const apres = moteur.envoyer({ type: 'ramasser', zone: cible.zone });
@@ -209,10 +288,31 @@ canvas.addEventListener('mousedown', (e) => {
   if (apres.totalRamasse > avant.totalRamasse && r) {
     const { densites } = lectureZones(apres);
     const retires = dechets.retirer(cible, r.quantite, densites[cible.zone] ?? 1, horloge.getElapsed());
-    retours.ramassage(retires, r.quantite);
+    retours.ramassage(retires, r.quantite, r.double);
     cible = null;
   }
 });
+
+// ---------------------------------------------------------------- voyage
+let pretAEmbarquer = false;
+const invite = document.getElementById('invite');
+let inviteActuelle = null;
+function majInvite(type) {
+  if (type === inviteActuelle) return;
+  inviteActuelle = type;
+  invite.classList.toggle('cache', !type);
+  if (type === 'bateau') invite.innerHTML = '<kbd>E</kbd> Monter dans le bateau';
+  else if (type === 'pasDeBateau') invite.textContent = 'Achète le bateau au kiosque (B, onglet Voyage) pour partir';
+}
+const traversee = document.getElementById('traversee');
+function majTraversee(etat) {
+  const v = etat.voyage;
+  traversee.classList.toggle('cache', !v);
+  if (!v) return;
+  document.getElementById('traversee-texte').textContent = `Traversée vers ${EQUILIBRAGE.iles[v.vers].nom}`;
+  document.getElementById('traversee-temps').textContent = `${Math.ceil(v.duree - v.ecoule)} s`;
+  document.getElementById('traversee-barre').style.width = `${(v.ecoule / v.duree) * 100}%`;
+}
 
 // ---------------------------------------------------------------- boucle
 const horloge = new THREE.Timer();
@@ -222,18 +322,49 @@ function boucle(t) {
   moteur.envoyer({ type: 'tick', dt });
   const etat = moteur.etat;
 
-  joueur.mettreAJour(dt);
-  const { densites, restants } = lectureZones(etat);
-  dechets.mettreAJour(joueur.position, densites, restants, horloge.getElapsed());
+  // Changement d'île (départ en mer, arrivée) : on reconstruit le monde affiché.
+  if (ileVoulue(etat) !== monde.id) {
+    construireIle(ileVoulue(etat));
+    if (!etat.voyage) { menuOuvert = null; majAccueil(); } // arrivée : « Reprendre » pour rejouer
+  }
+  document.body.classList.toggle('en-mer', Boolean(etat.voyage));
+  majTraversee(etat);
 
-  const stats = statsOutil(outilActif(etat));
-  cible = joueur.actif && stats ? dechets.viser(camera, stats.portee) : null;
+  if (etat.voyage) {
+    // Traversée : on est debout dans le bateau, qui tangue ; la souris permet de regarder.
+    const t = horloge.getElapsed();
+    // (loin du centre : la mer y est dessinée en entier ; un peu au-dessus des vagues)
+    const houle = Math.sin(t * 1.4) * 0.12;
+    bateauTraversee.position.set(POS_TRAVERSEE.x, 0.45 + houle, POS_TRAVERSEE.z);
+    bateauTraversee.rotation.set(Math.sin(t * 1.1) * 0.03, 0, Math.sin(t * 0.8) * 0.05);
+    camera.position.set(POS_TRAVERSEE.x, 2.2 + houle, POS_TRAVERSEE.z + 1.2);
+    camera.rotation.set(joueur.tangage, joueur.lacet, Math.sin(t * 0.8) * 0.03, 'YXZ');
+    cible = null;
+    pretAEmbarquer = false;
+  } else {
+    joueur.mettreAJour(dt);
+    const { densites, restants } = lectureZones(etat);
+    dechets.mettreAJour(joueur.position, densites, restants, camera);
+    const stats = statsEffectives(etat, outilActif(etat));
+    cible = joueur.actif && stats ? dechets.viser(camera, stats.portee) : null;
+    monde.auto.mettreAJour(etat, dt, horloge.getElapsed());
+    // Bateau amarré au quai : visible une fois acheté ; invite à embarquer quand on est tout près.
+    monde.decor.bateau.visible = etat.bateau;
+    monde.decor.animer(horloge.getElapsed());
+    const pres = joueur.actif && joueur.position.distanceTo(monde.decor.pointEmbarquement.clone().setY(joueur.position.y)) < 4.5;
+    pretAEmbarquer = pres && etat.bateau;
+    majInvite(pres ? (etat.bateau ? 'bateau' : 'pasDeBateau') : null);
+  }
   hud.cible(Boolean(cible));
 
-  automatisationVisible.mettreAJour(etat, dt, horloge.getElapsed());
   particules.mettreAJour(dt);
-  retours.ambiance(joueur.position, joueur.actif);
-  environnement.mettreAJour(dt, joueur.position);
+  // Sons d'ambiance (pluie, machines de l'île…) et musique de la saison.
+  const nivAuto = etat.iles[etat.ileActuelle].auto?.niveaux ?? {};
+  const machines = Object.entries(nivAuto).reduce((n, [id, k]) => n + (EQUILIBRAGE.automatisation[id]?.cadence && id !== 'benevoles' ? k : 0), 0);
+  retours.ambiance(joueur.position, joueur.actif, { pluie: environnement.pluie, machines: machines * 0.04, enMer: Boolean(etat.voyage) });
+  audio.musique(saison(etat)?.id);
+  environnement.ambiance(meteo(etat)?.id, saison(etat)?.id);
+  environnement.mettreAJour(dt, etat.voyage ? POS_TRAVERSEE : joueur.position);
   if (galerie?.actif) galerie.rendre(dt);
   else renderer.render(scene, camera);
   requestAnimationFrame(boucle);
@@ -255,7 +386,8 @@ window.__plagePropre = {
   dechets: modeDev ? dechets : undefined,
   retours: modeDev ? retours : undefined,
   galerie: galerie ?? undefined,
-  automatisation: modeDev ? automatisationVisible : undefined,
+  get automatisation() { return modeDev ? monde.auto : undefined; },
+  get decor() { return modeDev ? monde.decor : undefined; },
   envoyer: modeDev ? envoyer : undefined,
   sauvegarder: modeDev ? () => partie.sauvegarder() : undefined,
 };

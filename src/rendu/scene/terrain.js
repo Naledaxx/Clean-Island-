@@ -1,104 +1,52 @@
-// Forme de l'île du village : fonction de hauteur, zones (sable, dunes,
-// rochers) et maillage low poly. Partagé par le joueur (collisions),
-// les déchets (placement) et le décor.
+// Terrain de l'île active : hauteur, zones et maillage low poly. Partagé par le
+// joueur (collisions), les déchets (placement), le décor et la mer.
+// Les formes de chaque île sont dans formes.js.
 
 import * as THREE from 'three';
-import { PALETTE } from '../theme.js';
+import { FORMES } from './formes.js';
 
-const RAYON = 58;
+// Forme active : celle de l'île où se trouve le joueur (ou la pleine mer en traversée).
+let forme = FORMES.village;
+let idForme = 'village';
 
-function rayonA(angle) {
-  return RAYON + 7 * Math.sin(3 * angle) + 4 * Math.sin(5 * angle + 1.3);
+/** Change l'île dessinée. À appeler avant de recréer terrain, décor et déchets. */
+export function activerForme(id) {
+  forme = FORMES[id] ?? FORMES.village;
+  idForme = FORMES[id] ? id : 'village';
+  grille.segments = 0; // la grille sera recalculée par creerTerrain
 }
 
-function lisse(a, b, x) {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
+export function formeActive() {
+  return idForme;
 }
 
-function infos(x, z) {
-  const d = Math.hypot(x, z);
-  const angle = Math.atan2(z, x);
-  return { d, angle, t: d / rayonA(angle) };
-}
-
-/** Le secteur des rochers est à l'est (angle proche de 0). */
-function dansSecteurRochers(angle) {
-  return angle > -0.7 && angle < 0.5;
+/** Distance maximale du rivage pour l'île active (recherche de la côte, écume). */
+export function rayonMaxActif() {
+  return forme.rayonMax ?? 140;
 }
 
 /** Hauteur du sol en (x, z). Le niveau de la mer est y = 0. */
 export function hauteur(x, z) {
-  const { t, angle } = infos(x, z);
-  let h = 2.6 * (1 - lisse(0.5, 0.88, t)) + 0.55 * (1 - lisse(0.9, 1.04, t)) - 3.2 * lisse(1.0, 1.4, t);
-  const bosses = Math.sin(x * 0.21) * Math.cos(z * 0.17) * 0.45 + Math.sin(x * 0.07 + z * 0.11) * 0.5;
-  h += bosses * (1 - lisse(0.55, 0.85, t));
-  if (dansSecteurRochers(angle) && t > 0.65 && t < 1.1) {
-    h += 0.6 * Math.abs(Math.sin(x * 0.9) * Math.cos(z * 0.8)) * (1 - lisse(0.95, 1.1, t));
-    h += 0.18 * Math.sin(x * 2.1 + z * 1.3) * Math.cos(z * 1.7 - x * 0.6) * (1 - lisse(0.95, 1.1, t)); // aspérités
-  }
-  // Rides de sable laissées par le vent (léger relief, seulement sur la plage émergée).
-  const plage = lisse(0.6, 0.72, t) * (1 - lisse(0.9, 0.98, t));
-  h += 0.07 * Math.sin(x * 0.9 + z * 0.35 + Math.sin(z * 0.2) * 1.5) * plage;
-  return h;
+  return forme.hauteur(x, z);
 }
 
-/** Zone logique sous la position : 'sable', 'dune', 'rochers' ou null (mer). */
+/** Zone logique sous la position (identifiant des données de l'île) ou null (mer). */
 export function zoneA(x, z) {
-  const { t, angle } = infos(x, z);
-  if (hauteur(x, z) < 0.05) return null;
-  if (dansSecteurRochers(angle) && t > 0.68) return 'rochers';
-  if (t > 0.62) return 'sable';
-  return 'dune';
+  return forme.zone(x, z, forme.hauteur(x, z));
+}
+
+/** À quoi ressemble une zone (sable, dune, rochers) : densité et types de déchets affichés. */
+export function typeVisuelZone(zone) {
+  return forme.typeVisuel[zone] ?? 'sable';
 }
 
 export function estMarchable(x, z) {
   return hauteur(x, z) > 0.15;
 }
 
-const COULEURS = Object.fromEntries(
-  Object.entries({
-    sable: PALETTE.sable,
-    sableClair: PALETTE.sableClair,
-    sableDore: PALETTE.sableDore,
-    sableMouille: PALETTE.sableMouille,
-    fond: PALETTE.sableFond,
-    herbe: PALETTE.herbe,
-    herbeClaire: PALETTE.herbeClaire,
-    herbeFoncee: PALETTE.herbeFoncee,
-    roche: PALETTE.roche,
-    rocheClaire: PALETTE.rocheClaire,
-    rocheFoncee: PALETTE.rocheFoncee,
-  }).map(([k, v]) => [k, new THREE.Color(v)]),
-);
-
-/** Bruit doux et déterministe dans [0, 1] pour varier les teintes. */
-function bruit(x, z) {
-  const n = Math.sin(x * 0.31 + Math.sin(z * 0.19) * 2.1) * Math.cos(z * 0.27 + Math.sin(x * 0.15) * 1.9);
-  const fin = Math.sin(x * 1.7 + z * 2.3) * 0.25;
-  return Math.min(1, Math.max(0, 0.5 + n * 0.4 + fin * 0.4));
-}
-
-/** Couleur d'une facette selon sa zone, sa hauteur et un peu de bruit. */
+/** Couleur d'une facette selon la forme active. */
 function couleurSol(cible, x, z, y) {
-  const zone = zoneA(x, z);
-  const n = bruit(x, z);
-  if (y < 0.05) return cible.copy(COULEURS.fond).lerp(COULEURS.sableMouille, n * 0.4);
-  if (zone === 'rochers') {
-    cible.copy(COULEURS.rocheFoncee).lerp(COULEURS.rocheClaire, n);
-    if (y < 0.5) cible.lerp(COULEURS.sableMouille, 0.55); // pied des rochers ensablé
-    return cible;
-  }
-  if (zone === 'sable') {
-    if (y < 0.45) return cible.copy(COULEURS.sableMouille).lerp(COULEURS.sable, n * 0.25);
-    return n < 0.5
-      ? cible.copy(COULEURS.sableDore).lerp(COULEURS.sable, n * 2)
-      : cible.copy(COULEURS.sable).lerp(COULEURS.sableClair, (n - 0.5) * 2);
-  }
-  // Dunes herbeuses : trois verts, et du sable qui affleure en bordure.
-  cible.copy(n < 0.5 ? COULEURS.herbeFoncee : COULEURS.herbe).lerp(n < 0.5 ? COULEURS.herbe : COULEURS.herbeClaire, (n % 0.5) * 2);
-  const bordure = Math.max(0, Math.min(1, (Math.hypot(x, z) / 58 - 0.52) / 0.1));
-  return cible.lerp(COULEURS.sableDore, bordure * 0.6);
+  return forme.couleur(cible, x, z, y, zoneA(x, z));
 }
 
 // Grille du maillage affiché (renseignée par creerTerrain) : permet de poser
@@ -126,8 +74,11 @@ export function hauteurAffichee(x, z) {
 }
 
 export function creerTerrain(qualite = 'moyenne') {
-  const segments = { basse: 70, moyenne: 110, haute: 150 }[qualite] ?? 110;
-  const taille = 180;
+  // Même finesse (taille des facettes) sur toutes les îles, avec un plafond pour la grande île.
+  const taille = forme.taille ?? 180;
+  const base = { basse: 70, moyenne: 110, haute: 150 }[qualite] ?? 110;
+  const plafond = { basse: 150, moyenne: 230, haute: 300 }[qualite] ?? 230;
+  const segments = Math.min(plafond, Math.round((base * taille) / 180));
   grille.segments = segments;
   grille.taille = taille;
   let geo = new THREE.PlaneGeometry(taille, taille, segments, segments);

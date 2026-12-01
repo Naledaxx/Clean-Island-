@@ -58,15 +58,18 @@ test('aucun prix ne dépend du nombre d\'achats (paliers fixes)', () => {
 test('valorisation : paliers dans l\'ordre, vendus sur leur île, multiplient le gain', () => {
   let e = riche();
   assert.equal(act(e, { type: 'acheterValorisation', id: 'tri_matiere' }).valorisations.length, 0);
-  for (const id of ['tri_simple', 'tri_matiere', 'centre_recyclage']) e = act(e, { type: 'acheterValorisation', id });
-  assert.deepEqual(e.valorisations, ['tri_simple', 'tri_matiere', 'centre_recyclage']);
-  assert.equal(multiplicateurGain(e), 9);
-  // contrat_usine est vendu à l'île-port, pas au village
-  assert.equal(act(e, { type: 'acheterValorisation', id: 'contrat_usine' }).valorisations.length, 3);
+  const village = EQUILIBRAGE.valorisations.filter((v) => v.ile === 'village');
+  for (const v of village) e = act(e, { type: 'acheterValorisation', id: v.id });
+  assert.deepEqual(e.valorisations, village.map((v) => v.id));
+  const m = village.reduce((p, v) => p * v.multiplicateur, 1);
+  assert.ok(Math.abs(multiplicateurGain(e) - m) < 1e-9);
+  // le palier suivant est vendu sur l'Île aux Mouettes, pas au village
+  const suivant = EQUILIBRAGE.valorisations[village.length];
+  assert.equal(act(e, { type: 'acheterValorisation', id: suivant.id }).valorisations.length, village.length);
   const c = e.capsules;
   e = act(e, { type: 'ramasser', zone: 'dune' });
   e = act(e, { type: 'vendre' });
-  assert.equal(e.capsules - c, e.dernierRamassage.quantite * 9);
+  assert.ok(Math.abs(e.capsules - c - e.dernierRamassage.quantite * m) < 1e-6);
 });
 
 test('bonus passif : +% de quantité tant que l\'objet est dans l\'inventaire', () => {
@@ -85,7 +88,7 @@ test('bonus passif : +% de quantité tant que l\'objet est dans l\'inventaire', 
 });
 
 test('équilibrage : le niveau 1 de l\'outil suivant bat le niveau max du précédent', () => {
-  const ligne = ['mains', 'pince', 'rateau', 'filet'];
+  const ligne = ['mains', 'pince', 'rateau', 'filet', 'crible', 'tamis', 'aspirateur_dos'];
   for (let i = 1; i < ligne.length; i++) {
     const prec = EQUILIBRAGE.outils[ligne[i - 1]].niveaux;
     const max = statsOutil({ outil: ligne[i - 1], niveau: prec.length });
@@ -98,7 +101,7 @@ test('équilibrage : le niveau 1 de l\'outil suivant bat le niveau max du préc�
 });
 
 test('équilibrage : chaque amélioration apporte un gain de débit plus petit que la précédente', () => {
-  for (const id of ['pince', 'rateau', 'filet']) {
+  for (const id of Object.keys(EQUILIBRAGE.outils)) {
     const n = EQUILIBRAGE.outils[id].niveaux.length;
     let gainPrec = Infinity;
     for (let k = 2; k <= n; k++) {

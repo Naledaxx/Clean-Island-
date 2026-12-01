@@ -46,7 +46,16 @@ garder le même nom de fichier et mettre à jour cette table.
 | `assets/sons/refus.wav` | clic pendant la recharge | synthèse maison | propriété du projet |
 | `assets/sons/mer.wav` | ambiance mer (boucle 16 s) | synthèse maison | propriété du projet |
 | `assets/sons/vent.wav` | ambiance vent (boucle 16 s) | synthèse maison | propriété du projet |
-| musique | emplacement prévu, vide | — | — |
+| `assets/sons/succes.wav` | succès débloqué | synthèse maison | propriété du projet |
+| `assets/sons/evenement.wav` | début d'un événement | synthèse maison | propriété du projet |
+| `assets/sons/decouverte.wav` | île secrète trouvée | synthèse maison | propriété du projet |
+| `assets/sons/coup-double.wav` | coup double au ramassage | synthèse maison | propriété du projet |
+| `assets/sons/tonnerre-1.wav`, `-2` | tonnerre pendant les tempêtes | synthèse maison | propriété du projet |
+| `assets/sons/depart.wav` | corne du bateau au départ | synthèse maison | propriété du projet |
+| `assets/sons/pluie.wav` | ambiance pluie (boucle 16 s) | synthèse maison | propriété du projet |
+| `assets/sons/oiseaux.wav` | ambiance oiseaux et mouettes (boucle 16 s) | synthèse maison | propriété du projet |
+| `assets/sons/machines.wav` | ambiance moteurs des machines (boucle 16 s) | synthèse maison | propriété du projet |
+| `assets/sons/musique-printemps.wav`, `-ete`, `-automne`, `-hiver` | musique de chaque saison (boucles de 17 à 27 s) | composition et synthèse maison | propriété du projet |
 
 ## Bibliothèques
 
