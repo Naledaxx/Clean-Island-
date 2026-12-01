@@ -8,6 +8,11 @@ contextBridge.exposeInMainWorld('plateforme', {
   dev: Boolean(info?.dev),
   version: info?.version ?? '?',
   modelesGlb: Array.isArray(info?.modelesGlb) ? info.modelesGlb : [],
+  // Plein écran de la fenêtre (F11 ou bouton) : voulu = true / false, ou rien pour lire l'état.
+  fenetre: {
+    pleinEcran: (voulu) => ipcRenderer.invoke('fenetre:pleinEcran', voulu),
+    surPleinEcran: (f) => ipcRenderer.on('fenetre:pleinEcran', (_e, v) => f(Boolean(v))),
+  },
   // Multijoueur : héberger une partie (le serveur tourne dans l'application).
   multi: {
     heberger: (options) => ipcRenderer.invoke('multi:heberger', options),

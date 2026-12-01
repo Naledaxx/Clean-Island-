@@ -29,6 +29,7 @@ import { creerStockage } from './stockage.js';
 import { chargerPartie, brancherPartie } from './ui/partie.js';
 import { saison, meteo } from '../logique/gestion.js';
 import { creerSucces } from './ui/succes.js';
+import { brancherPleinEcran } from './ui/pleinEcran.js';
 import { outilActif, statsOutil, statsEffectives, restantZone, stockInitialZone, jeuTermine, placeRestante, facteurVitesse } from '../logique/etat.js';
 
 appliquerThemeCss();
@@ -242,9 +243,9 @@ boutonJouer.addEventListener('click', () => joueur.verrouiller());
 // Choix de la qualité graphique (écran d'accueil / pause), appliqué tout de suite.
 // Seul le détail du terrain change au prochain lancement.
 function majBoutonsQualite() {
-  for (const b of document.querySelectorAll('#qualite button')) b.classList.toggle('actif', b.dataset.qualite === qualite);
+  for (const b of document.querySelectorAll('#qualite button[data-qualite]')) b.classList.toggle('actif', b.dataset.qualite === qualite);
 }
-for (const b of document.querySelectorAll('#qualite button')) {
+for (const b of document.querySelectorAll('#qualite button[data-qualite]')) {
   b.addEventListener('click', () => {
     qualite = b.dataset.qualite;
     try { localStorage.setItem('pp-qualite', qualite); } catch { /* réglage non mémorisé */ }
@@ -256,6 +257,7 @@ for (const b of document.querySelectorAll('#qualite button')) {
   });
 }
 majBoutonsQualite();
+brancherPleinEcran(document.getElementById('plein-ecran'));
 document.addEventListener('pointerlockchange', majAccueil);
 
 // Volumes (écran d'accueil / pause) : réglages propres au PC, hors sauvegarde.

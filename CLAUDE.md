@@ -225,6 +225,13 @@ Mise en œuvre (étape 9) :
 - Style : **3D low poly simple et colorée**, éclairage doux, ciel et mer animés,
   ambiance différente selon la saison et la météo.
 - Option de **qualité graphique** (basse, moyenne, haute).
+- **Plein écran** *(demande de l'utilisateur du 01/12/2026)* : bouton à côté de la qualité
+  et **F11** (`src/rendu/ui/pleinEcran.js`). Electron : plein écran de la fenêtre
+  (`fenetre:pleinEcran`, F11 dans `before-input-event`, Échap ne le quitte pas), choix
+  retenu sur le PC (localStorage) ; navigateur : plein écran de la page.
+- **Sauts de caméra** : la souris demande le mouvement brut (`unadjustedMovement`) et
+  `scene/joueur.js` ignore les mouvements aberrants (pause après verrouillage, Alt+Tab,
+  plein écran ; saut isolé bien plus grand que le mouvement habituel).
 - **Palette unique** : toutes les couleurs (3D et interface) et les réglages de lumière
   sont dans `src/rendu/theme.js`. Aucune couleur codée en dur ailleurs (l'interface
   reçoit la palette via des variables CSS injectées sur `:root`).

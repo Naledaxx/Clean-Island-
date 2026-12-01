@@ -34,6 +34,18 @@ function creerFenetre() {
 
   Menu.setApplicationMenu(null);
   fenetre.once('ready-to-show', () => fenetre.show());
+
+  // Plein écran : F11 (aussi dans la version installée) ou bouton de l'écran d'accueil.
+  // Échap ne le quitte pas (Échap = pause du jeu).
+  fenetre.webContents.on('before-input-event', (e, input) => {
+    if (input.type === 'keyDown' && input.key === 'F11' && !input.isAutoRepeat) {
+      e.preventDefault();
+      fenetre.setFullScreen(!fenetre.isFullScreen());
+    }
+  });
+  const signaler = () => { if (!fenetre.isDestroyed()) fenetre.webContents.send('fenetre:pleinEcran', fenetre.isFullScreen()); };
+  fenetre.on('enter-full-screen', signaler);
+  fenetre.on('leave-full-screen', signaler);
   fenetre.loadFile(path.join(__dirname, '..', 'rendu', 'index.html'));
 
   if (!app.isPackaged) {
@@ -173,6 +185,12 @@ ipcMain.handle('multi:heberger', async (_e, options) => {
     const occupe = e?.code === 'EADDRINUSE';
     return { ok: false, erreur: occupe ? 'Le port est déjà utilisé (une autre partie est-elle lancée ?).' : `Impossible de lancer la partie : ${e.message}` };
   }
+});
+ipcMain.handle('fenetre:pleinEcran', (e, voulu) => {
+  const f = BrowserWindow.fromWebContents(e.sender);
+  if (!f) return false;
+  if (typeof voulu === 'boolean') f.setFullScreen(voulu);
+  return f.isFullScreen();
 });
 ipcMain.handle('multi:arreter', async () => {
   if (serveurMulti) { const s = serveurMulti; serveurMulti = null; await s.arreter(); }
