@@ -12,10 +12,12 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
   - 6 : île 2 et bateau ;
   - 7 : Grande Île ;
   - 8 : îles secrètes ;
-  - 9 : saisons, météo, événements, succès (validée le 01/12/2026).
+  - 9 : saisons, météo, événements, succès (validée le 01/12/2026) ;
+  - 10 : sons et musique (validée) ; tapis de déchets fixe et triplé (02/12/2026) ;
+  - 11 : `.exe` et GitHub Releases — prêt (installateur + portable, workflow sur tag `v*`, version 1.0.0).
 - **À faire** :
-  - 10 : sons et musique — fait, en attente de validation (les modèles Blender se feront dans une autre session) ;
-  - 11 : `.exe` et GitHub Releases.
+  - publier la version 1.0.0 (tag `v1.0.0`), fusionner la branche dans `main` ;
+  - modèles Blender (session séparée).
 
 ## Règles codées aujourd'hui
 - **Économie** :

@@ -1,0 +1,33 @@
+# Construit Clean Island pour Windows (.exe) et le publie dans les Releases GitHub
+# à chaque tag de version (v1.0.0, v1.1.0…). Lancement manuel possible : le .exe
+# est alors seulement joint au résumé de l'exécution (rien n'est publié).
+name: Publier le .exe Windows
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write # créer la Release et y déposer les fichiers
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Construire (et publier si c'est un tag)
+        run: npx electron-builder --win --x64 --publish ${{ startsWith(github.ref, 'refs/tags/v') && 'always' || 'never' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clean-island-windows
+          path: dist/*.exe
+          if-no-files-found: error

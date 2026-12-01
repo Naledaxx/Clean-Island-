@@ -373,6 +373,17 @@ Règles :
 - `.gitignore` adapté. GitHub Actions : construire le .exe sur Windows et le publier dans
   les Releases GitHub à chaque tag de version (`v*`).
 - `CREDITS.md` : chaque modèle, texture et son avec sa source et sa licence.
+- Mise en œuvre (étape 11) :
+  - Configuration electron-builder dans `package.json` (`build`) : installateur NSIS en
+    français (choix du dossier, raccourcis) + version portable, Windows x64, icône
+    `build/icon.png` (source `build/icone.svg` ; `assets/icone.png` pour la fenêtre).
+    **Attention** : electron-builder exclut les dossiers `examples` de `node_modules` ;
+    les modules `three/examples/jsm` sont ajoutés explicitement (`files`, `from`/`to`).
+  - Mode développeur (`--dev`) **impossible dans la version installée** (`app.isPackaged`),
+    outils de développement et F12 désactivés.
+  - `.github/workflows/publier.yml` : sur un tag `v*`, construit sur Windows, lance
+    `npm test`, publie dans les Releases (`--publish always`, `GITHUB_TOKEN`). La
+    version du tag doit être celle de `package.json`. Le .exe n'est pas signé.
 
 ## 14. Méthode de travail
 
