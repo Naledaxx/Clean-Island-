@@ -333,10 +333,79 @@
       ],
       "couleurs": [
         "#5fd38d",
+        "#fbf8ef",
         "#2b3a44",
-        "#f2c9a0"
+        "#f2c9a0",
+        "#6e4a2c",
+        "#e0663f",
+        "#ffcf4a",
+        "#c9ced3",
+        "#3aa6d8"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 632,
+      "piecesMobiles": [
+        {
+          "objet": "torse",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            0,
+            0.86,
+            0
+          ]
+        },
+        {
+          "objet": "tete",
+          "mouvement": "rotation",
+          "axe": "Y",
+          "pivot": [
+            0,
+            1.47,
+            0
+          ]
+        },
+        {
+          "objet": "jambe_gauche",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            -0.085,
+            0.86,
+            0
+          ]
+        },
+        {
+          "objet": "jambe_droite",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            0.085,
+            0.86,
+            0
+          ]
+        },
+        {
+          "objet": "bras_gauche",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            -0.2,
+            1.4,
+            0
+          ]
+        },
+        {
+          "objet": "bras_droit",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            0.2,
+            1.4,
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "local_repos",
@@ -353,11 +422,19 @@
       "orientation": "-Z",
       "animations": [],
       "couleurs": [
+        "#a9794a",
+        "#6e4a2c",
         "#e9c88a",
+        "#7a4a2a",
+        "#ffcf4a",
+        "#36b4d8",
+        "#fbf8ef",
         "#2f9a6e",
-        "#f6f1e4"
+        "#3aa6d8",
+        "#2b3a44"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 332
     },
     {
       "id": "poubelle_tri",
@@ -375,10 +452,14 @@
       "animations": [],
       "couleurs": [
         "#ffcf4a",
+        "#fbf8ef",
         "#5fd38d",
-        "#3aa6d8"
+        "#3aa6d8",
+        "#a9794a",
+        "#6e4a2c"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 224
     },
     {
       "id": "aspirateur_plage",
@@ -562,11 +643,18 @@
       "orientation": "-Z",
       "animations": [],
       "couleurs": [
+        "#a9794a",
         "#e9c88a",
+        "#6e4a2c",
+        "#ffcf4a",
         "#e0663f",
-        "#f6f1e4"
+        "#fbf8ef",
+        "#5fd38d",
+        "#3aa6d8",
+        "#36b4d8"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 378
     },
     {
       "id": "shop_touristique",

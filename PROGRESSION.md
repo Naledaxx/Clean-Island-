@@ -17,7 +17,7 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
   - 11 : `.exe` publié : release **v1.0.1** sur GitHub (installateur + portable), 01/12/2026.
 - **À faire** :
   - fusionner dans `main` la correction du workflow (une seule release par tag) avant la prochaine version ;
-  - modèles Blender (session séparée) : **lot 1 fait** (30 / 73 modèles), voir plus bas.
+  - modèles Blender (session séparée) : **lots 1 et 2 faits** (34 / 73 modèles), voir plus bas.
 
 ## Règles codées aujourd'hui
 - **Économie** :
@@ -85,15 +85,23 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
 ## Modèles Blender (session séparée)
 Sources dans `source/blender/` (scripts Python + `.blend`, « créé avec Claude et Blender »),
 palette dans `assets/models/PALETTE.md`, mode d'emploi dans `source/blender/README.md`.
-Branche `modeles-blender-lot1` (depuis `main`), en attente de validation.
+Branches `modeles-blender-lot1` (depuis `main`, validée) puis `modeles-blender-lot2`
+(depuis `modeles-blender-lot1`, en attente de validation). Aucune n'est encore fusionnée.
 - **Lot 1 — fait (01/12/2026)** : 30 modèles finaux, 331 Ko de `.glb` au total.
   - 5 déchets du tapis : 20 à 36 triangles, 1 maillage, 1 matériau (couleurs de sommets).
     Le tapis garde ≈ 25 triangles par tas en moyenne, comme les formes provisoires.
   - 25 outils (dont les 3 légendaires) : 56 à 288 triangles, pièces mobiles séparées
     (mâchoires, roues, doigts, segment télescopique) notées dans `piecesMobiles` du manifeste,
     animations du manifeste (jouées dans la galerie F3).
-- **Restent 43 modèles** :
-  - lot 2 : `benevole`, `local_repos`, `poubelle_tri`, `shop_village` ;
+- **Lot 2 — fait (01/12/2026)** : `benevole`, `local_repos`, `poubelle_tri`, `shop_village`.
+  - Bénévole articulé : 8 pièces (torse, tête, bras, jambes, pince, sac), 632 triangles,
+    1 matériau à couleurs de sommets (8 appels de dessin par bénévole au lieu de 25) ;
+    animations `idle`, `marche`, `ramasser`, `repos` (assis) ; pose exportée : debout.
+  - Bâtiments : 224 à 378 triangles, un matériau par couleur de la palette.
+  - Correctif du lot 1 : la racine des modèles s'appelle `racine` (et non plus l'identifiant,
+    déjà porté par l'objet que place le jeu) ; sinon les animations de la racine (râteau,
+    pelle, bénévole assis…) envoyaient le modèle à l'origine du monde dans la galerie.
+- **Restent 39 modèles** :
   - lot 3 (village, Île aux Mouettes) : `decor_palmier`, `decor_rocher`, `decor_cabane`,
     `decor_quai`, `decor_parasol`, `decor_transat`, `shop_falaises`, `radar`, `coffre`, `bouee` ;
   - lot 4 : `aspirateur_plage`, `cribleuse`, `camion`, `bateau_collecteur`, `bateau_1` à `bateau_4`,
@@ -105,6 +113,9 @@ Branche `modeles-blender-lot1` (depuis `main`), en attente de validation.
   - lot 7 : avatar de joueur — **absent du manifeste** (à ajouter avant ce lot).
 - **Constats à trancher** (code non modifié par la session Blender) :
   - les outils ne sont affichés nulle part en jeu (seulement dans la galerie F3) ;
+  - le jeu n'utilise pas les animations du bénévole (il l'écrase en hauteur pour le pencher) ;
+  - les bénévoles au repos se placent à 3,2 m côté terre du local (derrière la cabane),
+    alors que le banc est devant, sous l'auvent ;
   - non utilisés par le jeu : `bateau_2`, `bateau_3`, `bateau_4` (le bateau n'a plus
     d'améliorations), `coffre`, `bouee`, `mini_ile_banc`, `mini_ile_atoll`, `mini_ile_epave` ;
   - dans le navigateur (`npm run jouer`), aucun `.glb` n'est chargé et F3 n'existe pas :

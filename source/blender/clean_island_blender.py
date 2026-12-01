@@ -65,9 +65,8 @@ def materiau(nom_couleur):
     return m
 
 
-def materiau_couleurs_sommets():
-    """Matériau unique blanc × couleurs de sommets (déchets instanciés : 1 maillage, 1 matériau)."""
-    nom = 'dechet_couleurs'
+def materiau_couleurs_sommets(nom='dechet_couleurs'):
+    """Matériau unique blanc × couleurs de sommets (déchets instanciés, personnages nombreux)."""
     m = bpy.data.materials.get(nom)
     if m:
         return m
@@ -109,8 +108,9 @@ class Piece:
     l'attribut « Couleur » (déchets instanciés). Sinon : un matériau par couleur.
     """
 
-    def __init__(self, nom, couleurs_sommets=False):
+    def __init__(self, nom, couleurs_sommets=False, materiau_sommets='dechet_couleurs'):
         self.nom = nom
+        self.materiau_sommets = materiau_sommets
         self.bm = bmesh.new()
         self.couleurs_sommets = couleurs_sommets
         self.couleurs = []  # index de matériau → nom de couleur
@@ -271,7 +271,7 @@ class Piece:
         self.bm.to_mesh(maillage)
         self.bm.free()
         if self.couleurs_sommets:
-            maillage.materials.append(materiau_couleurs_sommets())
+            maillage.materials.append(materiau_couleurs_sommets(self.materiau_sommets))
             maillage.color_attributes.active_color = maillage.color_attributes['Couleur']
         else:
             for c in self.couleurs:
@@ -282,8 +282,14 @@ class Piece:
         (collection or bpy.context.scene.collection).objects.link(obj)
         if parent is not None:
             obj.parent = parent
-            # l'origine du parent est l'origine du modèle ; le pivot est en coordonnées du modèle
-            obj.location = vers_blender(pivot) - parent.location
+            # pivot en coordonnées du modèle : on retire la position (cumulée) des parents,
+            # qui ne sont jamais tournés au moment de la construction
+            position_parent = Vector((0, 0, 0))
+            p = parent
+            while p is not None:
+                position_parent += p.location
+                p = p.parent
+            obj.location = vers_blender(pivot) - position_parent
         else:
             obj.location = vers_blender(pivot)
         return obj
@@ -299,7 +305,9 @@ class Modele:
         bpy.context.scene.collection.children.link(self.collection)
         self.racine = None
         if racine:
-            self.racine = bpy.data.objects.new(id_modele, None)
+            # « racine », jamais l'identifiant : le jeu nomme déjà ainsi l'objet qu'il place,
+            # et une animation de la racine viserait alors cet objet (le modèle partirait à l'origine)
+            self.racine = bpy.data.objects.new('racine', None)
             self.racine.empty_display_size = 0.05
             self.collection.objects.link(self.racine)
         self.pieces = []
@@ -344,7 +352,8 @@ AXES = {'x': (0, 1), 'y': (2, 1), 'z': (1, -1)}
 POSITIONS = {'x': (0, 1), 'y': (2, 1), 'z': (1, -1)}
 
 
-def animer(obj, nom, cles, propriete='rotation', axe='x', ips=24, lineaire=False):
+def animer(obj, nom, cles, propriete='rotation', axe='x', ips=24, lineaire=False, maintien=True,
+           tous_canaux=False):
     """Ajoute l'animation `nom` (piste NLA du même nom) à obj.
     cles = [(temps en s, valeur)] ; rotation en radians ou déplacement en mètres, axe du jeu.
     Plusieurs objets peuvent porter une piste du même nom : l'export les réunit en un clip."""
@@ -357,7 +366,13 @@ def animer(obj, nom, cles, propriete='rotation', axe='x', ips=24, lineaire=False
     for t, v in cles:
         valeurs = getattr(obj, chemin)
         valeurs[canal] = depart + signe * v
-        obj.keyframe_insert(chemin, index=canal, frame=1 + t * ips)
+        if tous_canaux:
+            # tous les canaux de rotation et de position sont clés : à l'export, cette
+            # animation remplace entièrement les autres pistes de l'objet (pas de mélange)
+            obj.keyframe_insert('rotation_euler', frame=1 + t * ips)
+            obj.keyframe_insert('location', frame=1 + t * ips)
+        else:
+            obj.keyframe_insert(chemin, index=canal, frame=1 + t * ips)
     valeurs = getattr(obj, chemin)
     valeurs[canal] = depart
     if lineaire:
@@ -366,7 +381,11 @@ def animer(obj, nom, cles, propriete='rotation', axe='x', ips=24, lineaire=False
                 k.interpolation = 'LINEAR'
     piste = obj.animation_data.nla_tracks.new()
     piste.name = nom
-    piste.strips.new(nom, 1, action)
+    bande = piste.strips.new(nom, 1, action)
+    if not maintien:
+        # hors de sa plage, l'animation n'agit pas : le modèle exporté garde sa pose de repos
+        bande.extrapolation = 'NOTHING'
+    
     obj.animation_data.action = None
 
 
@@ -385,6 +404,7 @@ def exporter(modele):
     couche = bpy.context.view_layer.layer_collection.children[modele.collection.name]
     bpy.context.view_layer.active_layer_collection = couche
     chemin = os.path.join(DOSSIER_MODELES, f'{modele.id}.glb')
+    bpy.context.scene.frame_set(0)  # avant toute animation : pose de repos
     bpy.ops.export_scene.gltf(
         filepath=chemin,
         export_format='GLB',
@@ -404,7 +424,8 @@ def exporter(modele):
         export_animations=True,
         export_animation_mode='NLA_TRACKS',
         export_force_sampling=True,
-        export_optimize_animation_size=True,
+        export_optimize_animation_size=getattr(modele, 'optimiser_animations', True),
+        export_optimize_animation_keep_anim_object=not getattr(modele, 'optimiser_animations', True),
         export_skins=False,
         export_morph=False,
     )

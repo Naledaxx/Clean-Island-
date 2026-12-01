@@ -51,6 +51,10 @@ et sa licence. Règle du projet : uniquement des ressources **libres de droits**
 | `outil_crochet` | `assets/models/outil_crochet.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 | `outil_hotte` | `assets/models/outil_hotte.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 | `outil_epuisette` | `assets/models/outil_epuisette.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `benevole` | `assets/models/benevole.glb` (source : `source/blender/lot2_association.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `local_repos` | `assets/models/local_repos.glb` (source : `source/blender/lot2_association.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `poubelle_tri` | `assets/models/poubelle_tri.glb` (source : `source/blender/lot2_association.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `shop_village` | `assets/models/shop_village.glb` (source : `source/blender/lot2_association.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 
 Les modèles Blender sont ajoutés ici lot par lot (voir CLAUDE.md, conventions Blender, et
 `source/blender/README.md`). Aucun modèle extérieur n'est utilisé.

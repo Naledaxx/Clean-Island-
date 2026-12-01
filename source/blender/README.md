@@ -33,11 +33,12 @@ node source/blender/verifier_glb.mjs
 
 ## Retoucher un modèle à la main
 
-Ouvrir le `.blend` du lot : une collection par modèle, une racine (objet vide) nommée
-comme l'identifiant, à l'origine du manifeste. Les objets des modèles sont préfixés
+Ouvrir le `.blend` du lot : une collection par modèle, une racine (objet vide) `racine`
+à l'origine du manifeste (jamais nommée comme l'identifiant : le jeu donne déjà ce nom à
+l'objet qu'il place, et une animation de la racine le déplacerait). Les objets des modèles sont préfixés
 (`outil_pince:machoire_gauche`) car Blender impose des noms uniques ; dans le `.glb`,
 les noms sont sans préfixe. Après une retouche manuelle, exporter la collection seule
-(glTF binaire, +Y Up, animations en mode « NLA Tracks ») — mais attention, relancer
+(glTF binaire, +Y Up, animations : pistes NLA, une piste par animation, du même nom sur chaque pièce) — mais attention, relancer
 `construire.py` écrase le `.glb` avec la version du script.
 
 ## Règles suivies
