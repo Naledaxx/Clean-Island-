@@ -114,6 +114,7 @@ const boutique = creerBoutique({ envoyer, surFermeture: (reprendre) => fermerMen
 const retours = creerRetours({ audio, hud, particules, camera, qualite });
 const carte = creerCarte({ envoyer, surFermeture: (motif) => fermerMenu(motif === true) });
 const ecranSucces = creerSucces({ surFermeture: (reprendre) => fermerMenu(reprendre) });
+environnement.surEclair = () => retours.eclair(); // le tonnerre suit l'éclair
 hud.afficher(moteur.etat);
 inventaire.afficher(moteur.etat);
 joueur.facteurVitesse = facteurVitesse(moteur.etat);
@@ -358,7 +359,11 @@ function boucle(t) {
   hud.cible(Boolean(cible));
 
   particules.mettreAJour(dt);
-  retours.ambiance(joueur.position, joueur.actif);
+  // Sons d'ambiance (pluie, machines de l'île…) et musique de la saison.
+  const nivAuto = etat.iles[etat.ileActuelle].auto?.niveaux ?? {};
+  const machines = Object.entries(nivAuto).reduce((n, [id, k]) => n + (EQUILIBRAGE.automatisation[id]?.cadence && id !== 'benevoles' ? k : 0), 0);
+  retours.ambiance(joueur.position, joueur.actif, { pluie: environnement.pluie, machines: machines * 0.04, enMer: Boolean(etat.voyage) });
+  audio.musique(saison(etat)?.id);
   environnement.ambiance(meteo(etat)?.id, saison(etat)?.id);
   environnement.mettreAJour(dt, etat.voyage ? POS_TRAVERSEE : joueur.position);
   if (galerie?.actif) galerie.rendre(dt);

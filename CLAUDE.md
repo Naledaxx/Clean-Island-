@@ -233,6 +233,11 @@ Mise en œuvre (étape 9) :
     jamais de plantage. Tout son ajouté ou remplacé est noté dans CREDITS.md.
   - Les volumes (général, effets, ambiance, musique) sont des réglages du PC
     (localStorage), jamais dans la sauvegarde de partie.
+  - Étape 10 : effets (succès, événement, île secrète, coup double, tonnerre après
+    chaque éclair, corne du bateau), ambiances en boucle mixées selon la position, la
+    météo et l'automatisation de l'île (mer, vent, pluie, oiseaux, machines), et une
+    **musique par saison** en fondu enchaîné (`audio.musique(saison)`), toutes
+    composées par synthèse dans `tools/generer-sons.mjs`.
 - Retours visuels et sonores : `src/rendu/retours.js` (lecture seule de l'état). Leur
   quantité suit la qualité graphique.
 

@@ -348,6 +348,7 @@ export function creerEnvironnement(scene, renderer, qualite = 'moyenne') {
   const tmp = new THREE.Color();
   const blanc = c('#ffffff');
   let prochainEclair = 4;
+  let surEclair = null; // appelé à chaque éclair (le tonnerre suit)
   let eclair = 0;
   function majAmbiance(dt) {
     const m = AMBIANCES.meteo[cible.meteo] ?? AMBIANCES.meteo.soleil;
@@ -364,7 +365,7 @@ export function creerEnvironnement(scene, renderer, qualite = 'moyenne') {
     // Éclairs pendant les tempêtes : un bref flash de lumière.
     if (m.eclairs) {
       prochainEclair -= dt;
-      if (prochainEclair <= 0) { eclair = 1; prochainEclair = 5 + Math.random() * 9; }
+      if (prochainEclair <= 0) { eclair = 1; prochainEclair = 5 + Math.random() * 9; surEclair?.(); }
     }
     eclair = Math.max(0, eclair - dt * 5);
     const u = ciel.material.uniforms;
@@ -395,6 +396,7 @@ export function creerEnvironnement(scene, renderer, qualite = 'moyenne') {
       cible.meteo = idMeteo ?? 'soleil';
       cible.saison = idSaison ?? 'printemps';
     },
+    set surEclair(f) { surEclair = f; },
     /** Intensité de pluie affichée (0 = sec), pour les sons d'ambiance. */
     get pluie() { return actuel.pluie; },
     mettreAJour(dt, positionJoueur) {
