@@ -17,7 +17,7 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
   - 11 : `.exe` publié : release **v1.0.1** sur GitHub (installateur + portable), 01/12/2026.
 - **À faire** :
   - fusionner dans `main` la correction du workflow (une seule release par tag) avant la prochaine version ;
-  - modèles Blender (session séparée) : **lots 1 et 2 faits** (34 / 73 modèles), voir plus bas.
+  - modèles Blender (session séparée) : **lots 1 à 3 faits** (44 / 73 modèles), voir plus bas.
 
 ## Règles codées aujourd'hui
 - **Économie** :
@@ -85,8 +85,9 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
 ## Modèles Blender (session séparée)
 Sources dans `source/blender/` (scripts Python + `.blend`, « créé avec Claude et Blender »),
 palette dans `assets/models/PALETTE.md`, mode d'emploi dans `source/blender/README.md`.
-Branches `modeles-blender-lot1` (depuis `main`, validée) puis `modeles-blender-lot2`
-(depuis `modeles-blender-lot1`, en attente de validation). Aucune n'est encore fusionnée.
+Une branche par lot, chacune partant de la précédente : `modeles-blender-lot1` (depuis
+`main`), `-lot2`, `-lot3`. Lots 1 et 2 validés, lot 3 en attente. Aucune n'est fusionnée.
+Décision du 01/12/2026 : les modèles que le jeu n'utilise pas sont modélisés quand même.
 - **Lot 1 — fait (01/12/2026)** : 30 modèles finaux, 331 Ko de `.glb` au total.
   - 5 déchets du tapis : 20 à 36 triangles, 1 maillage, 1 matériau (couleurs de sommets).
     Le tapis garde ≈ 25 triangles par tas en moyenne, comme les formes provisoires.
@@ -101,9 +102,15 @@ Branches `modeles-blender-lot1` (depuis `main`, validée) puis `modeles-blender-
   - Correctif du lot 1 : la racine des modèles s'appelle `racine` (et non plus l'identifiant,
     déjà porté par l'objet que place le jeu) ; sinon les animations de la racine (râteau,
     pelle, bénévole assis…) envoyaient le modèle à l'origine du monde dans la galerie.
-- **Restent 39 modèles** :
-  - lot 3 (village, Île aux Mouettes) : `decor_palmier`, `decor_rocher`, `decor_cabane`,
-    `decor_quai`, `decor_parasol`, `decor_transat`, `shop_falaises`, `radar`, `coffre`, `bouee` ;
+- **Lot 3 — fait (01/12/2026)** : décors du village et de l'Île aux Mouettes (`decor_palmier`,
+  `decor_rocher`, `decor_cabane`, `decor_quai`, `decor_parasol`, `decor_transat`), kiosque des
+  Mouettes `shop_falaises` (cabane du pêcheur sur pilotis), `radar`, `coffre`, `bouee`.
+  - Palmier (228 triangles), rocher (80) et cabane (210) restent légers : ils sont instanciés
+    sur la Grande Île ; leur fusion par `geometrieInstanciable` a été vérifiée dans le jeu.
+  - Palmes à deux faces dans la géométrie (pas de matériau double face, perdu à la fusion).
+  - Animations pour la galerie : `vent` (palmier, parasol), `rotation` (radar),
+    `ouverture` (coffre), `flotter` (bouée).
+- **Restent 29 modèles** :
   - lot 4 : `aspirateur_plage`, `cribleuse`, `camion`, `bateau_collecteur`, `bateau_1` à `bateau_4`,
     `drone`, `robot`, `borne_recharge`, `centrale_solaire`, `usine_recyclage` ;
   - lot 5 (Grande Île) : `decor_falaise`, `decor_grue`, `decor_conteneur`, `decor_immeuble`,
@@ -117,7 +124,9 @@ Branches `modeles-blender-lot1` (depuis `main`, validée) puis `modeles-blender-
   - les bénévoles au repos se placent à 3,2 m côté terre du local (derrière la cabane),
     alors que le banc est devant, sous l'auvent ;
   - non utilisés par le jeu : `bateau_2`, `bateau_3`, `bateau_4` (le bateau n'a plus
-    d'améliorations), `coffre`, `bouee`, `mini_ile_banc`, `mini_ile_atoll`, `mini_ile_epave` ;
+    d'améliorations), `radar`, `coffre`, `bouee`, `mini_ile_banc`, `mini_ile_atoll`,
+    `mini_ile_epave` (modélisés quand même, décision du 01/12/2026) ;
+  - aucune animation des décors n'est jouée en jeu (seulement dans la galerie F3) ;
   - dans le navigateur (`npm run jouer`), aucun `.glb` n'est chargé et F3 n'existe pas :
     `window.plateforme` n'est défini que par Electron ;
   - la Grande Île n'a pas encore d'éléments modulaires (pans de falaise, quais, cabanes,

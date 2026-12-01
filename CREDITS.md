@@ -55,6 +55,16 @@ et sa licence. Règle du projet : uniquement des ressources **libres de droits**
 | `local_repos` | `assets/models/local_repos.glb` (source : `source/blender/lot2_association.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 | `poubelle_tri` | `assets/models/poubelle_tri.glb` (source : `source/blender/lot2_association.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 | `shop_village` | `assets/models/shop_village.glb` (source : `source/blender/lot2_association.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_palmier` | `assets/models/decor_palmier.glb` (source : `source/blender/lot3_decors.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_rocher` | `assets/models/decor_rocher.glb` (source : `source/blender/lot3_decors.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_cabane` | `assets/models/decor_cabane.glb` (source : `source/blender/lot3_decors.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_quai` | `assets/models/decor_quai.glb` (source : `source/blender/lot3_decors.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_parasol` | `assets/models/decor_parasol.glb` (source : `source/blender/lot3_decors.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_transat` | `assets/models/decor_transat.glb` (source : `source/blender/lot3_decors.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `shop_falaises` | `assets/models/shop_falaises.glb` (source : `source/blender/lot3_decors.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `radar` | `assets/models/radar.glb` (source : `source/blender/lot3_decors.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `coffre` | `assets/models/coffre.glb` (source : `source/blender/lot3_decors.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `bouee` | `assets/models/bouee.glb` (source : `source/blender/lot3_decors.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 
 Les modèles Blender sont ajoutés ici lot par lot (voir CLAUDE.md, conventions Blender, et
 `source/blender/README.md`). Aucun modèle extérieur n'est utilisé.

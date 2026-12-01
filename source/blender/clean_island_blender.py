@@ -259,7 +259,8 @@ class Piece:
         if not local:
             bmesh.ops.translate(self.bm, vec=-Vector(pivot), verts=self.bm.verts)
         bmesh.ops.transform(self.bm, matrix=JEU_VERS_BLENDER, verts=self.bm.verts)
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        if getattr(self, 'recalculer_normales', True):
+            bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
         maillage = bpy.data.meshes.new(self.nom)
         if self.couleurs_sommets:
             couche = self.bm.loops.layers.float_color.new('Couleur')

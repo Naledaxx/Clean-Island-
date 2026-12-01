@@ -713,11 +713,18 @@
       "orientation": "-Z",
       "animations": [],
       "couleurs": [
-        "#8d8f94",
+        "#6e4a2c",
         "#a9794a",
-        "#2f9a6e"
+        "#2b3a44",
+        "#7a4a2a",
+        "#8d8f94",
+        "#2f9a6e",
+        "#e8513f",
+        "#fbf8ef",
+        "#36b4d8"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 355
     },
     {
       "id": "shop_oceanique",
@@ -780,11 +787,26 @@
         "rotation"
       ],
       "couleurs": [
+        "#8d8f94",
+        "#a9a59c",
         "#c9ced3",
-        "#e8513f",
-        "#8d8f94"
+        "#2b3a44",
+        "#e8513f"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 116,
+      "piecesMobiles": [
+        {
+          "objet": "antenne",
+          "mouvement": "rotation",
+          "axe": "Y",
+          "pivot": [
+            0,
+            2.6,
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "coffre",
@@ -804,9 +826,23 @@
       ],
       "couleurs": [
         "#a9794a",
-        "#ffcf4a"
+        "#ffcf4a",
+        "#f3d9a4"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 160,
+      "piecesMobiles": [
+        {
+          "objet": "couvercle",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            0,
+            0.34,
+            0.24
+          ]
+        }
+      ]
     },
     {
       "id": "bouee",
@@ -826,9 +862,24 @@
       ],
       "couleurs": [
         "#e8513f",
-        "#fbf8ef"
+        "#fbf8ef",
+        "#2b3a44",
+        "#ffcf4a"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 144,
+      "piecesMobiles": [
+        {
+          "objet": "bouee",
+          "mouvement": "rotation",
+          "axe": "Z",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "dechet_bouteille",
@@ -956,10 +1007,25 @@
       ],
       "couleurs": [
         "#9c6b3f",
+        "#a9794a",
+        "#2b8f43",
         "#3fae4f",
-        "#2b8f43"
+        "#6e4a2c"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 228,
+      "piecesMobiles": [
+        {
+          "objet": "palmes",
+          "mouvement": "rotation",
+          "axe": "Z",
+          "pivot": [
+            0.6,
+            5.2,
+            0.0
+          ]
+        }
+      ]
     },
     {
       "id": "decor_rocher",
@@ -979,7 +1045,8 @@
         "#9c958a",
         "#77736c"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 80
     },
     {
       "id": "decor_cabane",
@@ -996,11 +1063,19 @@
       "orientation": "-Z",
       "animations": [],
       "couleurs": [
+        "#b9b2a4",
         "#f2dcb0",
         "#e0663f",
-        "#7a4a2a"
+        "#77736c",
+        "#7a4a2a",
+        "#ffcf4a",
+        "#36b4d8",
+        "#fbf8ef",
+        "#a9794a",
+        "#e8513f"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 210
     },
     {
       "id": "decor_quai",
@@ -1018,9 +1093,11 @@
       "animations": [],
       "couleurs": [
         "#a9794a",
-        "#6e4a2c"
+        "#6e4a2c",
+        "#2b3a44"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 312
     },
     {
       "id": "decor_falaise",
@@ -1060,11 +1137,25 @@
         "vent"
       ],
       "couleurs": [
+        "#a9794a",
+        "#e9c88a",
         "#ff8c42",
-        "#fbf8ef",
-        "#a9794a"
+        "#fbf8ef"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 64,
+      "piecesMobiles": [
+        {
+          "objet": "toile",
+          "mouvement": "rotation",
+          "axe": "Z",
+          "pivot": [
+            0,
+            2.2,
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "decor_transat",
@@ -1082,9 +1173,11 @@
       "animations": [],
       "couleurs": [
         "#a9794a",
-        "#3aa6d8"
+        "#3aa6d8",
+        "#fbf8ef"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 156
     },
     {
       "id": "decor_grue",
