@@ -1104,11 +1104,16 @@
       "orientation": "-Z",
       "animations": [],
       "couleurs": [
+        "#c9ced3",
+        "#8d8f94",
+        "#ffcf4a",
         "#fbf8ef",
+        "#ff8c42",
         "#3aa6d8",
-        "#ff8c42"
+        "#2b3a44"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 516
     },
     {
       "id": "shop_mini_ile",
@@ -1127,11 +1132,25 @@
         "lanterne"
       ],
       "couleurs": [
+        "#a9794a",
         "#7b5ea7",
         "#ffcf4a",
-        "#a9794a"
+        "#2b3a44"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 251,
+      "piecesMobiles": [
+        {
+          "objet": "lanterne",
+          "mouvement": "rotation",
+          "axe": "Z",
+          "pivot": [
+            -0.6,
+            1.93,
+            -0.9
+          ]
+        }
+      ]
     },
     {
       "id": "radar",
@@ -1623,11 +1642,29 @@
         "lumiere"
       ],
       "couleurs": [
+        "#b9b2a4",
         "#fbf8ef",
         "#e8513f",
+        "#7a4a2a",
+        "#145f94",
+        "#2b3a44",
+        "#36b4d8",
         "#ffcf4a"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 434,
+      "piecesMobiles": [
+        {
+          "objet": "lumiere",
+          "mouvement": "rotation",
+          "axe": "Y",
+          "pivot": [
+            0,
+            11.95,
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "decor_arbre_tropical",
@@ -1681,10 +1718,18 @@
       "animations": [],
       "couleurs": [
         "#f3d9a4",
-        "#3fae4f"
+        "#d4b07a",
+        "#9c6b3f",
+        "#a9794a",
+        "#2b8f43",
+        "#3fae4f",
+        "#fbf8ef",
+        "#ff8a8a",
+        "#9c958a"
       ],
-      "statut": "provisoire",
-      "note": "Hauteur totale, partie immergée comprise (~1,8 m sous l'eau)."
+      "statut": "final",
+      "note": "Hauteur totale, partie immergée comprise (~1,8 m sous l'eau).",
+      "polygonesReels": 308
     },
     {
       "id": "mini_ile_atoll",
@@ -1701,11 +1746,19 @@
       "orientation": "-Z",
       "animations": [],
       "couleurs": [
-        "#9c958a",
+        "#f3d9a4",
+        "#d4b07a",
         "#5fd6cf",
-        "#f3d9a4"
+        "#c7ad78",
+        "#77736c",
+        "#9c958a",
+        "#9c6b3f",
+        "#a9794a",
+        "#2b8f43",
+        "#3fae4f"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 628
     },
     {
       "id": "mini_ile_epave",
@@ -1722,12 +1775,16 @@
       "orientation": "-Z",
       "animations": [],
       "couleurs": [
-        "#6e4a2c",
+        "#77736c",
         "#9c958a",
-        "#2f9a6e"
+        "#d4b07a",
+        "#2f9a6e",
+        "#6e4a2c",
+        "#a9794a"
       ],
-      "statut": "provisoire",
-      "note": "Coque inclinée sur le récif ; hauteur totale, partie immergée comprise."
+      "statut": "final",
+      "note": "Coque inclinée sur le récif ; hauteur totale, partie immergée comprise.",
+      "polygonesReels": 544
     },
     {
       "id": "outil_tamis",
@@ -2480,10 +2537,25 @@
         "respirer"
       ],
       "couleurs": [
-        "#2f6b3a",
-        "#3fae6a"
+        "#2c6e37",
+        "#3f8f45",
+        "#2f9a6e",
+        "#2b3a44"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 194,
+      "piecesMobiles": [
+        {
+          "objet": "carapace",
+          "mouvement": "echelle",
+          "axe": "XYZ",
+          "pivot": [
+            0,
+            0.1,
+            0
+          ]
+        }
+      ]
     }
   ]
 }

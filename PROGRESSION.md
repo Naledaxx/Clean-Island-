@@ -17,7 +17,7 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
   - 11 : `.exe` publié : release **v1.0.1** sur GitHub (installateur + portable), 01/12/2026.
 - **À faire** :
   - fusionner dans `main` la correction du workflow (une seule release par tag) avant la prochaine version ;
-  - modèles Blender (session séparée) : **lots 1 à 5 faits** (66 / 73 modèles), voir plus bas.
+  - modèles Blender (session séparée) : **lots 1 à 6 faits : les 73 modèles du manifeste sont finaux**, voir plus bas.
 
 ## Règles codées aujourd'hui
 - **Économie** :
@@ -86,7 +86,7 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
 Sources dans `source/blender/` (scripts Python + `.blend`, « créé avec Claude et Blender »),
 palette dans `assets/models/PALETTE.md`, mode d'emploi dans `source/blender/README.md`.
 Une branche par lot, chacune partant de la précédente : `modeles-blender-lot1` (depuis
-`main`), `-lot2`, `-lot3`, `-lot4`, `-lot5`. Lots 1 à 4 validés, lot 5 en attente. Aucune n'est fusionnée.
+`main`), `-lot2` … `-lot6`. Lots 1 à 5 validés, lot 6 en attente. Aucune n'est fusionnée.
 Décision du 01/12/2026 : les modèles que le jeu n'utilise pas sont modélisés quand même.
 - **Lot 1 — fait (01/12/2026)** : 30 modèles finaux, 331 Ko de `.glb` au total.
   - 5 déchets du tapis : 20 à 36 triangles, 1 maillage, 1 matériau (couleurs de sommets).
@@ -127,9 +127,12 @@ Décision du 01/12/2026 : les modèles que le jeu n'utilise pas sont modélisés
     bénévoles, machines, palmiers, arbres, immeubles) ; fusion d'instanciation vérifiée.
   - Les modèles posés en série ont une seule couleur pour tous les exemplaires (ex. tous les
     conteneurs sont rouges) : varier les couleurs demanderait du code (couleur par instance).
-- **Restent 7 modèles** :
-  - lot 6 (îles secrètes) : `decor_tortue`, `decor_phare`, `shop_mini_ile`, `shop_oceanique`,
-    `mini_ile_banc`, `mini_ile_atoll`, `mini_ile_epave` ;
+- **Lot 6 — fait (01/12/2026)** : îles secrètes — `decor_tortue` (instanciée), `decor_phare`
+  (optique tournante), `shop_mini_ile` (tente du marchand, lanterne qui se balance),
+  `shop_oceanique` (station de recherche), et les mini-îles `mini_ile_banc`, `mini_ile_atoll`,
+  `mini_ile_epave` (non utilisées en jeu, modélisées quand même). Vérifié en jeu sur les trois
+  îles secrètes avec des sauvegardes de test.
+- **Reste** :
   - lot 7 : avatar de joueur — **absent du manifeste** (à ajouter avant ce lot).
 - **Constats à trancher** (code non modifié par la session Blender) :
   - les outils ne sont affichés nulle part en jeu (seulement dans la galerie F3) ;

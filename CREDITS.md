@@ -20,7 +20,6 @@ et sa licence. Règle du projet : uniquement des ressources **libres de droits**
 
 | Identifiant | Fichier | Auteur / source | Licence | Statut |
 |---|---|---|---|---|
-| tous les autres | — | Formes provisoires générées par le code (`src/rendu/modeles/formesProvisoires.js`) | Propriété du projet | provisoire |
 | `outil_mains` | `assets/models/outil_mains.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 | `outil_pince` | `assets/models/outil_pince.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 | `outil_gants` | `assets/models/outil_gants.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
@@ -87,6 +86,13 @@ et sa licence. Règle du projet : uniquement des ressources **libres de droits**
 | `decor_arbre_tropical` | `assets/models/decor_arbre_tropical.glb` (source : `source/blender/lot5_grande_ile.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 | `shop_port` | `assets/models/shop_port.glb` (source : `source/blender/lot5_grande_ile.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 | `shop_touristique` | `assets/models/shop_touristique.glb` (source : `source/blender/lot5_grande_ile.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_tortue` | `assets/models/decor_tortue.glb` (source : `source/blender/lot6_iles_secretes.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_phare` | `assets/models/decor_phare.glb` (source : `source/blender/lot6_iles_secretes.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `shop_mini_ile` | `assets/models/shop_mini_ile.glb` (source : `source/blender/lot6_iles_secretes.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `shop_oceanique` | `assets/models/shop_oceanique.glb` (source : `source/blender/lot6_iles_secretes.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `mini_ile_banc` | `assets/models/mini_ile_banc.glb` (source : `source/blender/lot6_iles_secretes.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `mini_ile_atoll` | `assets/models/mini_ile_atoll.glb` (source : `source/blender/lot6_iles_secretes.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `mini_ile_epave` | `assets/models/mini_ile_epave.glb` (source : `source/blender/lot6_iles_secretes.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 
 Les modèles Blender sont ajoutés ici lot par lot (voir CLAUDE.md, conventions Blender, et
 `source/blender/README.md`). Aucun modèle extérieur n'est utilisé.

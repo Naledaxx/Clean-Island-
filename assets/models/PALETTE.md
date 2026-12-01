@@ -169,3 +169,5 @@ remplacés par la couleur de la palette la plus proche (fiches mises à jour) :
 | `centrale_solaire` (cellules) | `#2b5c8a` | `oceanProfond` `#145f94` |
 | `decor_arbre_tropical` (tronc) | `#7a5232` | `porte` `#7a4a2a` |
 | `decor_oyat` (brins) | `#b9c27a` | `herbeClaire` `#a5d86b` |
+| `decor_tortue` (carapace) | `#2f6b3a` | `foretSombre` `#2c6e37` |
+| `decor_tortue` (tête, nageoires) | `#3fae6a` | `dechetFilet` `#2f9a6e` |
