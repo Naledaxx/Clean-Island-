@@ -3,8 +3,9 @@
 
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { creerAutomatisation } from './automatisation.js';
+import { effetsEquipement } from './equipement.js';
 
-export const VERSION_ETAT = 4; // 2 : déchets portés par objet ; 3 : automatisation par île ; 4 : voyage
+export const VERSION_ETAT = 5; // 2 : déchets portés par objet ; 3 : automatisation par île ; 4 : voyage ; 5 : équipement
 
 export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineInitiale) {
   const iles = {};
@@ -28,6 +29,7 @@ export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineI
     inventaire: [{ outil: 'mains', niveau: 1, charge: 0 }],
     emplacementActif: 0,
     valorisations: [], // identifiants des paliers achetés
+    equipements: [], // équipement du joueur et améliorations de l'association achetés
     recharge: 0, // secondes restantes avant la prochaine action manuelle
     rechargeMax: 0, // durée totale de la recharge en cours (pour la barre)
     stats: { actionsManuelles: 0, ramasseManuel: 0, capsulesDepensees: 0, achats: 0, vendus: 0, capsulesGagnees: 0 },
@@ -64,6 +66,22 @@ export function statsOutil(objet, donnees = EQUILIBRAGE, niveau = objet?.niveau)
   };
 }
 
+/**
+ * Statistiques d'un objet avec l'équipement du joueur (capacité, recharge, portée).
+ * Sans `etat`, identiques à statsOutil.
+ */
+export function statsEffectives(etat, objet, donnees = EQUILIBRAGE, niveau = objet?.niveau) {
+  const s = statsOutil(objet, donnees, niveau);
+  if (!s || !etat) return s;
+  const e = effetsEquipement(etat, donnees);
+  return {
+    ...s,
+    capacite: Math.round(s.capacite * (1 + e.capacite)),
+    recharge: s.recharge * e.recharge,
+    portee: s.portee + e.portee,
+  };
+}
+
 /** Produit des multiplicateurs de Valorisation achetés : le gain par déchet. */
 export function multiplicateurGain(etat, donnees = EQUILIBRAGE) {
   let m = 1;
@@ -81,6 +99,22 @@ export function bonusZone(inventaire, zone, donnees = EQUILIBRAGE) {
   return b;
 }
 
+/** Bonus total de quantité sur une zone : objets de l'inventaire + équipement et association. */
+export function bonusRamassage(etat, zone, donnees = EQUILIBRAGE) {
+  const q = effetsEquipement(etat, donnees).quantite;
+  return bonusZone(etat.inventaire, zone, donnees) + (q[zone] ?? 0) + (q.partout ?? 0);
+}
+
+/** Chance qu'une action manuelle ramasse le double (association). */
+export function chanceDouble(etat, donnees = EQUILIBRAGE) {
+  return Math.min(1, effetsEquipement(etat, donnees).double);
+}
+
+/** Vitesse de marche relative (1 = normale), avec l'équipement. */
+export function facteurVitesse(etat, donnees = EQUILIBRAGE) {
+  return 1 + effetsEquipement(etat, donnees).vitesse;
+}
+
 /** Quantité moyenne ramassée par seconde avec un outil, bonus passifs compris. */
 export function debitMoyen(stats, bonus = 0) {
   if (!stats) return 0;
@@ -91,20 +125,23 @@ export function boutiqueIle(ile, donnees = EQUILIBRAGE) {
   return donnees.boutiques[ile] ?? null;
 }
 
-/** Prochain palier de valorisation (dans l'ordre), ou null si tout est acheté. */
-export function prochaineValorisation(etat, donnees = EQUILIBRAGE) {
-  return donnees.valorisations.find((v) => !etat.valorisations.includes(v.id)) ?? null;
+/**
+ * Prochain palier de valorisation vendu sur une île (dans l'ordre de cette île), ou null.
+ * L'ordre ne vaut qu'à l'intérieur d'une île : un palier oublié ailleurs ne bloque rien.
+ */
+export function prochaineValorisation(etat, donnees = EQUILIBRAGE, ile = etat.ileActuelle) {
+  return donnees.valorisations.find((v) => v.ile === ile && !etat.valorisations.includes(v.id)) ?? null;
 }
 
-/** Nombre de déchets qu'un objet peut porter (à son niveau). */
-export function capaciteObjet(objet, donnees = EQUILIBRAGE) {
-  return statsOutil(objet, donnees)?.capacite ?? 0;
+/** Nombre de déchets qu'un objet peut porter (à son niveau, avec l'équipement si `etat` est donné). */
+export function capaciteObjet(objet, donnees = EQUILIBRAGE, etat = null) {
+  return statsEffectives(etat, objet, donnees)?.capacite ?? 0;
 }
 
 /** Place libre dans un objet avant qu'il soit plein. */
-export function placeRestante(objet, donnees = EQUILIBRAGE) {
+export function placeRestante(objet, donnees = EQUILIBRAGE, etat = null) {
   if (!objet) return 0;
-  return Math.max(0, capaciteObjet(objet, donnees) - (objet.charge ?? 0));
+  return Math.max(0, capaciteObjet(objet, donnees, etat) - (objet.charge ?? 0));
 }
 
 /** Total des déchets portés par tous les objets de l'inventaire (à vendre). */

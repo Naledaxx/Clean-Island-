@@ -1160,6 +1160,269 @@
       "statut": "provisoire"
     },
     {
+      "id": "outil_pelle",
+      "categorie": "outil",
+      "nom": "Pelle de plage",
+      "description": "Pelle à manche en bois et large lame métallique.",
+      "taille": {
+        "largeur": 0.24,
+        "hauteur": 0.05,
+        "profondeur": 1.2
+      },
+      "origine": "poignée",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [
+        "pelleter"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_pique",
+      "categorie": "outil",
+      "nom": "Pique-déchets",
+      "description": "Long bâton en bois terminé par une pointe métallique.",
+      "taille": {
+        "largeur": 0.03,
+        "hauteur": 0.13,
+        "profondeur": 1.07
+      },
+      "origine": "poignée",
+      "budgetPolygones": 120,
+      "orientation": "-Z",
+      "animations": [
+        "piquer"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_seau",
+      "categorie": "outil",
+      "nom": "Seau de plage",
+      "description": "Grand seau bleu en plastique avec une anse métallique.",
+      "taille": {
+        "largeur": 0.3,
+        "hauteur": 0.28,
+        "profondeur": 0.32
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#2f7fd1",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_telescopique",
+      "categorie": "outil",
+      "nom": "Pince télescopique",
+      "description": "Pince en métal à deux segments emboîtés, mâchoires jaunes.",
+      "taille": {
+        "largeur": 0.06,
+        "hauteur": 0.07,
+        "profondeur": 1.42
+      },
+      "origine": "poignée",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [
+        "attraper"
+      ],
+      "couleurs": [
+        "#c9ced3",
+        "#ffcf4a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_pince_double",
+      "categorie": "outil",
+      "nom": "Pince double",
+      "description": "Deux manches en bois parallèles reliés par une double mâchoire.",
+      "taille": {
+        "largeur": 0.22,
+        "hauteur": 0.07,
+        "profondeur": 1
+      },
+      "origine": "poignée",
+      "budgetPolygones": 250,
+      "orientation": "-Z",
+      "animations": [
+        "attraper"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_brouette",
+      "categorie": "outil",
+      "nom": "Brouette",
+      "description": "Brouette verte à une roue avec deux brancards en bois.",
+      "taille": {
+        "largeur": 0.6,
+        "hauteur": 0.57,
+        "profondeur": 1.63
+      },
+      "origine": "au sol, roue à l'avant",
+      "budgetPolygones": 500,
+      "orientation": "-Z",
+      "animations": [
+        "rouler"
+      ],
+      "couleurs": [
+        "#3fae6a",
+        "#2b3a44",
+        "#a9794a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_crible",
+      "categorie": "outil",
+      "nom": "Crible à main",
+      "description": "Cadre en bois rectangulaire avec une grille métallique.",
+      "taille": {
+        "largeur": 0.7,
+        "hauteur": 0.06,
+        "profondeur": 0.5
+      },
+      "origine": "poignée",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [
+        "secouer"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_pince_pro",
+      "categorie": "outil",
+      "nom": "Pince de compétition",
+      "description": "Pince légère orange au manche fin, mâchoires en métal.",
+      "taille": {
+        "largeur": 0.07,
+        "hauteur": 0.05,
+        "profondeur": 1.17
+      },
+      "origine": "poignée",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [
+        "attraper"
+      ],
+      "couleurs": [
+        "#ff8c42",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_chariot",
+      "categorie": "outil",
+      "nom": "Chariot de plage",
+      "description": "Chariot bleu à grosses roues et poignée de poussée.",
+      "taille": {
+        "largeur": 1.14,
+        "hauteur": 0.7,
+        "profondeur": 1.07
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 600,
+      "orientation": "-Z",
+      "animations": [
+        "rouler"
+      ],
+      "couleurs": [
+        "#2f7fd1",
+        "#2b3a44",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_crochet",
+      "categorie": "outil",
+      "nom": "Crochet à galets",
+      "description": "Manche en bois terminé par un crochet métallique arrondi.",
+      "taille": {
+        "largeur": 0.14,
+        "hauteur": 0.09,
+        "profondeur": 0.92
+      },
+      "origine": "poignée",
+      "budgetPolygones": 150,
+      "orientation": "-Z",
+      "animations": [
+        "fouiller"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_hotte",
+      "categorie": "outil",
+      "nom": "Hotte de pêcheur",
+      "description": "Hotte en osier tressé avec deux bretelles en bois.",
+      "taille": {
+        "largeur": 0.42,
+        "hauteur": 0.6,
+        "profondeur": 0.44
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [],
+      "couleurs": [
+        "#a9794a",
+        "#6b4a2b"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_epuisette",
+      "categorie": "outil",
+      "nom": "Épuisette des marais",
+      "description": "Épuisette à long manche, cerceau métallique et poche turquoise.",
+      "taille": {
+        "largeur": 0.43,
+        "hauteur": 0.27,
+        "profondeur": 1.51
+      },
+      "origine": "poignée",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [
+        "repecher"
+      ],
+      "couleurs": [
+        "#a9794a",
+        "#c9ced3",
+        "#3fb7c4"
+      ],
+      "statut": "provisoire"
+    },
+    {
       "id": "borne_recharge",
       "categorie": "automatisation",
       "nom": "Borne de recharge",

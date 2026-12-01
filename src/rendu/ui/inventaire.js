@@ -2,11 +2,23 @@
 // de l'objet actif. Lit l'état ; les changements passent par `envoyer`.
 
 import { EQUILIBRAGE } from '../../donnees/equilibrage.js';
-import { statsOutil, bonusZone, placeRestante } from '../../logique/etat.js';
+import { statsEffectives, bonusRamassage, placeRestante } from '../../logique/etat.js';
 import { formaterDecimal } from '../../logique/format.js';
 import { icone } from './icones.js';
 
-const NOMS_ZONES = { sable: 'sable', dune: 'dunes', rochers: 'rochers', partout: 'partout' };
+// Nom affiché d'une zone (toutes les îles), en minuscules : « sable », « galets »…
+const NOMS_ZONES = Object.fromEntries(Object.values(EQUILIBRAGE.iles)
+  .flatMap((ile) => Object.entries(ile.zones).map(([id, z]) => [id, z.nom.toLowerCase()])));
+
+/** Nom d'une zone pour les textes (« partout » compris). */
+export function nomZone(zone) {
+  return zone === 'partout' ? 'partout' : (NOMS_ZONES[zone] ?? zone);
+}
+
+/** Libellé d'un style d'outil. */
+export const STYLES_OUTILS = {
+  volume: 'Gros volume', rapide: 'Rapide', porteur: 'Grande capacité', specialiste: 'Spécialiste', equilibre: 'Polyvalent',
+};
 
 export function texteFourchette(s) {
   return s.min === s.max ? `${s.min}` : `${s.min}–${s.max}`;
@@ -14,8 +26,7 @@ export function texteFourchette(s) {
 
 export function textePassif(passif) {
   if (!passif) return '';
-  const ou = passif.zone === 'partout' ? 'partout'
-    : `sur ${passif.zone === 'dune' ? 'les dunes' : passif.zone === 'rochers' ? 'les rochers' : 'le sable'}`;
+  const ou = passif.zone === 'partout' ? 'partout' : `sur ${nomZone(passif.zone)}`;
   return `+${Math.round(passif.bonus * 100)} % ${ou}`;
 }
 
@@ -28,17 +39,17 @@ export function infobulleObjet(s) {
 }
 
 /** Remplit un emplacement (aussi utilisé par la fenêtre de remplacement). */
-export function remplirEmplacement(div, objet, index) {
+export function remplirEmplacement(div, objet, index, etat = null) {
   div.className = 'emplacement' + (objet ? '' : ' vide');
   if (!objet) {
     div.removeAttribute('data-infobulle');
     div.innerHTML = `<span class="touche">${index + 1}</span>`;
     return;
   }
-  const s = { ...statsOutil(objet), chargeActuelle: objet.charge ?? 0 };
+  const s = { ...statsEffectives(etat, objet), chargeActuelle: objet.charge ?? 0 };
   div.dataset.infobulle = infobulleObjet(s);
   const max = s.niveau === s.niveauMax;
-  const plein = placeRestante(objet) <= 0;
+  const plein = placeRestante(objet, EQUILIBRAGE, etat) <= 0;
   div.classList.toggle('plein', plein);
   div.innerHTML = `
     <span class="touche">${index + 1}</span>
@@ -61,21 +72,21 @@ export function creerInventaire({ envoyer }) {
 
   return {
     afficher(etat) {
-      const sig = JSON.stringify([etat.inventaire, etat.emplacementActif]);
+      const sig = JSON.stringify([etat.inventaire, etat.emplacementActif, etat.equipements, etat.ileActuelle]);
       if (sig === signature) return;
       signature = sig;
       cases.forEach((div, i) => {
-        remplirEmplacement(div, etat.inventaire[i], i);
+        remplirEmplacement(div, etat.inventaire[i], i, etat);
         div.classList.toggle('actif', i === etat.emplacementActif);
       });
       const objet = etat.inventaire[etat.emplacementActif];
-      const s = statsOutil(objet);
+      const s = statsEffectives(etat, objet);
       if (!s) { detail.textContent = ''; return; }
-      const plein = placeRestante(objet) <= 0;
-      const bonus = ['sable', 'dune', 'rochers']
-        .map((z) => [z, bonusZone(etat.inventaire, z)])
+      const plein = placeRestante(objet, EQUILIBRAGE, etat) <= 0;
+      const bonus = Object.keys(EQUILIBRAGE.iles[etat.ileActuelle]?.zones ?? {})
+        .map((z) => [z, bonusRamassage(etat, z)])
         .filter(([, b]) => b > 0)
-        .map(([z, b]) => `+${Math.round(b * 100)} % ${NOMS_ZONES[z]}`);
+        .map(([z, b]) => `+${Math.round(b * 100)} % ${nomZone(z)}`);
       detail.innerHTML = `<b>${s.nom}</b> · <span class="charge${plein ? ' plein' : ''}">${objet.charge ?? 0}/${s.capacite} portés${plein ? ' — plein, vends au kiosque (B)' : ''}</span> · ` +
         `${texteFourchette(s)} / action · ` +
         `recharge ${formaterDecimal(s.recharge)} s · portée ${formaterDecimal(s.portee, 1)} m` +

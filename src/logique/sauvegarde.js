@@ -2,6 +2,7 @@
 // mise à niveau des anciennes versions. Fonctions pures : aucun accès au
 // disque ici (c'est le rôle d'Electron ou du navigateur, dans le rendu).
 
+import { cumulerEffets } from './equipement.js';
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { creerEtatInitial, VERSION_ETAT } from './etat.js';
 import { creerAutomatisation } from './automatisation.js';
@@ -49,6 +50,8 @@ export function completer(brut, donnees = EQUILIBRAGE) {
   e.stats = { ...base.stats };
   for (const [k, v] of Object.entries(brut.stats ?? {})) if (k in base.stats) e.stats[k] = nombre(v, 0);
   e.valorisations = (brut.valorisations ?? []).filter((id) => donnees.valorisations.some((v) => v.id === id));
+  e.equipements = [...new Set(Array.isArray(brut.equipements) ? brut.equipements : [])]
+    .filter((id) => typeof id === 'string' && donnees.equipements?.[id]);
   e.dernierRamassage = null;
   e.derniereVente = null;
   e.dernierRattrapage = null;
@@ -92,14 +95,15 @@ export function completer(brut, donnees = EQUILIBRAGE) {
     e.iles[e.ileActuelle].decouverte = true;
   }
 
-  // Inventaire : outils connus, niveaux et charges bornés, 5 emplacements maximum.
+  // Inventaire : outils connus, niveaux et charges bornés (capacité avec l'équipement), 5 emplacements maximum.
+  const bonusCapacite = 1 + cumulerEffets(e.equipements, donnees).capacite;
   const inv = (Array.isArray(brut.inventaire) ? brut.inventaire : [])
     .filter((o) => o && donnees.outils[o.outil])
     .slice(0, donnees.emplacementsInventaire)
     .map((o) => {
       const niveaux = donnees.outils[o.outil].niveaux;
       const niveau = Math.min(niveaux.length, Math.max(1, Math.floor(nombre(o.niveau, 1))));
-      return { outil: o.outil, niveau, charge: Math.min(niveaux[niveau - 1].capacite, Math.floor(nombre(o.charge, 0))) };
+      return { outil: o.outil, niveau, charge: Math.min(Math.round(niveaux[niveau - 1].capacite * bonusCapacite), Math.floor(nombre(o.charge, 0))) };
     });
   e.inventaire = inv.length ? inv : base.inventaire;
   e.emplacementActif = Math.min(e.inventaire.length - 1, Math.floor(nombre(brut.emplacementActif, 0)));

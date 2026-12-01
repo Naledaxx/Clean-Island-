@@ -27,6 +27,47 @@ const DESSINS = {
   contrat_usine: `<path d="M6 2.5h9l4 4v15H6z" ${A}/><path d="M6 2.5h9l4 4v15H6zM15 2.5v4h4M9 9h6M9 12.5h7"/><circle cx="12.5" cy="17" r="2.2"/><path d="M11 19l-1 2.5M14 19l1 2.5"/>`,
   label_ecologique: `<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15z" ${A}/><path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15zM5 19l8-8"/>`,
 
+  // ---- Nouveaux outils, valorisation, équipement et association ----
+  pelle: `<path d="M8 13h8l-1 6a3 3 0 0 1-6 0z" ${A}/><path d="M12 2v11M10 2h4M8 13h8l-1 6a3 3 0 0 1-6 0z"/>`,
+  pique: `<rect x="9" y="11" width="6" height="3.5" rx="1" ${A}/><path d="M12 2v15M10 2h4M12 17l-1.5 5h3zM9 11h6v3.5H9z"/>`,
+  seau: `<path d="M5 9h14l-2 12H7z" ${A}/><path d="M5 9h14l-2 12H7zM5 9c0-5 14-5 14 0M8 13h8"/>`,
+  telescopique: `<rect x="11" y="16.5" width="5" height="5" rx="1.5" ${A}/><path d="M4 3l9 14M8 2l7 15M5.5 7l3-1.2M8.5 12l3-1.2"/><rect x="11" y="16.5" width="5" height="5" rx="1.5"/>`,
+  pince_double: `<rect x="7" y="15" width="10" height="6" rx="1.5" ${A}/><path d="M3 3l6 12M7 2l3 13M14 2l3 13M21 3l-6 12"/><rect x="7" y="15" width="10" height="6" rx="1.5"/>`,
+  brouette: `<path d="M2 8h14l-2 7H5z" ${A}/><path d="M2 8h14l-2 7H5zM16 10l3 5M7 15l-1 5M12 15l1 5"/><circle cx="19" cy="17.5" r="2.5"/>`,
+  crible: `<rect x="3" y="4" width="18" height="12" rx="1.5" ${A}/><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 8h18M3 12h18M8 4v12M12 4v12M16 4v12M8 19v1M12 19v2M16 19v1"/>`,
+  pince_pro: `<rect x="9" y="15.5" width="5" height="6" rx="1.5" ${A}/><path d="M4 3l7 13M8 2l5 14"/><rect x="9" y="15.5" width="5" height="6" rx="1.5"/><path d="M19 2l-2.5 4.5h3L17 11"/>`,
+  chariot: `<rect x="3" y="5" width="15" height="10" rx="1.5" ${A}/><rect x="3" y="5" width="15" height="10" rx="1.5"/><path d="M18 8h3M7 9v2M11 9v2M15 9v2"/><circle cx="7" cy="18.5" r="2.5"/><circle cx="15" cy="18.5" r="2.5"/>`,
+  crochet: `<ellipse cx="17" cy="18" rx="4" ry="2.8" ${A}/><path d="M9 2v11a4 4 0 0 1-8 0v-1.5M1 11.5l2 1"/><ellipse cx="17" cy="18" rx="4" ry="2.8"/><path d="M12 21.5h1.5"/>`,
+  hotte: `<path d="M6 5h12l-1.5 16h-9z" ${A}/><path d="M6 5h12l-1.5 16h-9zM6.5 10h11M7 15h10M9 5V2.5M15 5V2.5"/>`,
+  epuisette: `<circle cx="15" cy="8" r="6" ${A}/><circle cx="15" cy="8" r="6"/><path d="M11 6l8 4M11 10l6-7M11.5 12.5L4 20M2 21c1.5-1 3-1 4.5 0s3 1 4.5 0"/>`,
+  consigne: `<rect x="7" y="4" width="10" height="17" rx="2" ${A}/><rect x="7" y="4" width="10" height="17" rx="2"/><path d="M7 8h10M9 2.5h6M9.5 14l2 2 3.5-4"/>`,
+  atelier_upcycling: `<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.2 16L19 3M15.8 16L5 3"/>`,
+  marche_artisans: `<path d="M3 9l2-5h14l2 5z" ${A}/><path d="M3 9l2-5h14l2 5zM3 9a2.2 2.2 0 0 0 4.5 0 2.2 2.2 0 0 0 4.5 0 2.2 2.2 0 0 0 4.5 0 2.2 2.2 0 0 0 4.5 0M5 11v10M19 11v10M3 21h18M9 21v-5h6v5"/>`,
+  reparation_filets: `<path d="M4 4h16v16H4z" ${A}/><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/><path d="M17 17l5 5"/>`,
+  cooperative: `<path d="M2 11l4-4 5 2 5-2 6 4-6 6-4-3-4 3z" ${A}/><path d="M2 11l4-4 5 2 5-2 6 4M8 15l3 3M11 13l3 3M14 12l2.5 2.5M2 11l6 6"/>`,
+  casquette: `<path d="M4 15a8 8 0 0 1 16 0z" ${A}/><path d="M4 15a8 8 0 0 1 16 0zM4 15h18M12 7V5.5"/>`,
+  sac_a_dos: `<rect x="5" y="6" width="14" height="15" rx="3" ${A}/><rect x="5" y="6" width="14" height="15" rx="3"/><path d="M9 6V4.5a3 3 0 0 1 6 0V6M8.5 13h7v4h-7z"/>`,
+  sac_rando: `<rect x="5" y="4" width="14" height="17" rx="3" ${A}/><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M5 9h14M9 13h6M12 4V2M3 12v6M21 12v6"/>`,
+  chaussure: `<path d="M3 17v-6l5-1 2 2 5 1 4 1a2 2 0 0 1 2 2v1z" ${A}/><path d="M3 17v-6l5-1 2 2 5 1 4 1a2 2 0 0 1 2 2v1zM3 20h18M10 12l1-2.5M13 13l1-2.5"/>`,
+  gourde: `<path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3z" ${A}/><path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3zM7 12h10"/>`,
+  lunettes: `<circle cx="7" cy="13" r="4" ${A}/><circle cx="17" cy="13" r="4" ${A}/><circle cx="7" cy="13" r="4"/><circle cx="17" cy="13" r="4"/><path d="M11 13h2M3 13l-1-4M21 13l1-4"/>`,
+  velo: `<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-7h6l2 7M10 9l3 7M8.5 6h3M15 6l1 3"/>`,
+  chrono: `<circle cx="12" cy="13" r="7.5" ${A}/><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l3 2M10 2h4M12 2v3.5"/>`,
+  cire: `<path d="M8 3h8l4 6-3 2v10H7V11L4 9z" ${A}/><path d="M8 3h8l4 6-3 2v10H7V11L4 9zM12 6v15M10 3a2 2 0 0 0 4 0"/>`,
+  gilet: `<path d="M8 3l4 4 4-4 3 3v15H5V6z" ${A}/><path d="M8 3l4 4 4-4 3 3v15H5V6zM12 7v14M7 12h3M14 12h3M7 16h3M14 16h3"/>`,
+  jumelles: `<circle cx="7" cy="16" r="4" ${A}/><circle cx="17" cy="16" r="4" ${A}/><circle cx="7" cy="16" r="4"/><circle cx="17" cy="16" r="4"/><path d="M4.5 13l1-8h3l1 7M14.5 12l1-7h3l1 8M10 10h4"/>`,
+  panneau_asso: `<rect x="3" y="4" width="18" height="10" rx="1.5" ${A}/><rect x="3" y="4" width="18" height="10" rx="1.5"/><path d="M8 14v7M16 14v7M7 8h10M7 11h6"/>`,
+  tshirts: `<path d="M8 3L3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z" ${A}/><path d="M8 3L3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>`,
+  fete: `<path d="M5 6.3l1.5 5 1.6-4.4M11 7.2l1 5 1-5M16 6.8l1.6 4.4 1.4-5" ${A}/><path d="M2 5c6 3 14 3 20 0M5 6.3l1.5 5 1.6-4.4M11 7.2l1 5 1-5M16 6.8l1.6 4.4 1.4-5M2 20c3-2 7-2 10 0s7 2 10 0"/>`,
+  ganivelles: `<path d="M5 6v13M9 5v14M13 6v13M17 5v14M3 10h18M3 15h18M2 21c3-2 7-2 10 0s7 2 10 0"/>`,
+  club_plongee: `<path d="M3 8h18v5a3 3 0 0 1-3 3h-2.5l-2-2h-3l-2 2H6a3 3 0 0 1-3-3z" ${A}/><path d="M3 8h18v5a3 3 0 0 1-3 3h-2.5l-2-2h-3l-2 2H6a3 3 0 0 1-3-3zM20 8V3M2 20c3-2 7-2 10 0s7 2 10 0"/>`,
+  journal: `<rect x="3" y="4" width="15" height="16" rx="1.5" ${A}/><path d="M3 4h15v16H5a2 2 0 0 1-2-2zM18 8h3v10a2 2 0 0 1-2 2M6 8h9M6 12h9M6 16h6"/>`,
+  pacte_pecheurs: `<path d="M3 12c3-5 10-6 14 0-4 6-11 5-14 0z" ${A}/><path d="M3 12c3-5 10-6 14 0-4 6-11 5-14 0zM17 12l4-3v6zM8 11v.5"/>`,
+  sentier_marais: `<path d="M2 17h20M2 13.5h20M4 17v4M10 17v4M16 17v4M6 13.5V5M9 13.5V7.5M18 13.5V4M20.5 13.5V8"/>`,
+  gouter: `<path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" ${A}/><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 11h2a2.5 2.5 0 0 1 0 5h-2M8 2.5c-1 1.5 1 2.5 0 4M12 2.5c-1 1.5 1 2.5 0 4"/>`,
+  concours: `<path d="M7 3h10v5a5 5 0 0 1-10 0z" ${A}/><path d="M7 3h10v5a5 5 0 0 1-10 0zM7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 13v4M8 21h8l-1-4H9z"/>`,
+  formation: `<path d="M2 9l10-5 10 5-10 5z" ${A}/><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6"/>`,
+
   // ---- Automatisation ----
   benevoles: `<circle cx="9" cy="6.5" r="3" ${A}/><circle cx="9" cy="6.5" r="3"/><path d="M3.5 21v-3.5A5.5 5.5 0 0 1 9 12a5.5 5.5 0 0 1 5.5 5.5V21" ${A}/><path d="M3.5 21v-3.5A5.5 5.5 0 0 1 9 12a5.5 5.5 0 0 1 5.5 5.5V21"/><circle cx="17" cy="8" r="2.3"/><path d="M16.5 12.5a4.5 4.5 0 0 1 4.5 4.5v4"/>`,
   local_repos: `<path d="M3 11l9-7 9 7" /><path d="M5 10v11h14V10" ${A}/><path d="M5 10v11h14V10M9.5 21v-5h5v5"/><path d="M16 4.5V7"/>`,
@@ -70,10 +111,16 @@ const DESSINS = {
   info: `<circle cx="12" cy="12" r="9" ${A}/><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>`,
 };
 
+// Articles qui partagent un dessin.
+const ALIAS = {
+  baskets: 'chaussure', chaussures_trail: 'chaussure', montre: 'chrono', chronometre: 'chrono',
+  fete_plage: 'fete', fete_mouettes: 'fete', cabane_asso: 'local_repos', atelier_meca: 'outils', mecaniciens: 'outils',
+};
+
 /** Balise SVG d'une icône. `classe` s'ajoute à la classe « icone ». */
 export function icone(id, classe = '') {
-  const d = DESSINS[id] ?? DESSINS.info;
+  const d = DESSINS[id] ?? DESSINS[ALIAS[id]] ?? DESSINS.info;
   return `<svg class="icone ${classe}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 }
 
-export const IDS_ICONES = Object.keys(DESSINS);
+export const IDS_ICONES = [...Object.keys(DESSINS), ...Object.keys(ALIAS)];

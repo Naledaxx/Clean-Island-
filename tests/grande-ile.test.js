@@ -22,7 +22,7 @@ test('le kiosque de la Grande Île vend outils spéciaux, label écologique et a
   let e = surGrandeIle();
   e = act(e, { type: 'acheterOutil', outil: 'aspirateur_dos' });
   assert.ok(e.inventaire.some((o) => o.outil === 'aspirateur_dos'));
-  e.valorisations.push('tri_simple', 'tri_matiere', 'centre_recyclage', 'contrat_usine');
+  e.valorisations.push(...EQUILIBRAGE.valorisations.slice(0, EQUILIBRAGE.valorisations.findIndex((v) => v.id === 'label_ecologique')).map((v) => v.id));
   e = act(e, { type: 'acheterValorisation', id: 'label_ecologique' });
   assert.ok(e.valorisations.includes('label_ecologique'));
   e = act(e, { type: 'acheterAutomatisation', id: 'camion' });
@@ -88,4 +88,10 @@ test('sauvegarde : l\'état de la batterie est conservé', () => {
   e = ticks(e, 50);
   const r = relire(serialiser(e, 1)).etat;
   assert.deepEqual(r.iles.grande.auto.batterie, e.iles.grande.auto.batterie);
+});
+
+test('valorisation : un palier oublié sur une autre île ne bloque pas ceux de la Grande Île', () => {
+  let e = surGrandeIle();
+  e = act(e, { type: 'acheterValorisation', id: 'label_ecologique' });
+  assert.ok(e.valorisations.includes('label_ecologique'));
 });

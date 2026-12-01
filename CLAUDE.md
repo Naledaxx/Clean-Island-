@@ -83,8 +83,24 @@ spéciaux liés à son thème. Catégories :
    modeste, de plus en plus petit à chaque niveau. L'outil suivant coûte très cher, mais
    son niveau 1 est **meilleur que le niveau max** de l'ancien.
    Outils : mains nues (gratuit), pince, filet, etc.
-2. **Valorisation** : paliers qui multiplient le gain par déchet (tri simple, tri par
-   matière, centre de recyclage, contrat avec une usine, label écologique).
+   **À prix proche, les outils d'un même palier ont des avantages différents**
+   *(décision de l'utilisateur du 01/12/2026)* : `style` dans `equilibrage.js` —
+   gros volume (beaucoup par action, recharge lente), rapide (peu par action, recharge
+   très courte), grande capacité (débit un peu plus faible, énorme capacité),
+   spécialiste (bonus fort sur une zone). Ligne principale : mains → pince → râteau →
+   filet → crible → tamis → aspirateur dorsal.
+2. **Valorisation** : paliers qui multiplient le gain par déchet (tri simple, consigne,
+   tri par matière, atelier de récup', centre de recyclage, marché des artisans,
+   réparation des filets, contrat avec une usine, coopérative, label écologique).
+   Achetés **dans l'ordre de leur île** (un palier oublié sur une île ne bloque pas
+   ceux d'une autre).
+2 bis. **Équipement** et **Association** *(ajout du 01/12/2026 : beaucoup plus d'achats
+   sur les îles 1 et 2)* : achats uniques à prix fixe, onglets du kiosque, sans place
+   dans l'inventaire (`equipements` dans `equilibrage.js`, logique dans
+   `src/logique/equipement.js`, action `acheterEquipement`, liste `etat.equipements`).
+   Équipement = le joueur (capacité de tous les objets, recharge, portée, vitesse de
+   marche) ; Association = bonus de ramassage par zone, chance de coup double, cadence
+   des bénévoles/machines, carburant. Ils ne changent **jamais** le prix de vente.
 3. **Automatisation**, en catégories successives :
    - **Bénévoles** : faible cadence. Contrainte : fatigue, local de repos.
    - **Machines** (aspirateur à plage, cribleuse) : plus chères, plus efficaces.

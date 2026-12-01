@@ -7,7 +7,8 @@
 // par capsule dépensée, et prend le bateau dès qu'une île est détectée.
 
 import { EQUILIBRAGE as D } from '../src/donnees/equilibrage.js';
-import { creerEtatInitial, statsOutil, bonusZone, debitMoyen, multiplicateurGain, placeRestante, restantIle } from '../src/logique/etat.js';
+import { creerEtatInitial, statsEffectives, bonusRamassage, chanceDouble, debitMoyen, multiplicateurGain, placeRestante, restantIle } from '../src/logique/etat.js';
+import { empechementEquipement } from '../src/logique/equipement.js';
 import { appliquerAction } from '../src/logique/actions.js';
 import { debitsAuto, prochainNiveauAuto, prerequisManquants, capaciteReserve } from '../src/logique/automatisation.js';
 import { destinations } from '../src/logique/voyage.js';
@@ -27,17 +28,20 @@ const zonePleine = () => {
   zs.sort((a, b) => b[1].restant - a[1].restant);
   return zs[0]?.[0] ?? null;
 };
-const debitManuel = (objet) => {
-  const s = statsOutil(objet);
+const debitManuel = (objet, etat = e) => {
+  const s = statsEffectives(etat, objet);
   const z = zonePleine();
-  return s && z ? debitMoyen(s, bonusZone(e.inventaire, z)) * EFFICACITE_MANUELLE : 0;
+  return s && z ? debitMoyen(s, bonusRamassage(etat, z)) * (1 + chanceDouble(etat)) * EFFICACITE_MANUELLE : 0;
 };
 const revenuParSeconde = (etat = e) => {
   let auto = 0, carburant = 0;
   for (const id of Object.keys(etat.iles)) { const d = debitsAuto(etat, id); auto += d.moyen; carburant += d.entretien; }
-  const manuel = restantIle(etat, etat.ileActuelle) > 0 ? debitManuel(etat.inventaire[etat.emplacementActif]) : 0;
+  const manuel = restantIle(etat, etat.ileActuelle) > 0 ? debitManuel(etat.inventaire[etat.emplacementActif], etat) : 0;
   return (manuel + auto) * multiplicateurGain(etat) - carburant;
 };
+
+/** Capsules qu'on peut dépenser : on garde 2 minutes de carburant pour ne pas tomber en panne. */
+const dispo = () => e.capsules - 120 * Object.keys(e.iles).reduce((s, id) => s + debitsAuto(e, id).entretien, 0);
 
 /** Achats : tant qu'un article rentable est abordable, acheter le meilleur (gain / prix). */
 function acheter() {
@@ -45,7 +49,7 @@ function acheter() {
     const base = revenuParSeconde();
     const candidats = [];
     const essai = (action, prix) => {
-      if (!(prix <= e.capsules)) return;
+      if (!(prix <= dispo())) return;
       const apres = appliquerAction(e, action);
       if (apres === e || apres.capsules === e.capsules) return; // refusé
       const gain = revenuParSeconde(apres) - base;
@@ -63,6 +67,15 @@ function acheter() {
         ? e.inventaire.reduce((m, o, i, t) => (debitManuel(o) < debitManuel(t[m]) ? i : m), 0) : undefined;
       essai({ type: 'acheterOutil', outil: id, remplacer }, D.outils[id].niveaux[0].prix);
     }
+    // Équipement et association : achetés s'ils augmentent le revenu ; sinon (capacité,
+    // vitesse, portée) dès qu'ils coûtent moins de 20 % des capsules.
+    for (const [id, def] of Object.entries(D.equipements)) {
+      if (empechementEquipement(e, id) || def.prix > dispo()) continue;
+      const f = def.effet;
+      if (f.capacite || f.vitesse || f.portee) {
+        if (def.prix <= dispo() * 0.2) candidats.push({ action: { type: 'acheterEquipement', id }, score: 1e9 });
+      } else essai({ type: 'acheterEquipement', id }, def.prix);
+    }
     // Valorisation
     const v = D.valorisations.find((x) => !e.valorisations.includes(x.id));
     if (v) essai({ type: 'acheterValorisation', id: v.id }, v.prix);
@@ -71,12 +84,12 @@ function acheter() {
       const s = prochainNiveauAuto(e, ile(), id);
       if (!s || Object.keys(prerequisManquants(e, ile(), id)).length) continue;
       if (id === 'reserve') { // la réserve doit tenir au moins 2 min de production
-        if (capaciteReserve(e, ile()) < debitsAuto(e, ile()).moyen * 120 && s.prix <= e.capsules) candidats.push({ action: { type: 'acheterAutomatisation', id }, score: Infinity });
+        if (capaciteReserve(e, ile()) < debitsAuto(e, ile()).moyen * 120 && s.prix <= dispo()) candidats.push({ action: { type: 'acheterAutomatisation', id }, score: Infinity });
         continue;
       }
       if (id === 'vente_automatique' || id === 'local_repos' || id === 'bornes_recharge' || id === 'centrale_solaire') {
         // utiles indirectement : achetés dès qu'ils sont abordables à moins de 20 % des capsules
-        if (s.prix <= e.capsules * 0.2 || (id === 'centrale_solaire' && debitsAuto(e, ile()).energie.facteur < 1 && s.prix <= e.capsules)) {
+        if (s.prix <= dispo() * 0.2 || (id === 'centrale_solaire' && debitsAuto(e, ile()).energie.facteur < 1 && s.prix <= dispo())) {
           candidats.push({ action: { type: 'acheterAutomatisation', id }, score: 1e9 });
         }
         continue;
@@ -92,13 +105,14 @@ function acheter() {
     }
     if (choix.type === 'acheterValorisation') jalon(`  palier : ${D.valorisations.find((x) => x.id === choix.id).nom}`);
     if (choix.type === 'acheterOutil') jalon(`  outil : ${D.outils[choix.outil].nom}`);
+    if (choix.type === 'acheterEquipement') jalon(`  ${D.equipements[choix.id].categorie} : ${D.equipements[choix.id].nom}`);
   }
 }
 
 /** Garder actif le meilleur outil qui a encore de la place. */
 function choisirOutil() {
   let meilleur = -1, debit = -1;
-  e.inventaire.forEach((o, i) => { const d = debitManuel(o); if (placeRestante(o) > 0 && d > debit) { debit = d; meilleur = i; } });
+  e.inventaire.forEach((o, i) => { const d = debitManuel(o); if (placeRestante(o, D, e) > 0 && d > debit) { debit = d; meilleur = i; } });
   if (meilleur >= 0 && meilleur !== e.emplacementActif) act({ type: 'choisirEmplacement', index: meilleur });
 }
 
@@ -114,9 +128,9 @@ while (e.temps < HEURES_MAX * 3600 && e.totalRamasse < D.totalDechets) {
   const z = zonePleine();
   if (z && manuel * 100 > auto) {
     choisirOutil();
-    if (placeRestante(e.inventaire[e.emplacementActif]) <= 0) act({ type: 'vendre' });
+    if (placeRestante(e.inventaire[e.emplacementActif], D, e) <= 0) act({ type: 'vendre' });
     act({ type: 'ramasser', zone: z });
-    act({ type: 'tick', dt: statsOutil(e.inventaire[e.emplacementActif]).recharge / EFFICACITE_MANUELLE });
+    act({ type: 'tick', dt: statsEffectives(e, e.inventaire[e.emplacementActif]).recharge / EFFICACITE_MANUELLE });
   } else {
     act({ type: 'tick', dt: auto > 1e5 ? 10 : 2 });
   }
@@ -138,4 +152,5 @@ console.log('');
 if (e.totalRamasse >= D.totalDechets) jalon('FIN DU JEU : 5,5 milliards ramassés');
 else console.log(`Arrêt à ${heure(e.temps)} : ${(e.totalRamasse / D.totalDechets * 100).toFixed(3)} % ramassés, ${Math.round(revenuParSeconde())} capsules/s`);
 const a = e.iles.grande.auto.niveaux;
+console.log(`Équipement et association : ${e.equipements.length}/${Object.keys(D.equipements).length}`);
 console.log('Automatisation Grande Île :', Object.entries(a).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', '));

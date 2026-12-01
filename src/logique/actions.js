@@ -8,9 +8,10 @@ import { creerRng } from './rng.js';
 import { avancerAutomatisation, prochainNiveauAuto, prerequisManquants } from './automatisation.js';
 import { majDecouvertes, avancerVoyage, empechementDepart, dureeTrajet } from './voyage.js';
 import {
-  outilActif, statsOutil, multiplicateurGain, bonusZone, boutiqueIle, prochaineValorisation, inventairePlein,
-  placeRestante,
+  outilActif, statsEffectives, multiplicateurGain, bonusRamassage, chanceDouble, boutiqueIle, prochaineValorisation,
+  inventairePlein, placeRestante, capaciteObjet,
 } from './etat.js';
+import { empechementEquipement } from './equipement.js';
 
 function payer(etat, prix) {
   if (!(prix >= 0) || etat.capsules < prix) return false;
@@ -43,17 +44,21 @@ const GESTIONNAIRES = {
   ramasser(etat, { zone }, { rng, donnees }) {
     if (etat.recharge > 0) return etat; // clic ignoré pendant la recharge
     const objet = outilActif(etat);
-    const stats = statsOutil(objet, donnees);
+    const stats = statsEffectives(etat, objet, donnees);
     if (!stats) return etat;
-    const place = placeRestante(objet, donnees);
+    const place = placeRestante(objet, donnees, etat);
     if (place <= 0) return etat; // objet plein : il faut vendre au kiosque
     const z = etat.iles[etat.ileActuelle]?.zones[zone];
     if (!z || z.restant <= 0) return etat;
 
     // Quantité tirée dans la fourchette, puis bonus passifs de l'inventaire.
     // La partie décimale devient une chance d'un déchet en plus.
-    const brute = rng.entier(stats.min, stats.max) * (1 + bonusZone(etat.inventaire, zone, donnees));
-    const tiree = Math.floor(brute) + (rng.suivant() < brute - Math.floor(brute) ? 1 : 0);
+    const brute = rng.entier(stats.min, stats.max) * (1 + bonusRamassage(etat, zone, donnees));
+    let tiree = Math.floor(brute) + (rng.suivant() < brute - Math.floor(brute) ? 1 : 0);
+    // Association : petite chance de ramasser le double (tirage seulement si la chance existe).
+    const double = chanceDouble(etat, donnees);
+    const coupDouble = double > 0 && rng.suivant() < double;
+    if (coupDouble) tiree *= 2;
     const quantite = Math.min(z.restant, tiree, place);
     z.restant -= quantite;
     etat.totalRamasse += quantite;
@@ -62,7 +67,7 @@ const GESTIONNAIRES = {
     etat.rechargeMax = stats.recharge;
     etat.stats.actionsManuelles += 1;
     etat.stats.ramasseManuel += quantite;
-    etat.dernierRamassage = { quantite, zone, ile: etat.ileActuelle, temps: etat.temps };
+    etat.dernierRamassage = { quantite, zone, ile: etat.ileActuelle, temps: etat.temps, double: coupDouble };
     return etat;
   },
 
@@ -143,7 +148,7 @@ const GESTIONNAIRES = {
     return etat;
   },
 
-  /** Achète le prochain palier de valorisation, s'il est vendu sur cette île. */
+  /** Achète le prochain palier de valorisation de cette île (dans l'ordre de l'île). */
   acheterValorisation(etat, { id }, { donnees }) {
     const v = prochaineValorisation(etat, donnees);
     if (!v || v.id !== id || v.ile !== etat.ileActuelle) return etat;
@@ -152,10 +157,18 @@ const GESTIONNAIRES = {
     return etat;
   },
 
+  /** Achète un article d'équipement ou de l'association (achat unique, prix fixe). */
+  acheterEquipement(etat, { id }, { donnees }) {
+    if (empechementEquipement(etat, id, donnees)) return etat;
+    if (!payer(etat, donnees.equipements[id].prix)) return etat;
+    etat.equipements = [...(etat.equipements ?? []), id];
+    return etat;
+  },
+
   /** Dév. : remplit l'objet actif (sans toucher aux stocks des îles) pour tester l'état « plein ». */
   dev_remplirObjet(etat, _a, { dev, donnees }) {
     const objet = outilActif(etat);
-    if (dev && objet) objet.charge = statsOutil(objet, donnees)?.capacite ?? 0;
+    if (dev && objet) objet.charge = capaciteObjet(objet, donnees, etat);
     return etat;
   },
 

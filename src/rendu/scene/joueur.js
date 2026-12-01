@@ -40,6 +40,8 @@ export function creerJoueur(camera, canvas, obstaclesDepart = []) {
     return false;
   }
 
+  let facteur = 1;
+
   function mettreAJour(dt) {
     let avant = 0, cote = 0;
     if (touches.has('KeyW') || touches.has('ArrowUp')) avant += 1;
@@ -50,7 +52,7 @@ export function creerJoueur(camera, canvas, obstaclesDepart = []) {
     const bouge = avant !== 0 || cote !== 0;
     if (bouge) {
       const n = Math.hypot(avant, cote);
-      const v = (VITESSE * (touches.has('ShiftLeft') ? 1.6 : 1) * dt) / n;
+      const v = (VITESSE * facteur * (touches.has('ShiftLeft') ? 1.6 : 1) * dt) / n;
       const sin = Math.sin(lacet), cos = Math.cos(lacet);
       const dx = (-sin * avant + cos * cote) * v;
       const dz = (-cos * avant - sin * cote) * v;
@@ -70,6 +72,9 @@ export function creerJoueur(camera, canvas, obstaclesDepart = []) {
   return {
     position,
     get actif() { return actif; },
+    /** Vitesse relative donnée par l'équipement (baskets, vélo…), lue dans l'état. */
+    get facteurVitesse() { return facteur; },
+    set facteurVitesse(v) { facteur = v > 0 ? v : 1; },
     verrouiller: () => {
       // Peut échouer (ex. juste après Échap) : l'écran de pause reste alors affiché.
       try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* ignoré */ }

@@ -24,7 +24,7 @@ import { creerInventaire } from './ui/inventaire.js';
 import { creerBoutique } from './ui/boutique.js';
 import { creerStockage } from './stockage.js';
 import { chargerPartie, brancherPartie } from './ui/partie.js';
-import { outilActif, statsOutil, restantZone, stockInitialZone, jeuTermine, placeRestante } from '../logique/etat.js';
+import { outilActif, statsOutil, statsEffectives, restantZone, stockInitialZone, jeuTermine, placeRestante, facteurVitesse } from '../logique/etat.js';
 
 appliquerThemeCss();
 remplirIcones();
@@ -113,9 +113,11 @@ const retours = creerRetours({ audio, hud, particules, camera, qualite });
 const carte = creerCarte({ envoyer, surFermeture: (motif) => fermerMenu(motif === true) });
 hud.afficher(moteur.etat);
 inventaire.afficher(moteur.etat);
+joueur.facteurVitesse = facteurVitesse(moteur.etat);
 moteur.abonner((etat, avant, action) => {
   hud.afficher(etat);
   inventaire.afficher(etat);
+  if (etat.equipements !== avant.equipements) joueur.facteurVitesse = facteurVitesse(etat); // équipement : vitesse de marche
   boutique.afficher(etat);
   if (action.type !== 'tick') retours.changement(etat, avant); // achats, ventes, paliers…
   else retours.automatisation(etat, avant); // réserve pleine, panne
@@ -259,7 +261,7 @@ canvas.addEventListener('mousedown', (e) => {
   if (!joueur.actif) { joueur.verrouiller(); return; }
   if (moteur.etat.recharge > 0) { hud.refus(); retours.refus(); return; } // clic ignoré pendant la recharge
   const objet = outilActif(moteur.etat);
-  if (placeRestante(objet) <= 0) { hud.refus(); retours.plein(statsOutil(objet).nom); return; } // objet plein
+  if (placeRestante(objet, undefined, moteur.etat) <= 0) { hud.refus(); retours.plein(statsOutil(objet).nom); return; } // objet plein
   if (!cible) return;
   const avant = moteur.etat;
   const apres = moteur.envoyer({ type: 'ramasser', zone: cible.zone });
@@ -267,7 +269,7 @@ canvas.addEventListener('mousedown', (e) => {
   if (apres.totalRamasse > avant.totalRamasse && r) {
     const { densites } = lectureZones(apres);
     const retires = dechets.retirer(cible, r.quantite, densites[cible.zone] ?? 1, horloge.getElapsed());
-    retours.ramassage(retires, r.quantite);
+    retours.ramassage(retires, r.quantite, r.double);
     cible = null;
   }
 });
@@ -324,7 +326,7 @@ function boucle(t) {
     joueur.mettreAJour(dt);
     const { densites, restants } = lectureZones(etat);
     dechets.mettreAJour(joueur.position, densites, restants, horloge.getElapsed());
-    const stats = statsOutil(outilActif(etat));
+    const stats = statsEffectives(etat, outilActif(etat));
     cible = joueur.actif && stats ? dechets.viser(camera, stats.portee) : null;
     monde.auto.mettreAJour(etat, dt, horloge.getElapsed());
     // Bateau amarré au quai : visible une fois acheté ; invite à embarquer quand on est tout près.

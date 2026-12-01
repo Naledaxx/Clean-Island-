@@ -83,7 +83,7 @@ test('île 2 : automatisation disponible, tamis et contrat avec une usine en ven
   assert.equal(e.iles.mouettes.auto.niveaux.benevoles, 1);
   e = act(e, { type: 'acheterOutil', outil: 'tamis' });
   assert.ok(e.inventaire.some((o) => o.outil === 'tamis'));
-  for (const id of ['tri_simple', 'tri_matiere', 'centre_recyclage']) e.valorisations.push(id);
+  e.valorisations.push(...EQUILIBRAGE.valorisations.slice(0, EQUILIBRAGE.valorisations.findIndex((v) => v.id === 'contrat_usine')).map((v) => v.id));
   e = act(e, { type: 'acheterValorisation', id: 'contrat_usine' });
   assert.ok(e.valorisations.includes('contrat_usine'));
   // Le tamis n'est pas vendu au village, ni l'automatisation.

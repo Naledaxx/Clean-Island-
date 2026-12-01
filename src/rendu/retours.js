@@ -43,7 +43,7 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
 
   return {
     /** Déchets ramassés : son, gerbe de particules, icônes qui volent vers l'objet, « +X déchets ». */
-    ramassage(retires, quantite) {
+    ramassage(retires, quantite, double = false) {
       audio.jouer('ramassage', { vitesse: 0.92 + Math.random() * 0.2 });
       const slot = document.querySelector('#inventaire .emplacement.actif');
       retires.forEach((d, i) => {
@@ -54,7 +54,7 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
           if (e.devant) envolerVers(e.x, e.y, slot, couleur, i * 45);
         }
       });
-      hud.bulle(`+${formaterNombre(quantite)}`, 'dechet');
+      hud.bulle(double ? `Coup double ! +${formaterNombre(quantite)}` : `+${formaterNombre(quantite)}`, 'dechet');
     },
 
     /** Clic avec un objet plein : rappel (au plus toutes les 4 s) d'aller vendre. */

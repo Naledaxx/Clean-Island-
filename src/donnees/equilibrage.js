@@ -28,15 +28,23 @@ export const EQUILIBRAGE = Object.freeze({
   // d'aller les vendre au kiosque), prix fixe en capsules (prix du niveau 1 =
   // prix d'achat de l'outil ; niveaux suivants = prix de l'amélioration).
   // Règle : améliorer coûte peu pour un gain de plus en plus petit ; l'outil
-  // suivant coûte très cher mais son niveau 1 bat le niveau max du précédent.
+  // suivant de la ligne principale (mains → pince → râteau → filet → crible →
+  // tamis → aspirateur dorsal) coûte très cher mais son niveau 1 bat le niveau
+  // max du précédent.
+  // `style` : à prix proche, les outils d'un même palier ont des avantages différents :
+  //   'volume'      beaucoup par action, recharge lente
+  //   'rapide'      peu par action, recharge très courte (il faut cliquer souvent)
+  //   'porteur'     débit un peu plus faible, mais énorme capacité (moins de ventes)
+  //   'specialiste' bonus passif fort sur une zone
+  //   'equilibre'   un peu de tout
   // `passif` (optionnel) : bonus de quantité tant que l'objet est dans
-  // l'inventaire (actif ou non). zone = 'sable' | 'dune' | 'rochers' | 'partout'.
+  // l'inventaire (actif ou non). zone = identifiant de zone ou 'partout'.
   // Le bonus d'un niveau remplace celui du niveau précédent.
   // Commentaires « /s » : débit moyen (déchets par seconde, hors bonus).
   outils: {
     mains: {
       nom: 'Mains nues',
-      icone: '✋',
+      style: 'equilibre',
       description: 'Tes deux mains. Gratuites et toujours là.',
       niveaux: [
         { min: 1, max: 1, recharge: 0.5, portee: 2.6, capacite: 15, prix: 0 },
@@ -44,84 +52,220 @@ export const EQUILIBRAGE = Object.freeze({
     },
     pince: {
       nom: 'Pince à déchets',
-      icone: '🥢',
+      style: 'equilibre',
       description: 'Une longue pince pour attraper sans se baisser.',
       niveaux: [
-        { min: 2, max: 3, recharge: 0.6, portee: 3.0, capacite: 30, prix: 40 }, //     4,17 /s
-        { min: 2, max: 4, recharge: 0.58, portee: 3.0, capacite: 35, prix: 12 }, //    5,17 /s (+1,01)
-        { min: 3, max: 4, recharge: 0.58, portee: 3.1, capacite: 40, prix: 25 }, //    6,03 /s (+0,86)
-        { min: 3, max: 4, recharge: 0.54, portee: 3.1, capacite: 44, prix: 45 }, //    6,48 /s (+0,45)
-        { min: 3, max: 4, recharge: 0.51, portee: 3.2, capacite: 47, prix: 80 }, //    6,86 /s (+0,38)
+        { min: 2, max: 3, recharge: 0.6, portee: 3.0, capacite: 30, prix: 40 }, // 4,17 /s
+        { min: 2, max: 4, recharge: 0.58, portee: 3.0, capacite: 35, prix: 12 }, // 5,17 /s
+        { min: 3, max: 4, recharge: 0.58, portee: 3.1, capacite: 40, prix: 25 }, // 6,03 /s
+        { min: 3, max: 4, recharge: 0.54, portee: 3.1, capacite: 44, prix: 45 }, // 6,48 /s
+        { min: 3, max: 4, recharge: 0.51, portee: 3.2, capacite: 47, prix: 80 }, // 6,86 /s
+      ],
+    },
+    // ---- Île 1, palier des ~350 capsules : trois façons de ramasser
+    pelle: {
+      nom: 'Pelle de plage',
+      style: 'volume',
+      description: 'Une grosse pelletée : beaucoup de déchets d\'un coup, mais il faut reprendre son souffle.',
+      niveaux: [
+        { min: 7, max: 10, recharge: 0.9, portee: 3.0, capacite: 60, prix: 350 }, // 9,44 /s
+        { min: 8, max: 11, recharge: 0.9, portee: 3.0, capacite: 68, prix: 100 }, // 10,56 /s
+        { min: 8, max: 12, recharge: 0.88, portee: 3.1, capacite: 74, prix: 180 }, // 11,36 /s
+        { min: 9, max: 12, recharge: 0.87, portee: 3.1, capacite: 78, prix: 280 }, // 12,07 /s
+      ],
+    },
+    pique: {
+      nom: 'Pique-déchets',
+      style: 'rapide',
+      description: 'Un bâton pointu : un ou deux déchets à la fois, mais à toute vitesse.',
+      niveaux: [
+        { min: 2, max: 3, recharge: 0.25, portee: 3.2, capacite: 45, prix: 380 }, // 10,00 /s
+        { min: 2, max: 3, recharge: 0.23, portee: 3.2, capacite: 50, prix: 100 }, // 10,87 /s
+        { min: 2, max: 4, recharge: 0.26, portee: 3.3, capacite: 55, prix: 180 }, // 11,54 /s
+        { min: 2, max: 4, recharge: 0.25, portee: 3.3, capacite: 58, prix: 280 }, // 12,00 /s
+      ],
+    },
+    seau: {
+      nom: 'Seau de plage',
+      style: 'porteur',
+      description: 'Un grand seau : on ramasse moins vite, mais on le remplit longtemps avant d\'aller vendre.',
+      niveaux: [
+        { min: 4, max: 5, recharge: 0.6, portee: 2.8, capacite: 180, prix: 300 }, // 7,50 /s
+        { min: 4, max: 6, recharge: 0.6, portee: 2.8, capacite: 220, prix: 100 }, // 8,33 /s
+        { min: 5, max: 6, recharge: 0.6, portee: 2.8, capacite: 250, prix: 180 }, // 9,17 /s
+        { min: 5, max: 7, recharge: 0.62, portee: 2.8, capacite: 280, prix: 280 }, // 9,68 /s
       ],
     },
     gants: {
       nom: 'Gants renforcés',
-      icone: '🧤',
+      style: 'specialiste',
       description: 'Pour fouiller les rochers sans se couper.',
       niveaux: [
-        { min: 2, max: 3, recharge: 0.5, portee: 2.8, capacite: 25, prix: 300, passif: { zone: 'rochers', bonus: 0.10 } },
-        { min: 2, max: 4, recharge: 0.5, portee: 2.8, capacite: 30, prix: 120, passif: { zone: 'rochers', bonus: 0.15 } },
-        { min: 3, max: 4, recharge: 0.5, portee: 2.8, capacite: 34, prix: 260, passif: { zone: 'rochers', bonus: 0.20 } },
+        { min: 2, max: 3, recharge: 0.5, portee: 2.8, capacite: 25, prix: 300, passif: { zone: 'rochers', bonus: 0.1 } }, // 5,00 /s
+        { min: 2, max: 4, recharge: 0.5, portee: 2.8, capacite: 30, prix: 120, passif: { zone: 'rochers', bonus: 0.15 } }, // 6,00 /s
+        { min: 3, max: 4, recharge: 0.5, portee: 2.8, capacite: 34, prix: 260, passif: { zone: 'rochers', bonus: 0.2 } }, // 7,00 /s
       ],
     },
+    // ---- Île 1, palier des ~1 500 capsules
     rateau: {
       nom: 'Râteau à sable',
-      icone: '🧹',
+      style: 'volume',
       description: 'Ratisse le sable et regroupe les petits déchets.',
       niveaux: [
-        { min: 9, max: 13, recharge: 0.7, portee: 3.4, capacite: 80, prix: 1_200, passif: { zone: 'sable', bonus: 0.10 } }, //  15,71 /s
-        { min: 10, max: 15, recharge: 0.7, portee: 3.4, capacite: 95, prix: 250, passif: { zone: 'sable', bonus: 0.10 } }, //  17,86 /s (+2,14)
-        { min: 11, max: 16, recharge: 0.68, portee: 3.5, capacite: 108, prix: 450, passif: { zone: 'sable', bonus: 0.12 } }, // 19,85 /s (+1,99)
-        { min: 12, max: 16, recharge: 0.66, portee: 3.5, capacite: 118, prix: 700, passif: { zone: 'sable', bonus: 0.12 } }, // 21,21 /s (+1,36)
-        { min: 12, max: 17, recharge: 0.65, portee: 3.6, capacite: 125, prix: 1_000, passif: { zone: 'sable', bonus: 0.15 } }, // 22,31 /s (+1,10)
+        { min: 9, max: 13, recharge: 0.7, portee: 3.4, capacite: 80, prix: 1_200, passif: { zone: 'sable', bonus: 0.1 } }, // 15,71 /s
+        { min: 10, max: 15, recharge: 0.7, portee: 3.4, capacite: 95, prix: 250, passif: { zone: 'sable', bonus: 0.1 } }, // 17,86 /s
+        { min: 11, max: 16, recharge: 0.68, portee: 3.5, capacite: 108, prix: 450, passif: { zone: 'sable', bonus: 0.12 } }, // 19,85 /s
+        { min: 12, max: 16, recharge: 0.66, portee: 3.5, capacite: 118, prix: 700, passif: { zone: 'sable', bonus: 0.12 } }, // 21,21 /s
+        { min: 12, max: 17, recharge: 0.65, portee: 3.6, capacite: 125, prix: 1_000, passif: { zone: 'sable', bonus: 0.15 } }, // 22,31 /s
+      ],
+    },
+    telescopique: {
+      nom: 'Pince télescopique',
+      style: 'rapide',
+      description: 'Une pince qui s\'allonge : rapide et elle attrape de loin.',
+      niveaux: [
+        { min: 4, max: 6, recharge: 0.32, portee: 4.2, capacite: 100, prix: 1_600 }, // 15,62 /s
+        { min: 4, max: 6, recharge: 0.29, portee: 4.2, capacite: 110, prix: 400 }, // 17,24 /s
+        { min: 4, max: 7, recharge: 0.3, portee: 4.4, capacite: 118, prix: 700 }, // 18,33 /s
+        { min: 5, max: 7, recharge: 0.31, portee: 4.4, capacite: 125, prix: 1_000 }, // 19,35 /s
       ],
     },
     sac: {
       nom: 'Grand sac de collecte',
-      icone: '👜',
-      description: 'Un grand sac solide : il peut contenir beaucoup de déchets avant d\'aller vendre.',
+      style: 'porteur',
+      description: 'Un grand sac solide : il contient beaucoup de déchets avant d\'aller vendre.',
       niveaux: [
-        { min: 2, max: 4, recharge: 0.45, portee: 2.8, capacite: 250, prix: 2_000, passif: { zone: 'partout', bonus: 0.05 } },
-        { min: 3, max: 4, recharge: 0.45, portee: 2.8, capacite: 320, prix: 900, passif: { zone: 'partout', bonus: 0.08 } },
-        { min: 3, max: 5, recharge: 0.45, portee: 2.8, capacite: 380, prix: 2_200, passif: { zone: 'partout', bonus: 0.10 } },
+        { min: 8, max: 11, recharge: 0.65, portee: 2.8, capacite: 400, prix: 1_500 }, // 14,62 /s
+        { min: 9, max: 12, recharge: 0.65, portee: 2.8, capacite: 480, prix: 400 }, // 16,15 /s
+        { min: 9, max: 13, recharge: 0.64, portee: 2.8, capacite: 550, prix: 700 }, // 17,19 /s
+        { min: 10, max: 13, recharge: 0.64, portee: 2.8, capacite: 600, prix: 1_000 }, // 17,97 /s
       ],
     },
+    // ---- Île 1, palier des ~10 000 capsules
     filet: {
       nom: 'Filet de ramassage',
-      icone: '🥅',
+      style: 'volume',
       description: 'Un filet à large maille qui ramasse tout un coin de plage.',
       niveaux: [
-        { min: 30, max: 40, recharge: 0.8, portee: 4.0, capacite: 500, prix: 9_000 }, //  43,75 /s
-        { min: 34, max: 44, recharge: 0.8, portee: 4.0, capacite: 560, prix: 1_800 }, //  48,75 /s (+5,00)
-        { min: 37, max: 47, recharge: 0.8, portee: 4.2, capacite: 610, prix: 3_000 }, //  52,50 /s (+3,75)
-        { min: 39, max: 50, recharge: 0.8, portee: 4.2, capacite: 650, prix: 4_500 }, //  55,63 /s (+3,13)
+        { min: 30, max: 40, recharge: 0.8, portee: 4.0, capacite: 500, prix: 9_000 }, // 43,75 /s
+        { min: 34, max: 44, recharge: 0.8, portee: 4.0, capacite: 560, prix: 1_800 }, // 48,75 /s
+        { min: 37, max: 47, recharge: 0.8, portee: 4.2, capacite: 610, prix: 3_000 }, // 52,50 /s
+        { min: 39, max: 50, recharge: 0.8, portee: 4.2, capacite: 650, prix: 4_500 }, // 55,62 /s
       ],
     },
+    pince_double: {
+      nom: 'Pince double',
+      style: 'rapide',
+      description: 'Deux pinces en une : on enchaîne les prises sans s\'arrêter.',
+      niveaux: [
+        { min: 12, max: 16, recharge: 0.33, portee: 3.4, capacite: 350, prix: 9_500 }, // 42,42 /s
+        { min: 13, max: 17, recharge: 0.32, portee: 3.4, capacite: 390, prix: 1_800 }, // 46,88 /s
+        { min: 14, max: 18, recharge: 0.32, portee: 3.5, capacite: 420, prix: 3_000 }, // 50,00 /s
+        { min: 14, max: 19, recharge: 0.32, portee: 3.5, capacite: 450, prix: 4_500 }, // 51,56 /s
+      ],
+    },
+    brouette: {
+      nom: 'Brouette',
+      style: 'porteur',
+      description: 'Un peu plus lente, mais elle en porte énormément avant d\'aller vendre.',
+      niveaux: [
+        { min: 20, max: 28, recharge: 0.6, portee: 3.0, capacite: 1_800, prix: 10_000 }, // 40,00 /s
+        { min: 22, max: 30, recharge: 0.6, portee: 3.0, capacite: 2_200, prix: 2_000 }, // 43,33 /s
+        { min: 23, max: 32, recharge: 0.6, portee: 3.0, capacite: 2_600, prix: 3_500 }, // 45,83 /s
+        { min: 24, max: 33, recharge: 0.6, portee: 3.0, capacite: 3_000, prix: 5_000 }, // 47,50 /s
+      ],
+    },
+    // ---- Île 1, palier des ~70 000 capsules
+    crible: {
+      nom: 'Crible à main',
+      style: 'volume',
+      description: 'Un grand cadre grillagé qu\'on secoue : le sable tombe, les déchets restent.',
+      niveaux: [
+        { min: 50, max: 64, recharge: 0.9, portee: 4.2, capacite: 750, prix: 70_000 }, // 63,33 /s
+        { min: 52, max: 68, recharge: 0.9, portee: 4.2, capacite: 820, prix: 15_000 }, // 66,67 /s
+        { min: 55, max: 70, recharge: 0.9, portee: 4.3, capacite: 880, prix: 25_000 }, // 69,44 /s
+        { min: 56, max: 72, recharge: 0.9, portee: 4.3, capacite: 920, prix: 40_000 }, // 71,11 /s
+      ],
+    },
+    pince_pro: {
+      nom: 'Pince de compétition',
+      style: 'rapide',
+      description: 'La pince des champions de nettoyage : légère, précise, ultra rapide.',
+      niveaux: [
+        { min: 20, max: 26, recharge: 0.36, portee: 3.6, capacite: 900, prix: 75_000 }, // 63,89 /s
+        { min: 21, max: 27, recharge: 0.35, portee: 3.6, capacite: 960, prix: 15_000 }, // 68,57 /s
+        { min: 22, max: 28, recharge: 0.35, portee: 3.7, capacite: 1_000, prix: 25_000 }, // 71,43 /s
+        { min: 22, max: 29, recharge: 0.35, portee: 3.7, capacite: 1_050, prix: 40_000 }, // 72,86 /s
+      ],
+    },
+    chariot: {
+      nom: 'Chariot de plage',
+      style: 'porteur',
+      description: 'Un chariot à grosses roues : il avale des milliers de déchets avant la vente.',
+      niveaux: [
+        { min: 30, max: 40, recharge: 0.6, portee: 3.2, capacite: 5_000, prix: 65_000 }, // 58,33 /s
+        { min: 32, max: 42, recharge: 0.6, portee: 3.2, capacite: 5_800, prix: 15_000 }, // 61,67 /s
+        { min: 33, max: 44, recharge: 0.6, portee: 3.2, capacite: 6_500, prix: 25_000 }, // 64,17 /s
+      ],
+    },
+    // ---- Île aux Mouettes (palier des ~150 000 capsules)
     tamis: {
       nom: 'Tamis des pêcheurs',
-      icone: '🪣',
-      description: 'Un grand tamis : le sable passe, les déchets restent. Vendu sur l\'Île aux Mouettes.',
+      style: 'volume',
+      description: 'Un grand tamis : le sable passe, les déchets restent.',
       niveaux: [
-        { min: 52, max: 66, recharge: 0.75, portee: 4.4, capacite: 900, prix: 150_000, passif: { zone: 'plage', bonus: 0.10 } }, // 78,67 /s
-        { min: 58, max: 72, recharge: 0.75, portee: 4.4, capacite: 1_000, prix: 12_000, passif: { zone: 'plage', bonus: 0.10 } }, // 86,67 /s (+8,00)
-        { min: 62, max: 76, recharge: 0.75, portee: 4.6, capacite: 1_080, prix: 20_000, passif: { zone: 'plage', bonus: 0.12 } }, // 92,00 /s (+5,33)
-        { min: 64, max: 80, recharge: 0.75, portee: 4.6, capacite: 1_150, prix: 32_000, passif: { zone: 'plage', bonus: 0.15 } }, // 96,00 /s (+4,00)
+        { min: 52, max: 66, recharge: 0.75, portee: 4.4, capacite: 900, prix: 150_000, passif: { zone: 'plage', bonus: 0.1 } }, // 78,67 /s
+        { min: 58, max: 72, recharge: 0.75, portee: 4.4, capacite: 1_000, prix: 12_000, passif: { zone: 'plage', bonus: 0.1 } }, // 86,67 /s
+        { min: 62, max: 76, recharge: 0.75, portee: 4.6, capacite: 1_080, prix: 20_000, passif: { zone: 'plage', bonus: 0.12 } }, // 92,00 /s
+        { min: 64, max: 80, recharge: 0.75, portee: 4.6, capacite: 1_150, prix: 32_000, passif: { zone: 'plage', bonus: 0.15 } }, // 96,00 /s
+      ],
+    },
+    crochet: {
+      nom: 'Crochet à galets',
+      style: 'rapide',
+      description: 'Vif comme une mouette : il pique entre les galets à toute vitesse.',
+      niveaux: [
+        { min: 26, max: 34, recharge: 0.36, portee: 3.6, capacite: 1_000, prix: 140_000, passif: { zone: 'galets', bonus: 0.15 } }, // 83,33 /s
+        { min: 27, max: 36, recharge: 0.35, portee: 3.6, capacite: 1_080, prix: 12_000, passif: { zone: 'galets', bonus: 0.15 } }, // 90,00 /s
+        { min: 28, max: 37, recharge: 0.34, portee: 3.7, capacite: 1_150, prix: 20_000, passif: { zone: 'galets', bonus: 0.18 } }, // 95,59 /s
+        { min: 29, max: 38, recharge: 0.34, portee: 3.7, capacite: 1_200, prix: 32_000, passif: { zone: 'galets', bonus: 0.2 } }, // 98,53 /s
+      ],
+    },
+    hotte: {
+      nom: 'Hotte de pêcheur',
+      style: 'porteur',
+      description: 'Une grande hotte en osier portée sur le dos : de quoi tenir très longtemps sans vendre.',
+      niveaux: [
+        { min: 40, max: 52, recharge: 0.65, portee: 3.2, capacite: 12_000, prix: 160_000 }, // 70,77 /s
+        { min: 42, max: 55, recharge: 0.65, portee: 3.2, capacite: 14_000, prix: 12_000 }, // 74,62 /s
+        { min: 44, max: 57, recharge: 0.65, portee: 3.2, capacite: 16_000, prix: 20_000 }, // 77,69 /s
+        { min: 45, max: 59, recharge: 0.65, portee: 3.2, capacite: 18_000, prix: 32_000 }, // 80,00 /s
+      ],
+    },
+    epuisette: {
+      nom: 'Épuisette des marais',
+      style: 'specialiste',
+      description: 'Une épuisette à long manche pour repêcher ce qui flotte dans le marais.',
+      niveaux: [
+        { min: 40, max: 52, recharge: 0.6, portee: 4.6, capacite: 1_200, prix: 120_000, passif: { zone: 'marais', bonus: 0.25 } }, // 76,67 /s
+        { min: 42, max: 56, recharge: 0.6, portee: 4.6, capacite: 1_300, prix: 12_000, passif: { zone: 'marais', bonus: 0.3 } }, // 81,67 /s
+        { min: 44, max: 58, recharge: 0.6, portee: 4.8, capacite: 1_400, prix: 20_000, passif: { zone: 'marais', bonus: 0.35 } }, // 85,00 /s
       ],
     },
     aspirateur_dos: {
       nom: 'Aspirateur dorsal',
-      icone: '🎒',
+      style: 'volume',
       description: 'Un aspirateur à dos sur batterie : il avale tout ce qui traîne. Vendu sur la Grande Île.',
       niveaux: [
-        { min: 100, max: 130, recharge: 0.7, portee: 5.0, capacite: 2_200, prix: 900_000, passif: { zone: 'partout', bonus: 0.05 } }, // 164,3 /s
-        { min: 110, max: 140, recharge: 0.7, portee: 5.0, capacite: 2_400, prix: 150_000, passif: { zone: 'partout', bonus: 0.06 } }, // 178,6 /s (+14,3)
-        { min: 118, max: 146, recharge: 0.7, portee: 5.2, capacite: 2_550, prix: 260_000, passif: { zone: 'partout', bonus: 0.07 } }, // 188,6 /s (+10,0)
-        { min: 122, max: 152, recharge: 0.7, portee: 5.2, capacite: 2_650, prix: 420_000, passif: { zone: 'partout', bonus: 0.08 } }, // 195,7 /s (+7,1)
+        { min: 100, max: 130, recharge: 0.7, portee: 5.0, capacite: 2_200, prix: 900_000, passif: { zone: 'partout', bonus: 0.05 } }, // 164,29 /s
+        { min: 110, max: 140, recharge: 0.7, portee: 5.0, capacite: 2_400, prix: 150_000, passif: { zone: 'partout', bonus: 0.06 } }, // 178,57 /s
+        { min: 118, max: 146, recharge: 0.7, portee: 5.2, capacite: 2_550, prix: 260_000, passif: { zone: 'partout', bonus: 0.07 } }, // 188,57 /s
+        { min: 122, max: 152, recharge: 0.7, portee: 5.2, capacite: 2_650, prix: 420_000, passif: { zone: 'partout', bonus: 0.08 } }, // 195,71 /s
       ],
     },
     bottes: {
       nom: 'Bottes de mangrove',
-      icone: '🥾',
+      style: 'specialiste',
       description: 'De hautes bottes étanches pour fouiller la mangrove sans s\'enliser.',
       niveaux: [
         { min: 20, max: 30, recharge: 0.6, portee: 3.6, capacite: 400, prix: 250_000, passif: { zone: 'mangrove', bonus: 0.25 } },
@@ -131,7 +275,7 @@ export const EQUILIBRAGE = Object.freeze({
     },
     baudrier: {
       nom: 'Baudrier d\'escalade',
-      icone: '🧗',
+      style: 'specialiste',
       description: 'Corde et baudrier : les déchets coincés dans les falaises ne t\'échappent plus.',
       niveaux: [
         { min: 20, max: 30, recharge: 0.6, portee: 3.6, capacite: 400, prix: 250_000, passif: { zone: 'falaises', bonus: 0.25 } },
@@ -142,20 +286,120 @@ export const EQUILIBRAGE = Object.freeze({
   },
 
   // --- Valorisation -----------------------------------------------------------
-  // Paliers achetés dans l'ordre. Gain par déchet = 1 × produit des
+  // Paliers achetés dans l'ordre de leur île. Gain par déchet = 1 × produit des
   // multiplicateurs achetés. `ile` : île dont le shop vend le palier.
   valorisations: [
     { id: 'tri_simple', nom: 'Tri simple', icone: '🗑️', multiplicateur: 1.5, prix: 150, ile: 'village',
       description: 'Des poubelles de tri : plastique d\'un côté, le reste de l\'autre.' },
-    { id: 'tri_matiere', nom: 'Tri par matière', icone: '♻️', multiplicateur: 2, prix: 2_500, ile: 'village',
+    { id: 'consigne', nom: 'Consigne des canettes', icone: '🥫', multiplicateur: 1.2, prix: 800, ile: 'village',
+      description: 'L\'épicerie du village reprend les canettes et les bouteilles consignées.' },
+    { id: 'tri_matiere', nom: 'Tri par matière', icone: '♻️', multiplicateur: 1.6, prix: 2_500, ile: 'village',
       description: 'Verre, métal, plastiques, filets : chaque matière se revend mieux.' },
-    { id: 'centre_recyclage', nom: 'Centre de recyclage', icone: '🏭', multiplicateur: 3, prix: 40_000, ile: 'village',
+    { id: 'atelier_upcycling', nom: 'Atelier de récup\'', icone: '🧵', multiplicateur: 1.25, prix: 12_000, ile: 'village',
+      description: 'Des bénévoles transforment les filets et les bouchons en sacs et en porte-clés.' },
+    { id: 'centre_recyclage', nom: 'Centre de recyclage', icone: '🏭', multiplicateur: 2.5, prix: 40_000, ile: 'village',
       description: 'L\'association ouvre son petit centre de recyclage au village.' },
-    { id: 'contrat_usine', nom: 'Contrat avec une usine', icone: '📜', multiplicateur: 5, prix: 1_500_000, ile: 'mouettes',
+    { id: 'marche_artisans', nom: 'Marché des artisans', icone: '🧺', multiplicateur: 1.2, prix: 150_000, ile: 'village',
+      description: 'Chaque dimanche, les objets recyclés se vendent sur la place du village.' },
+    { id: 'reparation_filets', nom: 'Réparation des filets', icone: '🪢', multiplicateur: 1.25, prix: 300_000, ile: 'mouettes',
+      description: 'Les vieux filets de pêche sont réparés et revendus aux pêcheurs de l\'île.' },
+    { id: 'contrat_usine', nom: 'Contrat avec une usine', icone: '📜', multiplicateur: 2.5, prix: 1_500_000, ile: 'mouettes',
       description: 'Une usine rachète toute la matière triée à bon prix.' },
+    { id: 'cooperative', nom: 'Coopérative des Mouettes', icone: '🤝', multiplicateur: 1.35, prix: 4_000_000, ile: 'mouettes',
+      description: 'Pêcheurs et association s\'unissent : la matière part directement chez les fabricants.' },
     { id: 'label_ecologique', nom: 'Label écologique', icone: '🌿', multiplicateur: 10, prix: 200_000_000, ile: 'grande',
       description: 'Le label reconnu dans tout l\'archipel : tes matières valent de l\'or.' },
   ],
+
+  // --- Équipement et association ------------------------------------------------
+  // Achats uniques à prix fixe, vendus par le kiosque de leur île (`ile`), qui ne
+  // prennent pas de place dans l'inventaire. `categorie` : 'equipement' (le joueur)
+  // ou 'association'. `requiert` : autre article à posséder avant. Effets (cumulés) :
+  //   capacite  : +x (fraction) de capacité pour tous les objets
+  //   recharge  : -x (fraction) sur la recharge de tous les objets (multiplicatif)
+  //   portee    : +x mètres de portée
+  //   vitesse   : +x (fraction) de vitesse de marche
+  //   quantite  : { zone | 'partout': +x } déchets en plus par action
+  //   double    : +x de chance qu'une action ramasse le double
+  //   cadence   : { categorie | 'toutes': +x } cadence de l'automatisation (toutes les îles)
+  //   entretien : -x (fraction) sur le carburant des machines (multiplicatif)
+  equipements: {
+    // ---- Île 1 : équipement du joueur
+    casquette: { nom: 'Casquette', categorie: 'equipement', ile: 'village', prix: 400,
+      description: 'À l\'ombre, on ramasse sans s\'arrêter.', effet: { recharge: 0.05 } },
+    sac_a_dos: { nom: 'Sac à dos', categorie: 'equipement', ile: 'village', prix: 950,
+      description: 'Une poche en plus pour chaque objet : tout le monde porte plus.', effet: { capacite: 0.2 } },
+    baskets: { nom: 'Baskets de course', categorie: 'equipement', ile: 'village', prix: 2_500,
+      description: 'Légères et souples : tu traverses la plage en un rien de temps.', effet: { vitesse: 0.15 } },
+    gourde: { nom: 'Gourde isotherme', categorie: 'equipement', ile: 'village', prix: 6_500,
+      description: 'De l\'eau fraîche toute la journée : moins de pauses.', effet: { recharge: 0.05 } },
+    lunettes: { nom: 'Lunettes de soleil', categorie: 'equipement', ile: 'village', prix: 15_000,
+      description: 'Plus d\'éblouissement : tu repères les déchets de plus loin.', effet: { portee: 0.4 } },
+    sac_rando: { nom: 'Sac de randonnée', categorie: 'equipement', ile: 'village', prix: 35_000, requiert: 'sac_a_dos',
+      description: 'Un grand sac à armature : encore plus de place pour tous tes objets.', effet: { capacite: 0.3 } },
+    velo: { nom: 'Vélo de plage', categorie: 'equipement', ile: 'village', prix: 80_000, requiert: 'baskets',
+      description: 'Gros pneus pour rouler sur le sable.', effet: { vitesse: 0.25 } },
+    montre: { nom: 'Montre de sport', categorie: 'equipement', ile: 'village', prix: 200_000,
+      description: 'Elle compte tes gestes et t\'aide à garder le rythme.', effet: { recharge: 0.07 } },
+    // ---- Île 1 : association
+    panneau_asso: { nom: 'Panneau de l\'association', categorie: 'association', ile: 'village', prix: 800,
+      description: 'Un panneau à l\'entrée de la plage : les promeneurs laissent moins traîner leurs déchets… et t\'aident.',
+      effet: { quantite: { partout: 0.05 } } },
+    tshirts: { nom: 'T-shirts de l\'association', categorie: 'association', ile: 'village', prix: 5_000,
+      description: 'Tout le monde te reconnaît : de temps en temps, quelqu\'un te tend un déchet de plus.',
+      effet: { double: 0.04 } },
+    fete_plage: { nom: 'Fête de la plage', categorie: 'association', ile: 'village', prix: 15_000,
+      description: 'Une grande journée de nettoyage : on connaît maintenant chaque recoin du sable.',
+      effet: { quantite: { sable: 0.10 } } },
+    ganivelles: { nom: 'Ganivelles des dunes', categorie: 'association', ile: 'village', prix: 40_000,
+      description: 'Des barrières en bois retiennent le sable… et les déchets qui s\'envolent.',
+      effet: { quantite: { dune: 0.15 } } },
+    club_plongee: { nom: 'Club de plongée', categorie: 'association', ile: 'village', prix: 65_000,
+      description: 'Les plongeurs t\'indiquent les meilleurs coins entre les rochers.',
+      effet: { quantite: { rochers: 0.15 } } },
+    journal: { nom: 'Article dans le journal', categorie: 'association', ile: 'village', prix: 150_000,
+      description: 'Tout le village parle de toi : les coups de main se multiplient.',
+      effet: { double: 0.04 } },
+    // ---- Île 2 : équipement du joueur
+    cire: { nom: 'Ciré de pêcheur', categorie: 'equipement', ile: 'mouettes', prix: 100_000,
+      description: 'Ni la pluie ni les embruns ne te ralentissent.', effet: { recharge: 0.06 } },
+    chaussures_trail: { nom: 'Chaussures de trail', categorie: 'equipement', ile: 'mouettes', prix: 400_000,
+      description: 'Elles accrochent sur les galets comme sur la vase.', effet: { vitesse: 0.2 } },
+    gilet: { nom: 'Gilet multipoches', categorie: 'equipement', ile: 'mouettes', prix: 450_000, requiert: 'sac_rando',
+      description: 'Des poches partout : chaque objet porte encore plus.', effet: { capacite: 0.4 } },
+    jumelles: { nom: 'Jumelles', categorie: 'equipement', ile: 'mouettes', prix: 900_000,
+      description: 'Tu vois les déchets de loin et tu les attrapes avant les mouettes.', effet: { portee: 0.6 } },
+    chronometre: { nom: 'Chronomètre', categorie: 'equipement', ile: 'mouettes', prix: 2_000_000,
+      description: 'Entraînement de champion : chaque geste est plus rapide.', effet: { recharge: 0.08 } },
+    // ---- Île 2 : association
+    cabane_asso: { nom: 'Cabane de l\'association', categorie: 'association', ile: 'mouettes', prix: 90_000,
+      description: 'L\'association a sa base sur l\'île : matériel rangé, équipe motivée.',
+      effet: { quantite: { partout: 0.08 } } },
+    fete_mouettes: { nom: 'Fête des Mouettes', categorie: 'association', ile: 'mouettes', prix: 200_000,
+      description: 'Tout le monde nettoie la grande plage avant le feu d\'artifice.',
+      effet: { quantite: { plage: 0.20 } } },
+    pacte_pecheurs: { nom: 'Pacte avec les pêcheurs', categorie: 'association', ile: 'mouettes', prix: 200_000,
+      description: 'Les pêcheurs rapportent ce qu\'ils trouvent entre les galets.',
+      effet: { quantite: { galets: 0.20 } } },
+    sentier_marais: { nom: 'Sentier du marais', categorie: 'association', ile: 'mouettes', prix: 200_000,
+      description: 'Un ponton de bois pour atteindre le cœur du marais sans s\'enliser.',
+      effet: { quantite: { marais: 0.20 } } },
+    gouter: { nom: 'Goûter des bénévoles', categorie: 'association', ile: 'mouettes', prix: 400_000,
+      description: 'Crêpes et jus de fruits : les bénévoles ramassent avec le sourire.',
+      effet: { cadence: { benevoles: 0.20 } } },
+    concours: { nom: 'Concours de ramassage', categorie: 'association', ile: 'mouettes', prix: 600_000,
+      description: 'Un trophée en jeu chaque semaine : tout le monde s\'y met.',
+      effet: { double: 0.05 } },
+    atelier_meca: { nom: 'Atelier mécanique', categorie: 'association', ile: 'mouettes', prix: 1_000_000,
+      description: 'Des machines bien réglées consomment moins de carburant.',
+      effet: { entretien: 0.25 } },
+    formation: { nom: 'Formation des bénévoles', categorie: 'association', ile: 'mouettes', prix: 3_000_000, requiert: 'gouter',
+      description: 'Gestes efficaces et bons outils : les bénévoles vont deux fois plus loin.',
+      effet: { cadence: { benevoles: 0.25 } } },
+    mecaniciens: { nom: 'Mécaniciens bénévoles', categorie: 'association', ile: 'mouettes', prix: 4_500_000, requiert: 'atelier_meca',
+      description: 'Des passionnés bichonnent les machines : elles tournent plus vite.',
+      effet: { cadence: { machines: 0.15 } } },
+  },
 
   // --- Automatisation ------------------------------------------------------------
   // Chaque article est une suite de paliers à prix fixes (niveau n = n-ième achat).
@@ -288,12 +532,13 @@ export const EQUILIBRAGE = Object.freeze({
   boutiques: {
     village: {
       nom: 'Kiosque de la plage',
-      outils: ['pince', 'gants', 'rateau', 'sac', 'filet'],
+      outils: ['pince', 'pelle', 'pique', 'seau', 'gants', 'rateau', 'telescopique', 'sac', 'filet', 'pince_double',
+        'brouette', 'crible', 'pince_pro', 'chariot'],
       automatisation: [], // île 1 = tutoriel manuel : automatisation bloquée (disponible dès l'île 2)
     },
     mouettes: {
       nom: 'Cabane des pêcheurs',
-      outils: ['tamis'],
+      outils: ['tamis', 'crochet', 'hotte', 'epuisette'],
       automatisation: ['benevoles', 'local_repos', 'reserve', 'aspirateur', 'cribleuse'],
     },
     grande: {

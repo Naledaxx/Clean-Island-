@@ -11,6 +11,7 @@
 //                    repos (réduit un cycle), capacite (réserve), energie (fournie), part (vente auto)
 
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
+import { effetsEquipement, bonusCadence } from './equipement.js';
 
 /** Articles qui ramassent (ont une cadence). */
 export function idsUnites(donnees = EQUILIBRAGE) {
@@ -79,13 +80,13 @@ function bilanEnergie(niveaux, donnees) {
 }
 
 /** Débit plein (déchets/s) d'un article sur une île, sans repos ni panne. */
-function debitPlein(id, niveaux, ile, donnees) {
+function debitPlein(id, niveaux, ile, donnees, effets) {
   const def = donnees.automatisation[id];
   const n = niveaux[id] ?? 0;
   if (!n || !def.cadence) return 0;
   const eff = donnees.iles[ile]?.efficacite?.[def.categorie] ?? 1;
   const bonus = def.categorie === 'benevoles' ? 1 : 1 + (niveaux.benevoles ?? 0) * donnees.bonusBenevole;
-  return n * def.cadence * eff * bonus;
+  return n * def.cadence * eff * bonus * (1 + bonusCadence(effets, def.categorie));
 }
 
 /**
@@ -96,11 +97,12 @@ function debitPlein(id, niveaux, ile, donnees) {
  */
 export function debitsAuto(etat, ile, donnees = EQUILIBRAGE, niveaux = etat.iles[ile]?.auto?.niveaux ?? {}) {
   const energie = bilanEnergie(niveaux, donnees);
+  const effets = effetsEquipement(etat, donnees);
   const parId = {};
   let benevolesPlein = 0, benevolesMoyen = 0, machines = 0, entretien = 0;
   for (const id of idsUnites(donnees)) {
     const def = donnees.automatisation[id];
-    const plein = debitPlein(id, niveaux, ile, donnees);
+    const plein = debitPlein(id, niveaux, ile, donnees, effets);
     if (!plein) continue;
     let moyen = plein;
     if (def.cycle) {
@@ -109,7 +111,7 @@ export function debitsAuto(etat, ile, donnees = EQUILIBRAGE, niveaux = etat.iles
     }
     if (def.besoinEnergie) moyen *= energie.facteur;
     parId[id] = moyen;
-    entretien += (niveaux[id] ?? 0) * (def.entretien ?? 0);
+    entretien += (niveaux[id] ?? 0) * (def.entretien ?? 0) * effets.entretien;
     if (def.categorie === 'benevoles') { benevolesPlein += plein; benevolesMoyen += moyen; } else machines += moyen;
   }
   return { parId, benevolesPlein, benevolesMoyen, machines, entretien, energie, moyen: benevolesMoyen + machines };
@@ -178,6 +180,7 @@ function avancerCycle(cycle, dt, dTravail, dRepos) {
 export function avancerAutomatisation(etat, dt, donnees = EQUILIBRAGE) {
   const A = donnees.automatisation;
   const unites = idsUnites(donnees);
+  const effets = effetsEquipement(etat, donnees);
   for (const [idIle, ileEtat] of Object.entries(etat.iles)) {
     const auto = ileEtat.auto;
     if (!auto) continue;
@@ -200,12 +203,12 @@ export function avancerAutomatisation(etat, dt, donnees = EQUILIBRAGE) {
     const { facteur: facteurEnergie } = bilanEnergie(niveaux, donnees);
     let sansCarburant = 0, avecCarburant = 0, cout = 0;
     for (const id of unites) {
-      const plein = debitPlein(id, niveaux, idIle, donnees);
+      const plein = debitPlein(id, niveaux, idIle, donnees, effets);
       if (!plein) continue;
       const def = A[id];
       const temps = def.cycle ? travailParCycle[def.cycle] : dt;
       const prod = plein * temps * (def.besoinEnergie ? facteurEnergie : 1);
-      if (def.entretien) { avecCarburant += prod; cout += niveaux[id] * def.entretien * dt; } else sansCarburant += prod;
+      if (def.entretien) { avecCarburant += prod; cout += niveaux[id] * def.entretien * effets.entretien * dt; } else sansCarburant += prod;
     }
     // Les unités à carburant ne tournent que pour la place laissée par les autres.
     let fraction = avecCarburant > 0 ? Math.min(1, Math.max(0, place - sansCarburant) / avecCarburant) : 0;
