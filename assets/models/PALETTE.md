@@ -167,3 +167,5 @@ remplacés par la couleur de la palette la plus proche (fiches mises à jour) :
 | `bateau_1` (coque bleue) | `#2f7fc1` | `ocean` `#2391c4` |
 | `bateau_4` (mât, gréement) | `#1d2b36` | `sombre` `#2b3a44` |
 | `centrale_solaire` (cellules) | `#2b5c8a` | `oceanProfond` `#145f94` |
+| `decor_arbre_tropical` (tronc) | `#7a5232` | `porte` `#7a4a2a` |
+| `decor_oyat` (brins) | `#b9c27a` | `herbeClaire` `#a5d86b` |

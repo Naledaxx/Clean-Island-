@@ -1014,11 +1014,23 @@
       "orientation": "-Z",
       "animations": [],
       "couleurs": [
+        "#a9794a",
         "#e9c88a",
         "#a5d86b",
-        "#ff8c42"
+        "#7cc457",
+        "#5ba646",
+        "#ff8c42",
+        "#5fd6cf",
+        "#ffcf4a",
+        "#ff8a8a",
+        "#5fd38d",
+        "#e8513f",
+        "#3aa6d8",
+        "#2b3a44",
+        "#fbf8ef"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 760
     },
     {
       "id": "shop_port",
@@ -1035,11 +1047,19 @@
       "orientation": "-Z",
       "animations": [],
       "couleurs": [
+        "#a9a59c",
         "#3aa6d8",
+        "#36b4d8",
         "#c9ced3",
-        "#a9794a"
+        "#2b3a44",
+        "#8d8f94",
+        "#fbf8ef",
+        "#145f94",
+        "#a9794a",
+        "#6e4a2c"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 426
     },
     {
       "id": "shop_falaises",
@@ -1459,9 +1479,13 @@
       "couleurs": [
         "#e3d7c1",
         "#b9b2a4",
-        "#7cc457"
+        "#ece2cc",
+        "#7cc457",
+        "#5ba646",
+        "#9c958a"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 376
     },
     {
       "id": "decor_parasol",
@@ -1540,9 +1564,24 @@
       ],
       "couleurs": [
         "#ffcf4a",
-        "#2b3a44"
+        "#2b3a44",
+        "#36b4d8",
+        "#e8513f"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 496,
+      "piecesMobiles": [
+        {
+          "objet": "tourelle",
+          "mouvement": "rotation",
+          "axe": "Y",
+          "pivot": [
+            0,
+            12.2,
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "decor_conteneur",
@@ -1560,10 +1599,12 @@
       "animations": [],
       "couleurs": [
         "#e0663f",
-        "#3aa6d8",
-        "#2f9a6e"
+        "#e8513f",
+        "#c9ced3",
+        "#2b3a44"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 140
     },
     {
       "id": "decor_phare",
@@ -1605,11 +1646,24 @@
         "vent"
       ],
       "couleurs": [
-        "#7a5232",
+        "#7a4a2a",
         "#2b8f43",
         "#5ba646"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 168,
+      "piecesMobiles": [
+        {
+          "objet": "couronne",
+          "mouvement": "rotation",
+          "axe": "Z",
+          "pivot": [
+            0,
+            3.2,
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "mini_ile_banc",
@@ -2327,10 +2381,16 @@
       "animations": [],
       "couleurs": [
         "#f2dcb0",
+        "#e0663f",
+        "#ece2cc",
         "#3aa6d8",
-        "#e0663f"
+        "#36b4d8",
+        "#7a4a2a",
+        "#ff8c42",
+        "#8d8f94"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 180
     },
     {
       "id": "decor_paletuvier",
@@ -2350,9 +2410,23 @@
       ],
       "couleurs": [
         "#6e4a2c",
-        "#2b8f43"
+        "#2b8f43",
+        "#4f7a3f"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 372,
+      "piecesMobiles": [
+        {
+          "objet": "feuillage",
+          "mouvement": "rotation",
+          "axe": "Z",
+          "pivot": [
+            0,
+            3.4,
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "decor_oyat",
@@ -2371,10 +2445,23 @@
         "vent"
       ],
       "couleurs": [
-        "#b9c27a",
-        "#e9c88a"
+        "#e9c88a",
+        "#a5d86b"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 34,
+      "piecesMobiles": [
+        {
+          "objet": "brins",
+          "mouvement": "rotation",
+          "axe": "Z",
+          "pivot": [
+            0,
+            0.05,
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "decor_tortue",

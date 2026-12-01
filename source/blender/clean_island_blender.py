@@ -244,6 +244,16 @@ class Piece:
         bmesh.ops.recalc_face_normals(self.bm, faces=faces)
         return bas + haut
 
+    def baton(self, a, b, r1, r2, c, seg=5):
+        """Cylindre (ou cône) qui relie exactement le point a (rayon r1) au point b (rayon r2)."""
+        a, b = Vector(a), Vector(b)
+        d = b - a
+        r = bmesh.ops.create_cone(self.bm, cap_ends=True, cap_tris=False, segments=seg,
+                                  radius1=r1, radius2=r2, depth=d.length)
+        rot = Vector((0, 0, 1)).rotation_difference(d.normalized()).to_matrix().to_4x4()
+        m = Matrix.Translation((a + b) / 2) @ rot
+        return self._colorier(r['verts'], c, m)
+
     def prisme_x(self, contour_zy, x0, x1, c):
         """Extrusion le long de X d'un contour (z, y) : toits à deux pans, chenilles, coques…"""
         v = self.prisme(list(contour_zy), x0, x1, c)

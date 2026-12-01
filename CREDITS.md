@@ -78,6 +78,15 @@ et sa licence. Règle du projet : uniquement des ressources **libres de droits**
 | `borne_recharge` | `assets/models/borne_recharge.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 | `centrale_solaire` | `assets/models/centrale_solaire.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 | `usine_recyclage` | `assets/models/usine_recyclage.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_falaise` | `assets/models/decor_falaise.glb` (source : `source/blender/lot5_grande_ile.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_grue` | `assets/models/decor_grue.glb` (source : `source/blender/lot5_grande_ile.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_conteneur` | `assets/models/decor_conteneur.glb` (source : `source/blender/lot5_grande_ile.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_immeuble` | `assets/models/decor_immeuble.glb` (source : `source/blender/lot5_grande_ile.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_paletuvier` | `assets/models/decor_paletuvier.glb` (source : `source/blender/lot5_grande_ile.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_oyat` | `assets/models/decor_oyat.glb` (source : `source/blender/lot5_grande_ile.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `decor_arbre_tropical` | `assets/models/decor_arbre_tropical.glb` (source : `source/blender/lot5_grande_ile.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `shop_port` | `assets/models/shop_port.glb` (source : `source/blender/lot5_grande_ile.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `shop_touristique` | `assets/models/shop_touristique.glb` (source : `source/blender/lot5_grande_ile.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 
 Les modèles Blender sont ajoutés ici lot par lot (voir CLAUDE.md, conventions Blender, et
 `source/blender/README.md`). Aucun modèle extérieur n'est utilisé.
