@@ -370,6 +370,17 @@ reçoivent l'état.
   `tickMondeFin` (`actions.js`) ; le solo les appelle dans le même ordre qu'avant.
   Réglages : `multijoueur` dans `equilibrage.js`. Actions permises aux joueurs :
   `ACTIONS_JOUEUR` (jamais `tick`, `rattraper` ni `dev_*`).
+- Étape 2 (serveur) : `src/serveur/serveurMulti.js` (Node, paquet `ws`) — un seul module,
+  intégré à Electron (« Héberger ») ou autonome (`npm run serveur`, `tools/serveur-multi.mjs`,
+  options `--port`, `--sauvegarde`, `--nouvelle`, `--solo`). Protocole JSON partagé et
+  vérifié dans `src/reseau/protocole.js` (pur, utilisé aussi par le client) : bonjour
+  (version = `package.json`, pseudo, jeton secret gardé sur le PC du joueur), action
+  numérotée → réponse accepté/refusé, etat / changements (diff par champ et par île,
+  4 fois par seconde), joueurs, journal, chat (1 message / 2 s, 200 caractères), ping.
+  Monde : 10 ticks par seconde. Débit limité par joueur (seau à jetons), messages de
+  16 Ko au plus, données nettoyées. Déconnexion : le joueur garde tout (retour avec son
+  jeton). Sauvegarde séparée (`stockageFichier.js` : principal + secours, écriture
+  atomique) toutes les 30 s et à l'arrêt ; au redémarrage, rattrapage hors ligne.
 
 ## 13. Technique
 
@@ -450,6 +461,7 @@ npm run dist       # créer le .exe Windows (electron-builder)
 npm run sons       # régénérer les sons (assets/sons/)
 npm run jouer      # jouer dans le navigateur (petit serveur local + ouverture du jeu)
 npm run simuler    # simuler une partie complète (équilibrage, durée par île)
+npm run serveur    # serveur multijoueur autonome (tests) : port 4747 par défaut
 ```
 
 ## 16. Arborescence
@@ -460,6 +472,8 @@ src/
   logique/      etat, actions, rng, format…    (couche 1 — pure, sans DOM ni disque)
   donnees/      equilibrage.js                 (TOUTES les valeurs d'équilibrage)
   rendu/        index.html, Three.js, HUD      (couche 2 — affichage)
+  reseau/       protocole.js                   (messages multijoueur, pur : client + serveur)
+  serveur/      serveurMulti.js, stockageFichier.js (serveur multijoueur, Node)
 assets/models/  MANIFEST.json + <id>.glb
 tests/          tests Node de la logique
 ```
