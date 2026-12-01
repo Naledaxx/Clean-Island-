@@ -344,6 +344,33 @@ Règles :
   multiplicateurs, stocks par île, distances, secrets) sont dans **un seul fichier de
   données** : `src/donnees/equilibrage.js`. Aucun nombre d'équilibrage ailleurs.
 
+## 12 bis. Multijoueur coopératif (2 à 4 joueurs) — en cours
+
+*(Demande de l'utilisateur du 01/12/2026 ; plan et partage validés.)* L'hôte (serveur) fait
+autorité : il valide les actions et calcule le tick ; les clients envoient des actions et
+reçoivent l'état.
+
+- **Partagé (monde)** : stocks de chaque île et zone, total ramassé, îles découvertes et
+  visitées (radar), îles secrètes, automatisation (bénévoles, machines, véhicules), réserve
+  des bacs de tri, **Association** (onglet du kiosque), **bateau** (un pour l'équipe), saison,
+  météo, événements (pour tous, partout), horloge, hasard (graine), tapis de déchets.
+- **Individuel (joueur)** : capsules, inventaire et chargement, outils, **Équipement**,
+  valorisations, succès, statistiques, recharge, traversée en cours, île actuelle, position.
+- **Argent partagé** : la réserve vendue (B), la vente automatique et le carburant sont
+  répartis à parts égales entre les joueurs connectés (chacun payé avec ses propres
+  valorisations ; ce qu'un joueur ne peut pas payer passe aux autres) ; hors ligne
+  (rattrapage de l'hôte), entre tous les joueurs de la partie. Ventes de ses propres objets :
+  individuelles. Conflits : ordre de réception par le serveur.
+- Partie neuve, ou départ depuis la partie solo de l'hôte (copie ; les autres commencent à
+  zéro). Sauvegarde multijoueur **séparée** (format `clean-island-multi`).
+- Mise en œuvre — étape 1 (logique) : `src/logique/multijoueur.js` (pur). Une partie =
+  `{ monde, joueurs: { id: { pseudo, couleur, connecte, etat } }, ordre }`. **Vue joueur** :
+  monde + fiche recollés = un état solo ; on applique le même `appliquerAction`, puis on
+  redécoupe (`CHAMPS_JOUEUR`). Le tick est séparé en `tickMondeDebut`, `tickJoueur`,
+  `tickMondeFin` (`actions.js`) ; le solo les appelle dans le même ordre qu'avant.
+  Réglages : `multijoueur` dans `equilibrage.js`. Actions permises aux joueurs :
+  `ACTIONS_JOUEUR` (jamais `tick`, `rattraper` ni `dev_*`).
+
 ## 13. Technique
 
 - Sauvegarde automatique dans un fichier du dossier de données de l'application

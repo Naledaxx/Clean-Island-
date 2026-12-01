@@ -34,18 +34,36 @@ function encaisser(etat, quantite, donnees) {
   return gain;
 }
 
+// --- Le tick en trois morceaux (le multijoueur fait avancer le monde une fois, et
+// chaque joueur à part). Ils modifient l'état reçu (copie déjà faite par l'appelant).
+
+/** Monde, début du tick : horloge et automatisation de toutes les îles. */
+export function tickMondeDebut(etat, dt, { donnees }) {
+  etat.temps += dt;
+  avancerAutomatisation(etat, dt, donnees);
+}
+
+/** Joueur : recharge de l'outil et traversée (une île secrète peut être aperçue à l'arrivée). */
+export function tickJoueur(etat, dt, { rng, donnees }) {
+  etat.recharge = Math.max(0, etat.recharge - dt);
+  const enMer = Boolean(etat.voyage);
+  avancerVoyage(etat, dt);
+  if (enMer && !etat.voyage) tenterSecret(etat, rng, donnees.secrets.chanceTraversee, 'traversee', donnees);
+}
+
+/** Monde, fin du tick : garantie des îles secrètes, météo et événements. */
+export function tickMondeFin(etat, dt, { rng, donnees }) {
+  avancerSecrets(etat, dt, donnees);
+  avancerGestion(etat, rng, donnees);
+}
+
 const GESTIONNAIRES = {
-  tick(etat, { dt }, { rng, donnees }) {
+  tick(etat, { dt }, ctx) {
     if (!(dt > 0)) return etat;
-    etat.temps += dt;
-    etat.recharge = Math.max(0, etat.recharge - dt);
-    avancerAutomatisation(etat, dt, donnees);
-    const enMer = Boolean(etat.voyage);
-    avancerVoyage(etat, dt);
-    // Fin d'une traversée : en mer, on aperçoit parfois une île secrète.
-    if (enMer && !etat.voyage) tenterSecret(etat, rng, donnees.secrets.chanceTraversee, 'traversee', donnees);
-    avancerSecrets(etat, dt, donnees);
-    avancerGestion(etat, rng, donnees);
+    // Le même ordre qu'avant le multijoueur : monde (début), joueur, monde (fin).
+    tickMondeDebut(etat, dt, ctx);
+    tickJoueur(etat, dt, ctx);
+    tickMondeFin(etat, dt, ctx);
     return etat;
   },
 
