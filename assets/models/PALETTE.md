@@ -164,3 +164,6 @@ remplacés par la couleur de la palette la plus proche (fiches mises à jour) :
 | `outil_brouette`, `outil_filet_tortues` | `#3fae6a` | `feuillage` `#3fae4f` |
 | `outil_filet_tortues`, `outil_hotte` (bois sombre) | `#6b4a2b` | `boisFonce` `#6e4a2c` |
 | `outil_epuisette` (poche turquoise) | `#3fb7c4` | `lagon` `#5fd6cf` |
+| `bateau_1` (coque bleue) | `#2f7fc1` | `ocean` `#2391c4` |
+| `bateau_4` (mât, gréement) | `#1d2b36` | `sombre` `#2b3a44` |
+| `centrale_solaire` (cellules) | `#2b5c8a` | `oceanProfond` `#145f94` |

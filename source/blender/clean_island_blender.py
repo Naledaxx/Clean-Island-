@@ -244,6 +244,14 @@ class Piece:
         bmesh.ops.recalc_face_normals(self.bm, faces=faces)
         return bas + haut
 
+    def prisme_x(self, contour_zy, x0, x1, c):
+        """Extrusion le long de X d'un contour (z, y) : toits à deux pans, chenilles, coques…"""
+        v = self.prisme(list(contour_zy), x0, x1, c)
+        for s in v:
+            a, b, d = s.co
+            s.co = (b, d, a)
+        return v
+
     def deformer(self, fonction, verts=None):
         """Applique fonction(Vector) → Vector à des sommets (tous par défaut), en coordonnées du jeu."""
         for v in (verts if verts is not None else self.bm.verts):
@@ -358,6 +366,19 @@ def animer(obj, nom, cles, propriete='rotation', axe='x', ips=24, lineaire=False
     """Ajoute l'animation `nom` (piste NLA du même nom) à obj.
     cles = [(temps en s, valeur)] ; rotation en radians ou déplacement en mètres, axe du jeu.
     Plusieurs objets peuvent porter une piste du même nom : l'export les réunit en un clip."""
+    if propriete == 'echelle':  # échelle uniforme (voyant qui clignote, vapeur qui gonfle)
+        obj.animation_data_create()
+        action = bpy.data.actions.new(f'{nom}_{obj.name}')
+        obj.animation_data.action = action
+        for t, v in cles:
+            obj.scale = (v, v, v)
+            obj.keyframe_insert('scale', frame=1 + t * ips)
+        obj.scale = (1, 1, 1)
+        piste = obj.animation_data.nla_tracks.new()
+        piste.name = nom
+        piste.strips.new(nom, 1, action)
+        obj.animation_data.action = None
+        return
     canal, signe = (AXES if propriete == 'rotation' else POSITIONS)[axe]
     chemin = 'rotation_euler' if propriete == 'rotation' else 'location'
     depart = getattr(obj, chemin)[canal]

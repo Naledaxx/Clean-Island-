@@ -17,7 +17,7 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
   - 11 : `.exe` publié : release **v1.0.1** sur GitHub (installateur + portable), 01/12/2026.
 - **À faire** :
   - fusionner dans `main` la correction du workflow (une seule release par tag) avant la prochaine version ;
-  - modèles Blender (session séparée) : **lots 1 à 3 faits** (44 / 73 modèles), voir plus bas.
+  - modèles Blender (session séparée) : **lots 1 à 4 faits** (57 / 73 modèles), voir plus bas.
 
 ## Règles codées aujourd'hui
 - **Économie** :
@@ -86,7 +86,7 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
 Sources dans `source/blender/` (scripts Python + `.blend`, « créé avec Claude et Blender »),
 palette dans `assets/models/PALETTE.md`, mode d'emploi dans `source/blender/README.md`.
 Une branche par lot, chacune partant de la précédente : `modeles-blender-lot1` (depuis
-`main`), `-lot2`, `-lot3`. Lots 1 et 2 validés, lot 3 en attente. Aucune n'est fusionnée.
+`main`), `-lot2`, `-lot3`, `-lot4`. Lots 1 à 3 validés, lot 4 en attente. Aucune n'est fusionnée.
 Décision du 01/12/2026 : les modèles que le jeu n'utilise pas sont modélisés quand même.
 - **Lot 1 — fait (01/12/2026)** : 30 modèles finaux, 331 Ko de `.glb` au total.
   - 5 déchets du tapis : 20 à 36 triangles, 1 maillage, 1 matériau (couleurs de sommets).
@@ -110,9 +110,14 @@ Décision du 01/12/2026 : les modèles que le jeu n'utilise pas sont modélisés
   - Palmes à deux faces dans la géométrie (pas de matériau double face, perdu à la fusion).
   - Animations pour la galerie : `vent` (palmier, parasol), `rotation` (radar),
     `ouverture` (coffre), `flotter` (bouée).
-- **Restent 29 modèles** :
-  - lot 4 : `aspirateur_plage`, `cribleuse`, `camion`, `bateau_collecteur`, `bateau_1` à `bateau_4`,
-    `drone`, `robot`, `borne_recharge`, `centrale_solaire`, `usine_recyclage` ;
+- **Lot 4 — fait (01/12/2026)** : `aspirateur_plage`, `cribleuse`, `camion`, `bateau_collecteur`,
+  `drone`, `robot` (unités mobiles : 1 matériau à couleurs de sommets, une primitive par pièce),
+  `borne_recharge`, `centrale_solaire`, `usine_recyclage`, et les bateaux `bateau_1` (barque,
+  creuse : on s'y tient pendant les traversées) à `bateau_4` (catamaran).
+  - Pièces mobiles : roues, brosse, tambour rotatif, hélices, galets de chenilles, bras du robot,
+    tapis roulants, grue du chalutier, voiles, voyant, bouffées de vapeur.
+  - 168 à 984 triangles, tous sous leur budget.
+- **Restent 16 modèles** :
   - lot 5 (Grande Île) : `decor_falaise`, `decor_grue`, `decor_conteneur`, `decor_immeuble`,
     `decor_paletuvier`, `decor_oyat`, `decor_arbre_tropical`, `shop_port`, `shop_touristique` ;
   - lot 6 (îles secrètes) : `decor_tortue`, `decor_phare`, `shop_mini_ile`, `shop_oceanique`,

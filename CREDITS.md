@@ -65,6 +65,19 @@ et sa licence. Règle du projet : uniquement des ressources **libres de droits**
 | `radar` | `assets/models/radar.glb` (source : `source/blender/lot3_decors.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 | `coffre` | `assets/models/coffre.glb` (source : `source/blender/lot3_decors.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 | `bouee` | `assets/models/bouee.glb` (source : `source/blender/lot3_decors.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `aspirateur_plage` | `assets/models/aspirateur_plage.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `cribleuse` | `assets/models/cribleuse.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `camion` | `assets/models/camion.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `bateau_collecteur` | `assets/models/bateau_collecteur.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `bateau_1` | `assets/models/bateau_1.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `bateau_2` | `assets/models/bateau_2.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `bateau_3` | `assets/models/bateau_3.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `bateau_4` | `assets/models/bateau_4.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `drone` | `assets/models/drone.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `robot` | `assets/models/robot.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `borne_recharge` | `assets/models/borne_recharge.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `centrale_solaire` | `assets/models/centrale_solaire.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `usine_recyclage` | `assets/models/usine_recyclage.glb` (source : `source/blender/lot4_machines.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 
 Les modèles Blender sont ajoutés ici lot par lot (voir CLAUDE.md, conventions Blender, et
 `source/blender/README.md`). Aucun modèle extérieur n'est utilisé.
