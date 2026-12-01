@@ -131,6 +131,64 @@ ipcMain.handle('sauvegarde:importer', async (e) => {
   } catch (err) { return { ok: false, erreur: err.message }; }
 });
 
+// ---------------------------------------------------------------- multijoueur (hôte)
+// « Héberger une partie » : le serveur multijoueur tourne dans ce processus, sans aucune
+// commande pour le joueur. Sauvegarde multijoueur séparée (multijoueur.json).
+let serveurMulti = null;
+const { pathToFileURL } = require('node:url');
+const os = require('node:os');
+const importer = (chemin) => import(pathToFileURL(path.join(__dirname, '..', chemin)).href);
+
+function adressesReseau(port) {
+  const ip = Object.values(os.networkInterfaces()).flat()
+    .filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => i.address);
+  return { local: `127.0.0.1:${port}`, reseau: ip.map((a) => `${a}:${port}`) };
+}
+
+ipcMain.handle('multi:heberger', async (_e, options) => {
+  try {
+    if (serveurMulti) return { ok: true, port: serveurMulti.port, adresses: adressesReseau(serveurMulti.port), dejaLance: true };
+    const mode = ['nouvelle', 'reprendre', 'solo'].includes(options?.mode) ? options.mode : 'reprendre';
+    const port = Number.isInteger(options?.port) && options.port > 1023 && options.port < 65536 ? options.port : undefined;
+    const [{ creerServeurMulti }, { stockageFichier }, { relire }] = await Promise.all([
+      importer('serveur/serveurMulti.js'), importer('serveur/stockageFichier.js'), importer('logique/sauvegarde.js'),
+    ]);
+    let depuisSolo = null;
+    if (mode === 'solo') {
+      const f = fichiers();
+      const texte = lireSiPresent(f.principal) ?? lireSiPresent(f.secours);
+      if (!texte) return { ok: false, erreur: 'Aucune partie solo à reprendre.' };
+      depuisSolo = relire(texte).etat;
+    }
+    serveurMulti = creerServeurMulti({
+      version: app.getVersion(), ...(port ? { port } : {}),
+      stockage: stockageFichier(path.join(app.getPath('userData'), 'multijoueur.json')),
+      depuisSolo, nouvelle: mode !== 'reprendre',
+      journal: (t) => console.log(`[multijoueur] ${t}`),
+    });
+    const r = await serveurMulti.demarrer();
+    return { ok: true, port: r.port, adresses: adressesReseau(r.port) };
+  } catch (e) {
+    serveurMulti = null;
+    const occupe = e?.code === 'EADDRINUSE';
+    return { ok: false, erreur: occupe ? 'Le port est déjà utilisé (une autre partie est-elle lancée ?).' : `Impossible de lancer la partie : ${e.message}` };
+  }
+});
+ipcMain.handle('multi:arreter', async () => {
+  if (serveurMulti) { const s = serveurMulti; serveurMulti = null; await s.arreter(); }
+  return { ok: true };
+});
+ipcMain.handle('multi:etat', () => (serveurMulti ? { lance: true, port: serveurMulti.port, adresses: adressesReseau(serveurMulti.port) } : { lance: false }));
+
+// En quittant : la partie multijoueur hébergée est sauvegardée avant de fermer.
+let fermeture = false;
+app.on('before-quit', (e) => {
+  if (!serveurMulti || fermeture) return;
+  e.preventDefault();
+  fermeture = true;
+  serveurMulti.arreter().finally(() => { serveurMulti = null; app.quit(); });
+});
+
 ipcMain.on('plateforme:info', (e) => {
   e.returnValue = { dev: estDev, version: app.getVersion(), modelesGlb: modelesGlbPresents() };
 });

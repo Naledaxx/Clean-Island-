@@ -66,6 +66,11 @@ export const PALETTE = Object.freeze({
   corailFonce: '#d9576b',
   sableBlanc: '#fbf3df',
   mousse: '#4f8f3a',
+  // Multijoueur : une couleur par joueur (pseudo, avatar, chat)
+  joueur0: '#ffcf4a',
+  joueur1: '#4fc3f7',
+  joueur2: '#ff7a8a',
+  joueur3: '#7ddc6f',
   // Météo
   pluie: '#d6e8f5',
   eclair: '#f4f7ff',
@@ -154,6 +159,10 @@ const VARIABLES_CSS = {
   '--bleu': PALETTE.bleuVif,
   '--rouge': PALETTE.rouge,
   '--nuit': PALETTE.nuit,
+  '--joueur-0': PALETTE.joueur0,
+  '--joueur-1': PALETTE.joueur1,
+  '--joueur-2': PALETTE.joueur2,
+  '--joueur-3': PALETTE.joueur3,
   '--fond-panneau': 'rgba(12, 40, 56, 0.62)',
   '--fond-fenetre': 'rgba(12, 40, 56, 0.92)',
 };

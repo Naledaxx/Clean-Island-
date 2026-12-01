@@ -381,6 +381,19 @@ reçoivent l'état.
   16 Ko au plus, données nettoyées. Déconnexion : le joueur garde tout (retour avec son
   jeton). Sauvegarde séparée (`stockageFichier.js` : principal + secours, écriture
   atomique) toutes les 30 s et à l'arrêt ; au redémarrage, rattrapage hors ligne.
+- Étape 3 (client) : une partie multijoueur s'ouvre en rechargeant la page avec
+  `?multi=<adresse>&pseudo=…` (`&hote=1` pour l'hôte, `&profil=N` pour tester plusieurs
+  joueurs sur un même PC) : le solo et sa sauvegarde ne sont jamais touchés.
+  `src/rendu/reseau/moteurReseau.js` = même interface que le moteur solo (etat, envoyer,
+  abonner) ; le tick local n'avance que l'affichage (recharge, traversée).
+  `transport.js` isole la connexion (WebSocket direct aujourd'hui, relais en ligne plus
+  tard). Jeton secret par PC (localStorage). `src/rendu/ui/multijoueur.js` : menu
+  Héberger (Electron seulement) / Rejoindre, salle d'attente dans l'écran de pause,
+  journal en direct, chat (T), latence. Electron : `multi:heberger` / `multi:arreter`
+  (`main.cjs`) lancent le serveur dans l'application (import ESM, fonctionne dans
+  l'archive du .exe), sauvegarde `multijoueur.json`, arrêt propre en quittant. Les tas
+  ramassés disparaissent à la confirmation de l'hôte (`dernierRamassage`). Navigateur :
+  `/version.json` sert la version du jeu (`tools/serveur.mjs`).
 
 ## 13. Technique
 

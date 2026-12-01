@@ -3,6 +3,8 @@
 
 import * as THREE from 'three';
 import { creerMoteur } from './moteur.js';
+import { connecterPartie, jetonDuPc, versionDuJeu } from './reseau/moteurReseau.js';
+import { partieDemandee, brancherMenuMulti, brancherPartieMulti, afficherEchecConnexion } from './ui/multijoueur.js';
 import { appliquerThemeCss } from './theme.js';
 import { remplirIcones, activerInfobulles } from './ui/ecrans.js';
 import { prechargerModeles } from './modeles/chargeur.js';
@@ -60,10 +62,25 @@ await prechargerModeles();
 
 // ---------------------------------------------------------------- état
 const modeDev = Boolean(window.plateforme?.dev);
-// Sauvegarde : fichier (Electron) ou stockage du navigateur ; copie de secours si besoin.
-const stockage = creerStockage();
-const partieChargee = await chargerPartie(stockage);
-const moteur = creerMoteur(partieChargee.etat ?? undefined, { dev: modeDev });
+// Multijoueur (?multi=adresse) : l'état vient de l'hôte ; sinon partie solo sauvegardée.
+const demandeMulti = partieDemandee();
+let stockage = null;
+let partieChargee = { etat: null, enregistreLe: 0, avertissement: null };
+let moteur;
+if (demandeMulti) {
+  try {
+    moteur = await connecterPartie({ adresse: demandeMulti.adresse, pseudo: demandeMulti.pseudo,
+      jeton: jetonDuPc(demandeMulti.profil), version: await versionDuJeu() });
+  } catch (e) {
+    afficherEchecConnexion(e.message);
+    await new Promise(() => {}); // le jeu ne démarre pas : l'écran propose de réessayer ou le solo
+  }
+} else {
+  // Sauvegarde : fichier (Electron) ou stockage du navigateur ; copie de secours si besoin.
+  stockage = creerStockage();
+  partieChargee = await chargerPartie(stockage);
+  moteur = creerMoteur(partieChargee.etat ?? undefined, { dev: modeDev });
+}
 
 // ---------------------------------------------------------------- monde
 // L'île affichée est celle où se trouve le joueur ; en traversée, la pleine mer.
@@ -124,7 +141,16 @@ moteur.abonner((etat, avant, action) => {
   if (etat.equipements !== avant.equipements) joueur.facteurVitesse = facteurVitesse(etat); // équipement : vitesse de marche
   boutique.afficher(etat);
   if (action.type !== 'tick') retours.changement(etat, avant); // achats, ventes, paliers…
-  else retours.automatisation(etat, avant); // réserve pleine, panne
+  if (action.type === 'tick' || action.type === 'reseau') retours.automatisation(etat, avant); // réserve pleine, panne
+  // Ramassage confirmé (tout de suite en solo, à la réponse de l'hôte en multijoueur) :
+  // les tas visés disparaissent ou rétrécissent.
+  const r = etat.dernierRamassage;
+  if (ramassageEnAttente && r && r.quantite > 0 && JSON.stringify(r) !== JSON.stringify(avant.dernierRamassage)) {
+    const retires = dechets.retirer(ramassageEnAttente.cible, r.quantite);
+    retours.ramassage(retires, r.quantite, r.double);
+    ramassageEnAttente = null;
+    cible = null;
+  }
   retours.voyage(etat, avant); // radar, arrivée sur une île
   retours.gestion(etat, avant); // saison, tempête, événements, succès
   carte.afficher(etat);
@@ -231,7 +257,7 @@ for (const curseur of document.querySelectorAll('#volumes input[data-canal]')) {
 }
 
 window.addEventListener('keydown', (e) => {
-  if (e.repeat) return;
+  if (e.repeat || e.target instanceof HTMLInputElement) return; // on écrit (chat, pseudo…) : pas de raccourci
   if (e.code === 'F3' && galerie) {
     e.preventDefault();
     if (menuOuvert === 'galerie') fermerMenu(false);
@@ -275,6 +301,7 @@ window.addEventListener('wheel', (e) => {
 }, { passive: true });
 
 let cible = null;
+let ramassageEnAttente = null; // { cible } : en attente de la confirmation du ramassage
 canvas.addEventListener('mousedown', (e) => {
   if (e.button !== 0 || menuOuvert || moteur.etat.voyage) return; // la galerie utilise la souris librement
   if (!joueur.actif) { joueur.verrouiller(); return; }
@@ -282,15 +309,8 @@ canvas.addEventListener('mousedown', (e) => {
   const objet = outilActif(moteur.etat);
   if (placeRestante(objet, undefined, moteur.etat) <= 0) { hud.refus(); retours.plein(statsOutil(objet).nom); return; } // objet plein
   if (!cible) return;
-  const avant = moteur.etat;
-  const apres = moteur.envoyer({ type: 'ramasser', zone: cible.zone });
-  const r = apres.dernierRamassage;
-  if (apres.totalRamasse > avant.totalRamasse && r) {
-    const { densites } = lectureZones(apres);
-    const retires = dechets.retirer(cible, r.quantite, densites[cible.zone] ?? 1, horloge.getElapsed());
-    retours.ramassage(retires, r.quantite, r.double);
-    cible = null;
-  }
+  ramassageEnAttente = { cible };
+  moteur.envoyer({ type: 'ramasser', zone: cible.zone });
 });
 
 // ---------------------------------------------------------------- voyage
@@ -371,9 +391,17 @@ function boucle(t) {
 }
 requestAnimationFrame(boucle);
 
-// Sauvegarde automatique, export / import / nouvelle partie, progression hors ligne.
-const partie = brancherPartie({ moteur, stockage });
-partie.rattraper(partieChargee.enregistreLe, partieChargee.avertissement);
+// Solo : sauvegarde automatique, export / import / nouvelle partie, progression hors ligne,
+// et menu multijoueur. Multijoueur : salle d'attente, journal, chat, latence (l'hôte sauvegarde).
+let partie = null;
+if (moteur.multijoueur) {
+  brancherPartieMulti({ moteur, demande: demandeMulti, joueur });
+  moteur.surRefus(() => { ramassageEnAttente = null; });
+} else {
+  partie = brancherPartie({ moteur, stockage });
+  partie.rattraper(partieChargee.enregistreLe, partieChargee.avertissement);
+  brancherMenuMulti();
+}
 
 // Accès de débogage pour les tests : lecture de l'état ; envoi d'actions
 // seulement en mode développeur (les actions dev_ sont refusées sinon).
@@ -389,5 +417,6 @@ window.__plagePropre = {
   get automatisation() { return modeDev ? monde.auto : undefined; },
   get decor() { return modeDev ? monde.decor : undefined; },
   envoyer: modeDev ? envoyer : undefined,
-  sauvegarder: modeDev ? () => partie.sauvegarder() : undefined,
+  sauvegarder: modeDev && partie ? () => partie.sauvegarder() : undefined,
+  get multijoueur() { return moteur.multijoueur ? { id: moteur.id, joueurs: moteur.joueurs, latence: moteur.latence } : null; },
 };

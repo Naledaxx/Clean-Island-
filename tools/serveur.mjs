@@ -48,6 +48,12 @@ function cheminAutorise(urlChemin) {
 const serveur = createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
   if (req.url === '/' || req.url === '') { res.writeHead(302, { Location: PAGE }).end(); return; }
+  // Version du jeu (le multijoueur refuse les versions différentes).
+  if (req.url === '/version.json') {
+    const { version } = JSON.parse(await readFile(join(RACINE, 'package.json'), 'utf8'));
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }).end(JSON.stringify({ version }));
+    return;
+  }
   const chemin = cheminAutorise(req.url);
   try {
     if (!chemin || !(await stat(chemin)).isFile()) throw new Error('absent');

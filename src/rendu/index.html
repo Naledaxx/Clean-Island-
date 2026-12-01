@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' 'sha256-pk/kcudWY92QDcPpO1XEspxbBaoExx4yfQ8k/G/zRqU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' file: blob: data:">
+        content="default-src 'self'; script-src 'self' 'sha256-pk/kcudWY92QDcPpO1XEspxbBaoExx4yfQ8k/G/zRqU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' file: blob: data: ws: wss:">
   <title>Clean Island</title>
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
@@ -34,6 +34,9 @@
         <div class="panneau" id="gestion-boite" data-infobulle="">
           <span id="saison-icone"></span><span id="saison-texte"></span>
           <span id="meteo-icone"></span><span id="meteo-texte" class="petit"></span>
+        </div>
+        <div class="panneau cache" id="multi-boite" data-infobulle="Partie multijoueur">
+          <span data-icone="benevoles"></span><span id="multi-joueurs"></span><span id="multi-ping" class="petit"></span>
         </div>
         <div class="panneau cache" id="evenement-boite">
           <div class="ligne-titre"><span id="evenement-icone"></span><span id="evenement-texte"></span><span id="evenement-temps" class="chiffre"></span></div>
@@ -69,6 +72,10 @@
       <div class="barre"><div id="traversee-barre" class="remplissage"></div></div>
     </div>
 
+    <div id="journal-multi" class="cache">
+      <div id="journal-lignes"></div>
+      <input id="chat-saisie" class="cache" maxlength="200" placeholder="Message à l'équipe (Entrée pour envoyer, Échap pour annuler)" autocomplete="off">
+    </div>
     <div id="bas">
       <div id="outil-detail" class="panneau"></div>
       <div id="inventaire"></div>
@@ -95,6 +102,21 @@
         <label>Ambiance<input type="range" min="0" max="100" data-canal="ambiance"></label>
         <label data-infobulle="Emplacement prévu : aucune musique pour l'instant.">Musique<input type="range" min="0" max="100" data-canal="musique"></label>
       </div>
+      <div id="multi-accueil" class="multi-accueil">
+        <span class="petit"><span data-icone="benevoles"></span>Jouer à plusieurs (2 à 4)</span>
+        <div class="boutons">
+          <button class="secondaire cache" id="multi-heberger" data-infobulle="Ton PC accueille la partie : tes amis s'y connectent">Héberger une partie</button>
+          <button class="secondaire" id="multi-rejoindre" data-infobulle="Te connecter à la partie d'un ami">Rejoindre une partie</button>
+        </div>
+      </div>
+      <div id="multi-salle" class="multi-salle cache">
+        <div class="multi-titre"><span data-icone="benevoles"></span><b>Partie multijoueur</b><span id="multi-salle-adresse" class="petit"></span></div>
+        <ul id="multi-salle-joueurs"></ul>
+        <div class="boutons">
+          <button class="secondaire" id="multi-quitter">Quitter la partie</button>
+          <button class="secondaire cache" id="multi-arreter" data-infobulle="Arrête la partie pour tout le monde (elle est sauvegardée)">Arrêter la partie</button>
+        </div>
+      </div>
       <div id="partie" class="partie">
         <span id="partie-etat" class="petit"></span>
         <div class="boutons">
@@ -111,7 +133,7 @@
         <li><kbd>1</kbd>–<kbd>5</kbd> / <kbd>molette</kbd> changer d'objet</li>
         <li><kbd>B</kbd> kiosque : <b>vendre tes déchets</b> contre des capsules, acheter</li>
         <li><kbd>M</kbd> carte des îles · <kbd>E</kbd> monter dans le bateau (au bout du quai)</li>
-        <li><kbd>J</kbd> succès</li>
+        <li><kbd>J</kbd> succès · <kbd>T</kbd> parler à l'équipe (multijoueur)</li>
         <li><kbd>Échap</kbd> pause</li>
         <li class="dev-seulement"><kbd>F3</kbd> galerie des modèles (mode développeur)</li>
       </ul>
@@ -163,6 +185,42 @@
       </header>
       <div id="carte-contenu" class="articles"></div>
       <footer><span data-icone="info"></span>Bénévoles et machines continuent de travailler sur chaque île quand tu es ailleurs. La réserve d'une île se vend sur cette île.</footer>
+    </div>
+  </div>
+
+  <div id="multi" class="ecran cache">
+    <div class="fenetre fenetre-etroite" role="dialog" aria-labelledby="multi-titre">
+      <header>
+        <div class="titre">
+          <span data-icone="benevoles"></span>
+          <div><h2 id="multi-titre">Multijoueur</h2><span class="petit" id="multi-sous-titre"></span></div>
+        </div>
+        <button class="icone-seule" id="multi-fermer" aria-label="Fermer"><span data-icone="fermer"></span></button>
+      </header>
+      <div class="formulaire">
+        <label>Ton pseudo<input id="multi-pseudo" maxlength="16" autocomplete="off"></label>
+        <div id="multi-form-rejoindre" class="cache">
+          <label>Adresse de l'hôte<input id="multi-adresse" placeholder="ex. 192.168.1.20:4747" autocomplete="off"></label>
+          <p class="petit">L'hôte voit son adresse en cliquant sur « Héberger une partie ».</p>
+        </div>
+        <div id="multi-form-heberger" class="cache">
+          <span class="petit">Partie</span>
+          <label class="choix"><input type="radio" name="multi-mode" value="reprendre" checked> Reprendre la partie multijoueur (ou en commencer une si aucune)</label>
+          <label class="choix"><input type="radio" name="multi-mode" value="nouvelle"> Nouvelle partie (tout le monde commence au village)</label>
+          <label class="choix"><input type="radio" name="multi-mode" value="solo"> Partir de ma partie solo (copiée ; elle-même reste intacte)</label>
+        </div>
+        <div id="multi-resultat" class="cache"></div>
+        <p id="multi-erreur" class="alerte"></p>
+        <div class="boutons"><button id="multi-valider">Valider</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="multi-perdu" class="ecran cache">
+    <div class="carte-ecran">
+      <h2>Connexion perdue</h2>
+      <p id="multi-perdu-texte"></p>
+      <div class="boutons"><button id="multi-reconnecter">Se reconnecter</button><button class="secondaire" id="multi-solo">Revenir au jeu solo</button></div>
     </div>
   </div>
 
