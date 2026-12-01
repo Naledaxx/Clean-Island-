@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { creerModele, IDS_PROVISOIRES } from '../src/rendu/modeles/formesProvisoires.js';
 
@@ -63,7 +64,7 @@ test('identifiant inconnu : cube magenta signalé, jamais de plantage', () => {
 test('seul le chargeur utilise les formes provisoires (aucun code ne dépend de la forme)', async () => {
   const { readdirSync, statSync } = await import('node:fs');
   const { join } = await import('node:path');
-  const racine = new URL('../src/', import.meta.url).pathname;
+  const racine = fileURLToPath(new URL('../src/', import.meta.url));
   const fautifs = [];
   const parcourir = (d) => {
     for (const n of readdirSync(d)) {
@@ -82,7 +83,7 @@ test('tous les identifiants de modèles utilisés par le code sont au manifeste'
   const { readdirSync, statSync } = await import('node:fs');
   const { join } = await import('node:path');
   const ids = new Set(manifeste.modeles.map((m) => m.id));
-  const racine = new URL('../src/rendu/', import.meta.url).pathname;
+  const racine = fileURLToPath(new URL('../src/rendu/', import.meta.url));
   const inconnus = [];
   const parcourir = (d) => {
     for (const n of readdirSync(d)) {

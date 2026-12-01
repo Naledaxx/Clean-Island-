@@ -1,7 +1,7 @@
 {
   "name": "clean-island",
   "productName": "Clean Island",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Jeu incrémental de nettoyage de plages en 3D",
   "main": "src/electron/main.cjs",
   "type": "module",
