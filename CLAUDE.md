@@ -381,9 +381,14 @@ Règles :
     les modules `three/examples/jsm` sont ajoutés explicitement (`files`, `from`/`to`).
   - Mode développeur (`--dev`) **impossible dans la version installée** (`app.isPackaged`),
     outils de développement et F12 désactivés.
-  - `.github/workflows/publier.yml` : sur un tag `v*`, construit sur Windows, lance
-    `npm test`, publie dans les Releases (`--publish always`, `GITHUB_TOKEN`). La
-    version du tag doit être celle de `package.json`. Le .exe n'est pas signé.
+  - `.github/workflows/publier.yml` : sur un tag `v*`, construit sur Windows
+    (`--publish never`), lance `npm test`, puis publie **une seule** release avec
+    `gh release create` (les deux .exe). La version du tag doit être celle de
+    `package.json`. Le .exe n'est pas signé. Les tests doivent marcher sous Windows
+    (chemins avec `fileURLToPath`, jamais `URL.pathname`).
+  - Publier : changer la version, fusionner dans `main`, puis depuis un clone Git
+    `git tag vX.Y.Z` et `git push origin vX.Y.Z` (la session Claude ne peut pas
+    envoyer de tag). Première version publiée : **v1.0.1** (01/12/2026).
 
 ## 14. Méthode de travail
 
