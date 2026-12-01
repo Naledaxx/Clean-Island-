@@ -1,92 +1,81 @@
-# Clean Island — état du projet (01/12/2026)
+# Clean Island — état du projet (01/12/2026, multijoueur prêt pour la v1.1.0)
 
-**Dépôt** : `Naledaxx/Clean-Island-` · **branche** : `claude/plage-propre-incremental-game-kqaz23`.
-`main` contient les étapes 0 à 5 (PR #3 fusionnée). Les étapes 6 à 9 sont sur la branche, mais pas encore fusionnées (PR à ouvrir).
 Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three.js, JavaScript pur, tout en français. Les règles complètes sont dans `CLAUDE.md`.
 
-## Étapes
-- **Terminées** :
-  - 0 à 3 : prototype, boucle de jeu, shop et inventaire, modèles 3D ;
-  - 4 : bénévoles et machines ;
-  - 5 : sauvegarde et progression hors ligne ;
-  - 6 : île 2 et bateau ;
-  - 7 : Grande Île ;
-  - 8 : îles secrètes ;
-  - 9 : saisons, météo, événements, succès (validée le 01/12/2026) ;
-  - 10 : sons et musique (validée) ; tapis de déchets fixe et triplé (02/12/2026) ;
-  - 11 : `.exe` publié : release **v1.0.1** sur GitHub (installateur + portable), 01/12/2026.
-- **À faire** :
-  - fusionner dans `main` la correction du workflow (une seule release par tag) avant la prochaine version ;
-  - modèles Blender (session séparée).
+## 1. Dépôt et branches
+- **Dépôt** : `Naledaxx/Clean-Island-` (privé). Branche de travail : `claude/plage-propre-incremental-game-kqaz23`.
+- **`main`** contient les PR #1 à #6 (étapes 0 à 11, tapis de déchets, correctif des tests Windows, workflow à une seule release).
+- **Branche de travail, pas encore poussée** : ce fichier et tout le **multijoueur** (étapes 1 à 6, commits locaux en attente de ton « pousse »).
+- Aucune PR ouverte. Tag `v1.0.1` (l'ancien `v1.0.0` a été supprimé).
 
-## Règles codées aujourd'hui
-- **Économie** :
-  - ramasser ne rapporte rien : les déchets sont portés par l'objet, puis vendus au kiosque (touche B, depuis n'importe où sur l'île) ;
-  - 1 déchet vendu = 1 capsule × le produit des Valorisations ; rien d'autre ne change ce prix ;
-  - aucune limite d'argent, prix fixes, pas de prestige, vraie fin.
-- **Îles** :
-  - **village** : 200 000 déchets, zones sable / dunes / rochers, sans automatisation ;
-  - **Île aux Mouettes** : 1 000 000 déchets, zones plage / galets / marais ;
-  - **Grande Île** : 5 498 800 000 déchets, 6 biomes = 6 zones (plage tropicale, port et ville, falaises, forêt, mangrove, dunes).
-- **Voyage** : le radar s'active quand l'île précédente est propre à 100 %. Il faut acheter le bateau (100 000 capsules, simple, sans amélioration). Le voyage est plus rapide vers une île déjà visitée.
-- **Îles secrètes** (Tortues, Corail, Phare) :
-  - sans déchets ; chacune a un kiosque d'objets légendaires très chers ;
-  - trouvées au hasard : bouteille à la mer, traversée, ou garantie au bout de 45 minutes.
-- **Inventaire** : 5 emplacements, chaque objet a sa propre capacité. Un objet remplacé voit son chargement vendu automatiquement.
-- **Outils** :
-  - 22 outils à niveaux fixes ;
-  - à prix proche, les styles diffèrent : gros volume, rapide, grande capacité, spécialiste d'une zone ;
-  - ligne principale : mains → pince → râteau → filet → crible → tamis → aspirateur dorsal.
-- **Shop (onglets)** :
-  - Outils ;
-  - **Équipement** : capacité, recharge, portée, vitesse de marche ;
-  - **Association** : bonus de ramassage par zone, coups doubles, cadence, carburant ;
-  - Valorisation : 10 paliers, achetés dans l'ordre **de leur île** ;
-  - Automatisation ;
-  - Voyage.
-- **Automatisation** (à partir de l'île 2), dans l'ordre : bénévoles (fatigue, local de repos) → aspirateur, cribleuse (carburant) → camion, bateau collecteur → drone, robot (batterie, bornes) → centrale solaire et usine (énergie) → vente automatique.
-  - Tout ce qui est ramassé va dans la réserve de l'île (bacs de tri), à vendre.
-  - Chaque île continue de travailler quand le joueur est ailleurs.
-- **Gestion** :
-  - une année = 1 h de jeu ; été ×1,15 de ramassage, hiver ×0,9 ;
-  - la météo est tirée au hasard ; la tempête ralentit véhicules, bateaux, énergie solaire et traversées ;
-  - événements temporaires : marée de déchets, fête de la mer, vent frais, sponsor ;
-  - 27 succès honorifiques (touche J).
+## 2. Étapes
+- **Terminées** : 0 à 11, puis le **multijoueur coopératif** (étapes 1 à 6, voir §7). `package.json` passe en **1.1.0** (pas encore publiée).
+- **Étape 11** :
+  - publié en version **1.0.1** ;
+  - electron-builder construit un installateur NSIS en français et une version portable (Windows x64), avec une icône île et palmier ;
+  - mode développeur et F12 impossibles dans le `.exe` ;
+  - le workflow `.github/workflows/publier.yml` s'exécute sur un tag `v*` : tests, construction, puis **une seule** release avec `gh release create` ;
+  - release **v1.0.1** publiée : installateur 125 Mo, portable 114 Mo ;
+  - **non signé** (avertissement SmartScreen ; Smart App Control peut bloquer) ;
+  - le workflow corrigé (une seule release) n'a pas encore servi pour une nouvelle version.
+- **À faire / proposé** :
+  - modèles Blender (session séparée) ;
+  - mode développeur pour la version navigateur (`Jouer-dev.bat` et panneau F4 : capsules, nettoyer l'île, tout débloquer, aller sur une île) : proposé, **en attente de ta réponse** ;
+  - signature du `.exe` : non faite.
+
+## 3. Règles codées (changements depuis le résumé précédent)
+- Les règles de jeu sont inchangées : économie, 3 îles et 3 îles secrètes, 25 outils (dont 3 légendaires), 36 articles d'équipement et d'association, 10 paliers de valorisation, 13 articles d'automatisation, saisons, météo, événements, 27 succès.
+- **Affichage des déchets** : un tapis fixe remplace la réapparition autour du joueur (voir §4). La saison et la marée ne changent plus le nombre de déchets visibles (elles changent toujours le ramassage).
 - **Écarts avec CLAUDE.md** :
-  - le simulateur finit la partie en ≈ 17 h 18, contre ≈ 20 h visées ;
-  - « plus de déchets en été » est codé comme +15 % de ramassage, car les stocks sont fixes ;
+  - §8 dit encore « plus de déchets visibles en été et pendant une marée » : ce n'est plus vrai ;
+  - §9 dit encore « réapparaître selon le stock » : le paragraphe « Tapis de déchets » le remplace ;
+  - la date « 02/12/2026 » écrite dans CLAUDE.md pour le tapis est fausse (c'était le 01/12/2026) ;
+  - durée simulée ≈ 17 h 18 (dernière mesure), contre ≈ 20 h visées ;
   - les îles secrètes n'ont pas de déchets.
 
-## Décisions demandées par l'utilisateur
-- Les déchets se vendent au kiosque, au lieu d'1 capsule par déchet ramassé.
-- Une limite par objet, sans limite d'argent.
-- 3 îles au lieu d'un archipel ; la 3e est gigantesque, avec plusieurs biomes.
-- Radar à 100 %, bateau simple.
-- Îles secrètes trouvées au hasard, avec objets spéciaux.
-- Le jeu est renommé « Clean Island » (les anciennes sauvegardes `plage-propre` restent lisibles).
-- Commande pour que d'autres puissent jouer dans le navigateur (`npm run jouer`, `Jouer.bat`).
-- Beaucoup plus d'achats sur les îles 1 et 2 ; outils aux avantages différents à prix proche.
-- Apparence améliorée sans changer les règles.
-- Méthode : jamais de push forcé ; vérifier qu'aucun secret n'est envoyé ; commits en français ; PR seulement sur demande ; validation après chaque étape.
+## 4. Décisions demandées depuis le résumé précédent
+- Étapes 9 et 10 validées. Étape 11 lancée, PR fusionnées, publication v1.0.1.
+- **Tapis de déchets** : toute l'île est couverte, aucun déchet n'apparaît à côté du joueur, et la densité a été **triplée**. Il y a environ 40 000 tas sur le village, de 5 déchets chacun environ ; un tas rétrécit sous un petit outil.
+- Release en double et tag `v1.0.0` supprimés par toi.
+- **Multijoueur** (2 à 4 joueurs, en coopération) : plan validé, partage choisi par quiz (monde partagé, argent partagé à parts égales, un bateau pour l'équipe, événements pour tous, départ au choix de l'hôte). L'hôte peut **retirer un joueur absent**.
 
-## Dossiers et fichiers clés
-- `src/logique/` : logique pure, testable sous Node, `appliquerAction(etat, action, ctx)`, hasard à graine. Fichiers : `etat`, `actions`, `automatisation`, `voyage`, `equipement`, `secrets`, `gestion`, `succes`, `sauvegarde`.
-- `src/donnees/equilibrage.js` : **toutes** les valeurs (prix, stocks, outils, équipement, saisons, succès…).
-- `src/rendu/` : Three.js et interface.
-  - `theme.js` : palette unique, lumières, ambiances météo ;
-  - `style.css` : tous les styles ;
-  - `ui/` : HUD, kiosque, carte, succès, icônes SVG ;
-  - `scene/` : `formes.js` (relief des îles), `decor.js` (recettes visuelles), déchets, automatisation visible ;
-  - `modeles/` : chargeur unique et formes provisoires.
-- `src/electron/` : fenêtre et sauvegarde disque (fichier + copie de secours).
-- `assets/models/MANIFEST.json` : 73 modèles, tous provisoires (fiches prêtes pour la session Blender). `assets/sons/` : sons de synthèse.
-- `tests/` : 86 tests. `tools/simuler.mjs` : partie complète simulée.
+## 5. Code et fichiers clés
+- `src/logique/` (pur, testable) : `etat`, `actions`, `automatisation`, `voyage`, `equipement`, `secrets`, `gestion`, `succes`, `sauvegarde`.
+- `src/donnees/equilibrage.js` : toutes les valeurs.
+- `src/rendu/` : `theme.js`, `style.css`, `ui/` (HUD, kiosque, carte, succès, icônes), `scene/`, `modeles/`, `audio.js`.
+- `src/electron/` : fenêtre et sauvegardes.
+- **Modifiés ou ajoutés récemment** :
+  - `scene/dechets.js` (tapis réécrit) ;
+  - `audio.js` et `tools/generer-sons.mjs` (14 sons et 4 musiques) ;
+  - `package.json` (section `build`) ;
+  - `build/icon.png` et `build/icone.svg`, `assets/icone.png` ;
+  - `.github/workflows/publier.yml` ;
+  - `tests/modeles.test.js` (chemins compatibles Windows) ;
+  - `README.md` et `CREDITS.md`.
 
-## Commandes
-`npm install` · `npm run dev` (F3 : galerie des modèles) · `npm test` · `npm run simuler` · `npm run jouer` ou `Jouer.bat` (navigateur) · `npm run dist` (`.exe`) · `npm run sons`.
+## 6. Commandes
+- **Développer et tester** : `npm install` · `npm run dev` (F3 : galerie des modèles) · `npm test` (113 tests) · `npm run simuler` · `npm run sons`.
+- **Jouer dans le navigateur** : `npm run jouer` ou `Jouer.bat`.
+- **Multijoueur** : `npm run serveur` (serveur seul, port 4747) · `npm run test-multi -- --joueurs=3` (un onglet par joueur sur un PC).
+- **`.exe` en local** : `npm run dist`, sur Windows seulement (sous Linux, il faut Wine).
+- **Nouvelle version** :
+  1. changer `version`, puis fusionner dans `main` ;
+  2. depuis un clone Git (`C:\GitHub\Clean-Island-git`) : `git pull`, `git tag vX.Y.Z`, `git push origin vX.Y.Z` ;
+  3. récupérer le `.exe` dans **Releases** (ou dans les fichiers de l'exécution, onglet Actions).
+- La session Claude ne peut pas envoyer de tag.
 
-## Problèmes connus
-- Smart App Control (Windows) bloque `electron.exe` : utiliser `npm run jouer`. Le futur `.exe` devra être signé.
-- Durée de jeu ≈ 17 h, contre 20 h visées. Les objets légendaires raccourcissent encore la partie (le simulateur ne les utilise pas).
-- Les outils « rapides » demandent de cliquer souvent : maintenir le clic ne ramasse pas en continu.
-- Modèles provisoires et sons de synthèse uniquement. Il y a moins de machines visibles que dans les chiffres (volontaire, pour les performances).
+## 7. Multijoueur et modèles Blender
+- **Multijoueur** :
+  - fait : logique partagée/individuelle (`src/logique/multijoueur.js`), serveur de l'hôte (`src/serveur/`, dans le `.exe` avec « Héberger » ou seul avec `npm run serveur`), protocole vérifié (`src/reseau/protocole.js`), client (« Rejoindre », salle d'attente, journal, chat T, latence), tapis de déchets synchronisé par journal de ramassages, avatars et positions vérifiées, retrait d'un absent, script de test, mode d'emploi dans le README (réseau local, Tailscale/ZeroTier, port TCP 4747) ;
+  - pas fait : relais en ligne (il faut un réseau commun ou un port ouvert), comptes ; l'hébergement n'existe que dans le `.exe`.
+- **Modèles** : `MANIFEST.json` liste **74 modèles (dont l'avatar `joueur`), tous « provisoire »**, avec 0 fichier `.glb`. Les fiches sont complètes (taille, origine, budget, couleurs, animations) et la procédure est dans CLAUDE.md §10.
+
+## 8. Problèmes connus et points à surveiller
+- `.exe` non signé : SmartScreen avertit, Smart App Control peut bloquer. Solution de repli : `Jouer.bat`.
+- La sauvegarde du `.exe` et celle du navigateur sont séparées : passer par Exporter puis Importer.
+- **Performances** : le tapis triplé fait environ 1 million de triangles sur le village ; la qualité « Basse » est aussi triplée. À surveiller sur un vieux PC.
+- Durée de jeu ≈ 17 h, contre 20 h visées, encore plus courte avec les objets légendaires (non simulés).
+- Les outils « rapides » demandent de cliquer souvent (maintenir le clic ne répète pas).
+- `assets/sons` : 8,7 Mo de WAV non compressé.
+- CLAUDE.md est à corriger (§3 ci-dessus).
+- **Multijoueur** : testé sous Linux (serveur, navigateurs), pas encore entre deux vrais PC Windows ni dans le `.exe` construit. Le contrôle de vitesse compare la distance au temps écoulé : un saut après une longue pause peut passer (sans avantage en jeu).

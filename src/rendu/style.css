@@ -490,3 +490,51 @@ body.en-mer #inventaire, body.en-mer #outil-detail, body.en-mer #viseur, body.en
 @keyframes evenement-arrive { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
 #succes .article.etat-acquis .vignette { color: var(--accent); }
 #succes .article .pied { display: none; } /* pas de bouton : les succès se débloquent en jouant */
+
+/* ---- Multijoueur ---- */
+#multi-boite { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 9px; border-radius: 99px; font-size: var(--taille-s); font-weight: 800; }
+#multi-boite.cache, #journal-multi.cache, #chat-saisie.cache { display: none; }
+#multi-boite .icone { width: 18px; height: 18px; color: var(--vert); }
+#multi-ping.lent { color: var(--accent); }
+#multi-ping.tres-lent { color: var(--rouge); }
+#journal-multi { position: absolute; left: 14px; bottom: 150px; width: min(420px, 40vw); display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+#journal-lignes { display: flex; flex-direction: column; gap: 3px; }
+#journal-lignes .ligne { align-self: flex-start; padding: 3px 10px; border-radius: 10px; background: var(--fond-panneau); font-size: var(--taille-s); font-weight: 700; animation: journal-arrive 0.3s ease-out; transition: opacity 1s; }
+#journal-lignes .ligne.vieille { opacity: 0; }
+#journal-lignes .ligne b { font-weight: 900; }
+#journal-lignes .ligne.systeme { color: var(--accent); }
+#chat-saisie { pointer-events: auto; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--accent); background: var(--fond-fenetre); color: var(--texte); font: inherit; font-size: var(--taille-s); }
+@keyframes journal-arrive { from { transform: translateX(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.multi-accueil, .multi-salle { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.multi-accueil.cache, .multi-salle.cache, .cache.multi-accueil { display: none; }
+.multi-accueil .boutons, .multi-salle .boutons { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.multi-titre { display: flex; align-items: center; gap: 8px; justify-content: center; }
+.multi-titre .icone { width: 18px; height: 18px; color: var(--vert); }
+#multi-salle-joueurs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+#multi-salle-joueurs li { display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 10px; background: var(--fond-panneau); font-weight: 800; }
+#multi-salle-joueurs li.absent { color: var(--texte-doux); }
+#multi-salle-joueurs li.absent .pastille { opacity: 0.5; }
+#multi-salle-joueurs .petit-bouton { padding: 2px 10px; font-size: var(--taille-s); }
+#multi-salle-joueurs .retirer.confirmer { border-color: var(--rouge); color: var(--rouge); }
+#multi-salle-joueurs .pastille { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+#multi-salle-joueurs .petit { margin-left: auto; }
+.pastille.j0, .ligne .j0 { --couleur-joueur: var(--joueur-0); }
+.pastille.j1, .ligne .j1 { --couleur-joueur: var(--joueur-1); }
+.pastille.j2, .ligne .j2 { --couleur-joueur: var(--joueur-2); }
+.pastille.j3, .ligne .j3 { --couleur-joueur: var(--joueur-3); }
+.pastille { background: var(--couleur-joueur); }
+.ligne b.j0, .ligne b.j1, .ligne b.j2, .ligne b.j3 { color: var(--couleur-joueur); }
+.fenetre-etroite { width: min(560px, 94vw); }
+.formulaire { display: flex; flex-direction: column; gap: 12px; padding: 4px 4px 8px; }
+.formulaire label { display: flex; flex-direction: column; gap: 4px; font-weight: 800; }
+.formulaire label.choix { flex-direction: row; align-items: center; gap: 8px; font-weight: 700; }
+.formulaire input[type="text"], .formulaire input:not([type]) { padding: 9px 12px; border-radius: 10px; border: 2px solid var(--fond-panneau); background: var(--fond-panneau); color: var(--texte); font: inherit; }
+.formulaire input:focus { outline: none; border-color: var(--accent); }
+.formulaire .boutons { display: flex; justify-content: flex-end; gap: 8px; }
+.formulaire .alerte { color: var(--rouge); font-weight: 800; min-height: 1em; margin: 0; }
+#multi-resultat { display: flex; flex-direction: column; gap: 8px; }
+#multi-resultat.cache { display: none; }
+#multi-resultat .adresse { font-size: 20px; font-weight: 900; color: var(--accent); user-select: all; }
+#multi-resultat .conseil { padding: 10px 12px; border-radius: 10px; background: var(--fond-panneau); font-size: var(--taille-s); }
+#multi-perdu .boutons { display: flex; gap: 10px; justify-content: center; }
+#multi-heberger.cache, #multi-arreter.cache, #partie.cache, #multi-form-rejoindre.cache, #multi-form-heberger.cache { display: none; }

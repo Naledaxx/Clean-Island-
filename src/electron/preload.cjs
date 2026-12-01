@@ -8,6 +8,12 @@ contextBridge.exposeInMainWorld('plateforme', {
   dev: Boolean(info?.dev),
   version: info?.version ?? '?',
   modelesGlb: Array.isArray(info?.modelesGlb) ? info.modelesGlb : [],
+  // Multijoueur : héberger une partie (le serveur tourne dans l'application).
+  multi: {
+    heberger: (options) => ipcRenderer.invoke('multi:heberger', options),
+    arreter: () => ipcRenderer.invoke('multi:arreter'),
+    etat: () => ipcRenderer.invoke('multi:etat'),
+  },
   // Sauvegarde sur disque (dossier de données de l'application)
   sauvegarde: {
     lire: () => ipcRenderer.invoke('sauvegarde:lire'),

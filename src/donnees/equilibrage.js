@@ -534,6 +534,28 @@ export const EQUILIBRAGE = Object.freeze({
     { id: 'fin', nom: 'Clean Island', description: 'Ramasser les 5,5 milliards de déchets.', condition: { type: 'fin' } },
   ],
 
+  // --- Multijoueur coopératif (2 à 4 joueurs) -----------------------------------------
+  // Le serveur (hôte) fait autorité. Le monde est partagé (stocks, îles, automatisation,
+  // association, bateau, saison, météo, événements) ; chaque joueur garde ses capsules,
+  // son inventaire, son équipement, ses valorisations, ses succès et sa position.
+  multijoueur: {
+    joueursMax: 4,
+    // Tolérance sur la recharge (latence réseau) : un clic arrivé un peu tôt est accepté.
+    toleranceRecharge: 0.15,
+    // Revenus de l'automatisation (vente automatique, réserve vendue) et carburant :
+    // répartis à parts égales entre les joueurs connectés ; hors ligne, entre tous.
+    repartition: 'egale',
+    pasTickServeur: 0.1, // secondes de jeu calculées à chaque tick du serveur
+    // Positions des joueurs (avatars) : envoyées et relayées 10 fois par seconde, seulement
+    // aux joueurs de la même île à moins de `distanceRelais` mètres.
+    positionsParSeconde: 10,
+    distanceRelais: 150,
+    // Contrôle des déplacements par l'hôte (m/s, large : course + meilleur équipement +
+    // latence) et limite de l'île (m du centre) ; au-delà, le joueur est replacé.
+    vitesseMaxControle: 30,
+    rayonMaxIle: 450,
+  },
+
   // --- Îles secrètes --------------------------------------------------------------
   // Petites îles cachées (iles.<id>.secrete), sans déchets, avec un kiosque d'objets
   // légendaires. Elles ne sont pas visibles d'avance : on les trouve AU HASARD (générateur

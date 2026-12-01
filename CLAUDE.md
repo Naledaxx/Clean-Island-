@@ -344,6 +344,89 @@ Règles :
   multiplicateurs, stocks par île, distances, secrets) sont dans **un seul fichier de
   données** : `src/donnees/equilibrage.js`. Aucun nombre d'équilibrage ailleurs.
 
+## 12 bis. Multijoueur coopératif (2 à 4 joueurs) — en cours
+
+*(Demande de l'utilisateur du 01/12/2026 ; plan et partage validés.)* L'hôte (serveur) fait
+autorité : il valide les actions et calcule le tick ; les clients envoient des actions et
+reçoivent l'état.
+
+- **Partagé (monde)** : stocks de chaque île et zone, total ramassé, îles découvertes et
+  visitées (radar), îles secrètes, automatisation (bénévoles, machines, véhicules), réserve
+  des bacs de tri, **Association** (onglet du kiosque), **bateau** (un pour l'équipe), saison,
+  météo, événements (pour tous, partout), horloge, hasard (graine), tapis de déchets.
+- **Individuel (joueur)** : capsules, inventaire et chargement, outils, **Équipement**,
+  valorisations, succès, statistiques, recharge, traversée en cours, île actuelle, position.
+- **Argent partagé** : la réserve vendue (B), la vente automatique et le carburant sont
+  répartis à parts égales entre les joueurs connectés (chacun payé avec ses propres
+  valorisations ; ce qu'un joueur ne peut pas payer passe aux autres) ; hors ligne
+  (rattrapage de l'hôte), entre tous les joueurs de la partie. Ventes de ses propres objets :
+  individuelles. Conflits : ordre de réception par le serveur.
+- Partie neuve, ou départ depuis la partie solo de l'hôte (copie ; les autres commencent à
+  zéro). Sauvegarde multijoueur **séparée** (format `clean-island-multi`).
+- Mise en œuvre — étape 1 (logique) : `src/logique/multijoueur.js` (pur). Une partie =
+  `{ monde, joueurs: { id: { pseudo, couleur, connecte, etat } }, ordre }`. **Vue joueur** :
+  monde + fiche recollés = un état solo ; on applique le même `appliquerAction`, puis on
+  redécoupe (`CHAMPS_JOUEUR`). Le tick est séparé en `tickMondeDebut`, `tickJoueur`,
+  `tickMondeFin` (`actions.js`) ; le solo les appelle dans le même ordre qu'avant.
+  Réglages : `multijoueur` dans `equilibrage.js`. Actions permises aux joueurs :
+  `ACTIONS_JOUEUR` (jamais `tick`, `rattraper` ni `dev_*`).
+- Étape 2 (serveur) : `src/serveur/serveurMulti.js` (Node, paquet `ws`) — un seul module,
+  intégré à Electron (« Héberger ») ou autonome (`npm run serveur`, `tools/serveur-multi.mjs`,
+  options `--port`, `--sauvegarde`, `--nouvelle`, `--solo`). Protocole JSON partagé et
+  vérifié dans `src/reseau/protocole.js` (pur, utilisé aussi par le client) : bonjour
+  (version = `package.json`, pseudo, jeton secret gardé sur le PC du joueur), action
+  numérotée → réponse accepté/refusé, etat / changements (diff par champ et par île,
+  4 fois par seconde), joueurs, journal, chat (1 message / 2 s, 200 caractères), ping.
+  Monde : 10 ticks par seconde. Débit limité par joueur (seau à jetons), messages de
+  16 Ko au plus, données nettoyées. Déconnexion : le joueur garde tout (retour avec son
+  jeton). Sauvegarde séparée (`stockageFichier.js` : principal + secours, écriture
+  atomique) toutes les 30 s et à l'arrêt ; au redémarrage, rattrapage hors ligne.
+- Étape 3 (client) : une partie multijoueur s'ouvre en rechargeant la page avec
+  `?multi=<adresse>&pseudo=…` (`&hote=1` pour l'hôte, `&profil=N` pour tester plusieurs
+  joueurs sur un même PC) : le solo et sa sauvegarde ne sont jamais touchés.
+  `src/rendu/reseau/moteurReseau.js` = même interface que le moteur solo (etat, envoyer,
+  abonner) ; le tick local n'avance que l'affichage (recharge, traversée).
+  `transport.js` isole la connexion (WebSocket direct aujourd'hui, relais en ligne plus
+  tard). Jeton secret par PC (localStorage). `src/rendu/ui/multijoueur.js` : menu
+  Héberger (Electron seulement) / Rejoindre, salle d'attente dans l'écran de pause,
+  journal en direct, chat (T), latence. Electron : `multi:heberger` / `multi:arreter`
+  (`main.cjs`) lancent le serveur dans l'application (import ESM, fonctionne dans
+  l'archive du .exe), sauvegarde `multijoueur.json`, arrêt propre en quittant. Les tas
+  ramassés disparaissent à la confirmation de l'hôte (`dernierRamassage`). Navigateur :
+  `/version.json` sert la version du jeu (`tools/serveur.mjs`).
+- Étape 4 (tapis synchronisé) : **jamais l'état des tas sur le réseau**. Le tapis est un
+  modèle logique déterministe (`scene/dechets.js`) : 96 emplacements par cellule de 4 m,
+  rang fixe, taille d'un tas K calculée à densité logique fixe et stock initial des
+  données ; la qualité graphique n'affiche qu'une partie des emplacements. Un ramassage =
+  `appliquerOp(clé du tas visé, quantité)` : le tas visé puis les voisins de la même zone
+  (3 m) rangés par rang puis clé — même résultat chez tous, quelle que soit la position, la
+  qualité ou le champ de vision. L'action `ramasser` porte `cible` (clé « cx,cz,i ») ;
+  l'hôte ajoute [clé, quantité, couleur] au journal de l'île (sauvegardé avec la partie),
+  numéroté dans l'ordre de réception, et le diffuse (message `tapis`). À la connexion :
+  journal complet de chaque île ; trou détecté → `demandeTapis` (journal complet rejoué).
+  En arrivant sur une île, le client rejoue son journal. Bénévoles et machines visibles ne
+  font que des retraits cosmétiques locaux (hors journal). `empreinte()` : hachage du tapis
+  logique (tests, vérification).
+- Étape 5 (avatars et positions) : chaque client envoie sa position ~10 fois par seconde
+  (message `position` : x, y, z, lacet, tangage, outil). L'hôte la vérifie
+  (`multijoueur.vitesseMaxControle`, `rayonMaxIle`, pas en mer) et renvoie `recaler` sinon ;
+  il ne relaie (`positions`, 10 fois par seconde, seulement si elles ont bougé) que les
+  joueurs de la même île à moins de `distanceRelais`. Rendu : `src/rendu/scene/avatars.js`
+  (modèle `joueur`, anneau et pseudo à la couleur du joueur, mouvement lissé, oublié après
+  2 s sans nouvelles).
+- **Retirer un joueur absent** *(décision de l'utilisateur du 01/12/2026)* : l'hôte =
+  joueur connecté depuis le PC du serveur (adresse locale ; option `estHote` du serveur).
+  Dans la salle d'attente, bouton « Retirer » (deux clics) à côté d'un absent : message
+  `retirer`, `retirerJoueur` (logique) — sa fiche disparaît, ce qu'il a fait pour le monde
+  reste, sa place et sa couleur se libèrent, son jeton ne vaut plus rien. Jamais un joueur
+  connecté.
+- Étape 6 (tests et mode d'emploi) : `npm run test-multi -- --joueurs=2..4`
+  (`tools/test-multi.mjs`) lance le jeu, un serveur de test (port 4748,
+  `parties/test-multi.json`, `--garder` pour reprendre) et un onglet par joueur
+  (profils séparés). README : héberger, rejoindre, Tailscale/ZeroTier, ouvrir le port
+  TCP 4747, tester l'hébergement dans le .exe (lancement manuel du workflow → artefact).
+  Version **1.1.0**.
+
 ## 13. Technique
 
 - Sauvegarde automatique dans un fichier du dossier de données de l'application
@@ -423,6 +506,8 @@ npm run dist       # créer le .exe Windows (electron-builder)
 npm run sons       # régénérer les sons (assets/sons/)
 npm run jouer      # jouer dans le navigateur (petit serveur local + ouverture du jeu)
 npm run simuler    # simuler une partie complète (équilibrage, durée par île)
+npm run serveur    # serveur multijoueur autonome (tests) : port 4747 par défaut
+npm run test-multi # test multijoueur sur un PC : -- --joueurs=2 à 4 (un onglet par joueur)
 ```
 
 ## 16. Arborescence
@@ -433,6 +518,8 @@ src/
   logique/      etat, actions, rng, format…    (couche 1 — pure, sans DOM ni disque)
   donnees/      equilibrage.js                 (TOUTES les valeurs d'équilibrage)
   rendu/        index.html, Three.js, HUD      (couche 2 — affichage)
+  reseau/       protocole.js                   (messages multijoueur, pur : client + serveur)
+  serveur/      serveurMulti.js, stockageFichier.js (serveur multijoueur, Node)
 assets/models/  MANIFEST.json + <id>.glb
 tests/          tests Node de la logique
 ```
