@@ -1,0 +1,90 @@
+# Clean Island — état du projet (01/12/2026)
+
+**Dépôt** : `Naledaxx/Clean-Island-` · **branche** : `claude/plage-propre-incremental-game-kqaz23`.
+`main` contient les étapes 0 à 5 (PR #3 fusionnée). Les étapes 6 à 9 sont sur la branche, mais pas encore fusionnées (PR à ouvrir).
+Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three.js, JavaScript pur, tout en français. Les règles complètes sont dans `CLAUDE.md`.
+
+## Étapes
+- **Terminées** :
+  - 0 à 3 : prototype, boucle de jeu, shop et inventaire, modèles 3D ;
+  - 4 : bénévoles et machines ;
+  - 5 : sauvegarde et progression hors ligne ;
+  - 6 : île 2 et bateau ;
+  - 7 : Grande Île ;
+  - 8 : îles secrètes ;
+  - 9 : saisons, météo, événements, succès (en attente de validation).
+- **À faire** :
+  - 10 : sons et musique (les modèles Blender se feront dans une autre session) ;
+  - 11 : `.exe` et GitHub Releases.
+
+## Règles codées aujourd'hui
+- **Économie** :
+  - ramasser ne rapporte rien : les déchets sont portés par l'objet, puis vendus au kiosque (touche B, depuis n'importe où sur l'île) ;
+  - 1 déchet vendu = 1 capsule × le produit des Valorisations ; rien d'autre ne change ce prix ;
+  - aucune limite d'argent, prix fixes, pas de prestige, vraie fin.
+- **Îles** :
+  - **village** : 200 000 déchets, zones sable / dunes / rochers, sans automatisation ;
+  - **Île aux Mouettes** : 1 000 000 déchets, zones plage / galets / marais ;
+  - **Grande Île** : 5 498 800 000 déchets, 6 biomes = 6 zones (plage tropicale, port et ville, falaises, forêt, mangrove, dunes).
+- **Voyage** : le radar s'active quand l'île précédente est propre à 100 %. Il faut acheter le bateau (100 000 capsules, simple, sans amélioration). Le voyage est plus rapide vers une île déjà visitée.
+- **Îles secrètes** (Tortues, Corail, Phare) :
+  - sans déchets ; chacune a un kiosque d'objets légendaires très chers ;
+  - trouvées au hasard : bouteille à la mer, traversée, ou garantie au bout de 45 minutes.
+- **Inventaire** : 5 emplacements, chaque objet a sa propre capacité. Un objet remplacé voit son chargement vendu automatiquement.
+- **Outils** :
+  - 22 outils à niveaux fixes ;
+  - à prix proche, les styles diffèrent : gros volume, rapide, grande capacité, spécialiste d'une zone ;
+  - ligne principale : mains → pince → râteau → filet → crible → tamis → aspirateur dorsal.
+- **Shop (onglets)** :
+  - Outils ;
+  - **Équipement** : capacité, recharge, portée, vitesse de marche ;
+  - **Association** : bonus de ramassage par zone, coups doubles, cadence, carburant ;
+  - Valorisation : 10 paliers, achetés dans l'ordre **de leur île** ;
+  - Automatisation ;
+  - Voyage.
+- **Automatisation** (à partir de l'île 2), dans l'ordre : bénévoles (fatigue, local de repos) → aspirateur, cribleuse (carburant) → camion, bateau collecteur → drone, robot (batterie, bornes) → centrale solaire et usine (énergie) → vente automatique.
+  - Tout ce qui est ramassé va dans la réserve de l'île (bacs de tri), à vendre.
+  - Chaque île continue de travailler quand le joueur est ailleurs.
+- **Gestion** :
+  - une année = 1 h de jeu ; été ×1,15 de ramassage, hiver ×0,9 ;
+  - la météo est tirée au hasard ; la tempête ralentit véhicules, bateaux, énergie solaire et traversées ;
+  - événements temporaires : marée de déchets, fête de la mer, vent frais, sponsor ;
+  - 27 succès honorifiques (touche J).
+- **Écarts avec CLAUDE.md** :
+  - le simulateur finit la partie en ≈ 17 h 18, contre ≈ 20 h visées ;
+  - « plus de déchets en été » est codé comme +15 % de ramassage, car les stocks sont fixes ;
+  - les îles secrètes n'ont pas de déchets.
+
+## Décisions demandées par l'utilisateur
+- Les déchets se vendent au kiosque, au lieu d'1 capsule par déchet ramassé.
+- Une limite par objet, sans limite d'argent.
+- 3 îles au lieu d'un archipel ; la 3e est gigantesque, avec plusieurs biomes.
+- Radar à 100 %, bateau simple.
+- Îles secrètes trouvées au hasard, avec objets spéciaux.
+- Le jeu est renommé « Clean Island » (les anciennes sauvegardes `plage-propre` restent lisibles).
+- Commande pour que d'autres puissent jouer dans le navigateur (`npm run jouer`, `Jouer.bat`).
+- Beaucoup plus d'achats sur les îles 1 et 2 ; outils aux avantages différents à prix proche.
+- Apparence améliorée sans changer les règles.
+- Méthode : jamais de push forcé ; vérifier qu'aucun secret n'est envoyé ; commits en français ; PR seulement sur demande ; validation après chaque étape.
+
+## Dossiers et fichiers clés
+- `src/logique/` : logique pure, testable sous Node, `appliquerAction(etat, action, ctx)`, hasard à graine. Fichiers : `etat`, `actions`, `automatisation`, `voyage`, `equipement`, `secrets`, `gestion`, `succes`, `sauvegarde`.
+- `src/donnees/equilibrage.js` : **toutes** les valeurs (prix, stocks, outils, équipement, saisons, succès…).
+- `src/rendu/` : Three.js et interface.
+  - `theme.js` : palette unique, lumières, ambiances météo ;
+  - `style.css` : tous les styles ;
+  - `ui/` : HUD, kiosque, carte, succès, icônes SVG ;
+  - `scene/` : `formes.js` (relief des îles), `decor.js` (recettes visuelles), déchets, automatisation visible ;
+  - `modeles/` : chargeur unique et formes provisoires.
+- `src/electron/` : fenêtre et sauvegarde disque (fichier + copie de secours).
+- `assets/models/MANIFEST.json` : 73 modèles, tous provisoires (fiches prêtes pour la session Blender). `assets/sons/` : sons de synthèse.
+- `tests/` : 86 tests. `tools/simuler.mjs` : partie complète simulée.
+
+## Commandes
+`npm install` · `npm run dev` (F3 : galerie des modèles) · `npm test` · `npm run simuler` · `npm run jouer` ou `Jouer.bat` (navigateur) · `npm run dist` (`.exe`) · `npm run sons`.
+
+## Problèmes connus
+- Smart App Control (Windows) bloque `electron.exe` : utiliser `npm run jouer`. Le futur `.exe` devra être signé.
+- Durée de jeu ≈ 17 h, contre 20 h visées. Les objets légendaires raccourcissent encore la partie (le simulateur ne les utilise pas).
+- Les outils « rapides » demandent de cliquer souvent : maintenir le clic ne ramasse pas en continu.
+- Modèles provisoires et sons de synthèse uniquement. Il y a moins de machines visibles que dans les chiffres (volontaire, pour les performances).
