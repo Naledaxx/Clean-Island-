@@ -1,16 +1,17 @@
-# Clean Island — état du projet (01/12/2026, après la v1.0.1)
+# Clean Island — état du projet (01/12/2026, multijoueur prêt pour la v1.1.0)
 
 Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three.js, JavaScript pur, tout en français. Les règles complètes sont dans `CLAUDE.md`.
 
 ## 1. Dépôt et branches
 - **Dépôt** : `Naledaxx/Clean-Island-` (privé). Branche de travail : `claude/plage-propre-incremental-game-kqaz23`.
-- **`main` contient tout** : les PR #1 à #6 sont fusionnées (étapes 0 à 11, tapis de déchets, correctif des tests Windows, workflow à une seule release). Rien n'est sur la branche sans être dans `main`, sauf ce fichier une fois committé.
+- **`main`** contient les PR #1 à #6 (étapes 0 à 11, tapis de déchets, correctif des tests Windows, workflow à une seule release).
+- **Branche de travail, pas encore poussée** : ce fichier et tout le **multijoueur** (étapes 1 à 6, commits locaux en attente de ton « pousse »).
 - Aucune PR ouverte. Tag `v1.0.1` (l'ancien `v1.0.0` a été supprimé).
 
 ## 2. Étapes
-- **Terminées** : 0 à 11.
+- **Terminées** : 0 à 11, puis le **multijoueur coopératif** (étapes 1 à 6, voir §7). `package.json` passe en **1.1.0** (pas encore publiée).
 - **Étape 11** :
-  - `package.json` en version **1.0.1** ;
+  - publié en version **1.0.1** ;
   - electron-builder construit un installateur NSIS en français et une version portable (Windows x64), avec une icône île et palmier ;
   - mode développeur et F12 impossibles dans le `.exe` ;
   - le workflow `.github/workflows/publier.yml` s'exécute sur un tag `v*` : tests, construction, puis **une seule** release avec `gh release create` ;
@@ -36,6 +37,7 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
 - Étapes 9 et 10 validées. Étape 11 lancée, PR fusionnées, publication v1.0.1.
 - **Tapis de déchets** : toute l'île est couverte, aucun déchet n'apparaît à côté du joueur, et la densité a été **triplée**. Il y a environ 40 000 tas sur le village, de 5 déchets chacun environ ; un tas rétrécit sous un petit outil.
 - Release en double et tag `v1.0.0` supprimés par toi.
+- **Multijoueur** (2 à 4 joueurs, en coopération) : plan validé, partage choisi par quiz (monde partagé, argent partagé à parts égales, un bateau pour l'équipe, événements pour tous, départ au choix de l'hôte). L'hôte peut **retirer un joueur absent**.
 
 ## 5. Code et fichiers clés
 - `src/logique/` (pur, testable) : `etat`, `actions`, `automatisation`, `voyage`, `equipement`, `secrets`, `gestion`, `succes`, `sauvegarde`.
@@ -52,8 +54,9 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
   - `README.md` et `CREDITS.md`.
 
 ## 6. Commandes
-- **Développer et tester** : `npm install` · `npm run dev` (F3 : galerie des modèles) · `npm test` (86 tests) · `npm run simuler` · `npm run sons`.
+- **Développer et tester** : `npm install` · `npm run dev` (F3 : galerie des modèles) · `npm test` (113 tests) · `npm run simuler` · `npm run sons`.
 - **Jouer dans le navigateur** : `npm run jouer` ou `Jouer.bat`.
+- **Multijoueur** : `npm run serveur` (serveur seul, port 4747) · `npm run test-multi -- --joueurs=3` (un onglet par joueur sur un PC).
 - **`.exe` en local** : `npm run dist`, sur Windows seulement (sous Linux, il faut Wine).
 - **Nouvelle version** :
   1. changer `version`, puis fusionner dans `main` ;
@@ -63,9 +66,9 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
 
 ## 7. Multijoueur et modèles Blender
 - **Multijoueur** :
-  - existe : la préparation de l'architecture (état JSON, `appliquerAction` pure, hasard à graine, `moteur.js` où `envoyer` partira vers un serveur) ;
-  - manque : serveur, réseau, comptes, synchronisation.
-- **Modèles** : `MANIFEST.json` liste **73 modèles, tous « provisoire »**, avec 0 fichier `.glb`. Les fiches sont complètes (taille, origine, budget, couleurs, animations) et la procédure est dans CLAUDE.md §10.
+  - fait : logique partagée/individuelle (`src/logique/multijoueur.js`), serveur de l'hôte (`src/serveur/`, dans le `.exe` avec « Héberger » ou seul avec `npm run serveur`), protocole vérifié (`src/reseau/protocole.js`), client (« Rejoindre », salle d'attente, journal, chat T, latence), tapis de déchets synchronisé par journal de ramassages, avatars et positions vérifiées, retrait d'un absent, script de test, mode d'emploi dans le README (réseau local, Tailscale/ZeroTier, port TCP 4747) ;
+  - pas fait : relais en ligne (il faut un réseau commun ou un port ouvert), comptes ; l'hébergement n'existe que dans le `.exe`.
+- **Modèles** : `MANIFEST.json` liste **74 modèles (dont l'avatar `joueur`), tous « provisoire »**, avec 0 fichier `.glb`. Les fiches sont complètes (taille, origine, budget, couleurs, animations) et la procédure est dans CLAUDE.md §10.
 
 ## 8. Problèmes connus et points à surveiller
 - `.exe` non signé : SmartScreen avertit, Smart App Control peut bloquer. Solution de repli : `Jouer.bat`.
@@ -75,3 +78,4 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
 - Les outils « rapides » demandent de cliquer souvent (maintenir le clic ne répète pas).
 - `assets/sons` : 8,7 Mo de WAV non compressé.
 - CLAUDE.md est à corriger (§3 ci-dessus).
+- **Multijoueur** : testé sous Linux (serveur, navigateurs), pas encore entre deux vrais PC Windows ni dans le `.exe` construit. Le contrôle de vitesse compare la distance au temps écoulé : un saut après une longue pause peut passer (sans avantage en jeu).

@@ -1,7 +1,7 @@
 {
   "name": "clean-island",
   "productName": "Clean Island",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Jeu incrémental de nettoyage de plages en 3D",
   "main": "src/electron/main.cjs",
   "type": "module",
@@ -17,7 +17,8 @@
     "dist:dir": "electron-builder --dir --publish never",
     "sons": "node tools/generer-sons.mjs",
     "simuler": "node tools/simuler.mjs",
-    "serveur": "node tools/serveur-multi.mjs"
+    "serveur": "node tools/serveur-multi.mjs",
+    "test-multi": "node tools/test-multi.mjs"
   },
   "dependencies": {
     "three": "^0.187.0",

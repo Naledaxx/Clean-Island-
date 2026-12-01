@@ -420,6 +420,12 @@ reçoivent l'état.
   `retirer`, `retirerJoueur` (logique) — sa fiche disparaît, ce qu'il a fait pour le monde
   reste, sa place et sa couleur se libèrent, son jeton ne vaut plus rien. Jamais un joueur
   connecté.
+- Étape 6 (tests et mode d'emploi) : `npm run test-multi -- --joueurs=2..4`
+  (`tools/test-multi.mjs`) lance le jeu, un serveur de test (port 4748,
+  `parties/test-multi.json`, `--garder` pour reprendre) et un onglet par joueur
+  (profils séparés). README : héberger, rejoindre, Tailscale/ZeroTier, ouvrir le port
+  TCP 4747, tester l'hébergement dans le .exe (lancement manuel du workflow → artefact).
+  Version **1.1.0**.
 
 ## 13. Technique
 
@@ -501,6 +507,7 @@ npm run sons       # régénérer les sons (assets/sons/)
 npm run jouer      # jouer dans le navigateur (petit serveur local + ouverture du jeu)
 npm run simuler    # simuler une partie complète (équilibrage, durée par île)
 npm run serveur    # serveur multijoueur autonome (tests) : port 4747 par défaut
+npm run test-multi # test multijoueur sur un PC : -- --joueurs=2 à 4 (un onglet par joueur)
 ```
 
 ## 16. Arborescence
