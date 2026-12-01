@@ -212,6 +212,13 @@ Mise en œuvre (étape 9) :
   Utiliser **InstancedMesh**.
 - Les déchets disparaissent quand on les ramasse, et la zone nettoyée reste visiblement
   propre.
+- **Tapis de déchets** *(décision de l'utilisateur du 02/12/2026)* : toute l'île est
+  couverte d'un tapis de déchets fixe (`src/rendu/scene/dechets.js`). Les petites îles
+  sont affichées en entier, la Grande Île autour du joueur. Chaque déchet affiché est un
+  petit tas qui vaut K déchets du stock (30 au plus) : il rétrécit sous un petit outil et
+  disparaît quand il est vide. Le tapis s'éclaircit avec le stock restant (rang fixe par
+  emplacement). **Aucun déchet n'apparaît dans le champ de vision à moins de 50 m**, et
+  un tas ramassé ne revient jamais.
 - Style : **3D low poly simple et colorée**, éclairage doux, ciel et mer animés,
   ambiance différente selon la saison et la météo.
 - Option de **qualité graphique** (basse, moyenne, haute).

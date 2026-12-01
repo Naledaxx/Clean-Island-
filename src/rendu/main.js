@@ -24,7 +24,7 @@ import { creerInventaire } from './ui/inventaire.js';
 import { creerBoutique } from './ui/boutique.js';
 import { creerStockage } from './stockage.js';
 import { chargerPartie, brancherPartie } from './ui/partie.js';
-import { saison, meteo, facteursGestion } from '../logique/gestion.js';
+import { saison, meteo } from '../logique/gestion.js';
 import { creerSucces } from './ui/succes.js';
 import { outilActif, statsOutil, statsEffectives, restantZone, stockInitialZone, jeuTermine, placeRestante, facteurVitesse } from '../logique/etat.js';
 
@@ -137,10 +137,9 @@ moteur.abonner((etat, avant, action) => {
 
 function lectureZones(etat) {
   const densites = {}, restants = {};
-  const saisonEtMaree = facteursGestion(etat).ramassage; // été, marée de déchets : plus de déchets visibles
   for (const id of Object.keys(etat.iles[etat.ileActuelle].zones)) {
     restants[id] = restantZone(etat, etat.ileActuelle, id);
-    densites[id] = (restants[id] / Math.max(1, stockInitialZone(etat.ileActuelle, id))) * saisonEtMaree;
+    densites[id] = restants[id] / Math.max(1, stockInitialZone(etat.ileActuelle, id));
   }
   return { densites, restants };
 }
@@ -345,7 +344,7 @@ function boucle(t) {
   } else {
     joueur.mettreAJour(dt);
     const { densites, restants } = lectureZones(etat);
-    dechets.mettreAJour(joueur.position, densites, restants, horloge.getElapsed());
+    dechets.mettreAJour(joueur.position, densites, restants, camera);
     const stats = statsEffectives(etat, outilActif(etat));
     cible = joueur.actif && stats ? dechets.viser(camera, stats.portee) : null;
     monde.auto.mettreAJour(etat, dt, horloge.getElapsed());
