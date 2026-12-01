@@ -90,9 +90,10 @@ export function creerHud() {
 
       // Île actuelle
       ecrire(el.ileNom, 'texte', p.ile.nom);
-      ecrire(el.ilePourcent, 'texte', p.ile.restant > 0
-        ? `${formaterNombre(p.ile.restant)} restants · ${formaterPourcentage(p.ile.ramasses, p.ile.initial, 2)}`
-        : 'Île propre !');
+      ecrire(el.ilePourcent, 'texte', p.ile.initial === 0 ? 'Île secrète · objets légendaires au kiosque'
+        : p.ile.restant > 0
+          ? `${formaterNombre(p.ile.restant)} restants · ${formaterPourcentage(p.ile.ramasses, p.ile.initial, 2)}`
+          : 'Île propre !');
       ecrire(el.ileBarre, 'width', `${(p.ile.ramasses / Math.max(1, p.ile.initial)) * 100}%`);
       if (ileZones !== etat.ileActuelle) { // nouvelle île : nouvelles zones
         ileZones = etat.ileActuelle;

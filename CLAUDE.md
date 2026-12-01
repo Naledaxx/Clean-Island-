@@ -132,6 +132,20 @@ spéciaux liés à son thème. Catégories :
 - **Île 3** : **plein de biomes différents** (plage tropicale, port et ville, falaises,
   forêt et mangrove, etc.), chacun avec ses zones de déchets et son ambiance.
 - Plus de carte d'archipel à explorer ni de radar à niveaux.
+- Mise en œuvre (étape 8) — **îles secrètes** : `tortues` (Îlot des Tortues),
+  `corail` (Récif de Corail), `phare` (Île du Phare oublié), dans `iles` avec
+  `secrete: { apres }` et **sans déchets** (le total de 5,5 Md ne change pas).
+  - Trouvées une à une, dans l'ordre, dès que l'île `apres` a été visitée
+    (`src/logique/secrets.js`) : bouteille à la mer (chance par action manuelle),
+    traversée (chance à l'arrivée), ou garantie après un temps de jeu ; réglages dans
+    `secrets` de `equilibrage.js`. Tirages par `ctx.rng` uniquement quand une île est à
+    trouver. `etat.secrets.attente` = temps accumulé pour la garantie.
+  - Une île secrète est reliée à toutes les autres (`secrets.trajet`). Invisible sur la
+    carte avant d'être trouvée (carte : « Îles secrètes X / 3 »).
+  - Kiosque de chaque île secrète : un outil `legendaire` (meilleur que tout à son
+    époque, très cher) et des articles d'équipement/association légendaires.
+  - Rendu : formes `tortues`, `corail`, `phare` dans `formes.js` (zone() = null),
+    recettes dans `ILES_VISUELLES`. Le simulateur ignore les îles secrètes.
 - Mise en œuvre (étape 6) :
   - Logique : `src/logique/voyage.js` (radar `majDecouvertes` après chaque action,
     `empechementDepart`, `dureeTrajet`, `avancerVoyage` dans le tick) ; actions

@@ -37,6 +37,7 @@ export const EQUILIBRAGE = Object.freeze({
   //   'porteur'     débit un peu plus faible, mais énorme capacité (moins de ventes)
   //   'specialiste' bonus passif fort sur une zone
   //   'equilibre'   un peu de tout
+  //   'legendaire'  objet des îles secrètes : meilleur que tout à son époque, très cher
   // `passif` (optionnel) : bonus de quantité tant que l'objet est dans
   // l'inventaire (actif ou non). zone = identifiant de zone ou 'partout'.
   // Le bonus d'un niveau remplace celui du niveau précédent.
@@ -252,6 +253,37 @@ export const EQUILIBRAGE = Object.freeze({
         { min: 44, max: 58, recharge: 0.6, portee: 4.8, capacite: 1_400, prix: 20_000, passif: { zone: 'marais', bonus: 0.35 } }, // 85,00 /s
       ],
     },
+    // ---- Îles secrètes : objets légendaires (meilleurs, mais très chers)
+    filet_tortues: {
+      nom: 'Filet des tortues',
+      style: 'legendaire',
+      description: 'Tissé par l\'ermite de l\'îlot avec des fibres d\'algues : léger, immense, increvable.',
+      niveaux: [
+        { min: 100, max: 130, recharge: 0.7, portee: 5.0, capacite: 3_000, prix: 2_500_000, passif: { zone: 'partout', bonus: 0.10 } }, // 164,29 /s
+        { min: 110, max: 140, recharge: 0.7, portee: 5.0, capacite: 3_400, prix: 600_000, passif: { zone: 'partout', bonus: 0.12 } }, // 178,57 /s
+        { min: 116, max: 146, recharge: 0.7, portee: 5.2, capacite: 3_700, prix: 1_000_000, passif: { zone: 'partout', bonus: 0.15 } }, // 187,14 /s
+      ],
+    },
+    trident_corail: {
+      nom: 'Trident de corail',
+      style: 'legendaire',
+      description: 'Un trident rose taillé dans du corail mort : il pique les déchets plus vite que l\'éclair.',
+      niveaux: [
+        { min: 70, max: 90, recharge: 0.3, portee: 5.5, capacite: 6_000, prix: 60_000_000, passif: { zone: 'partout', bonus: 0.12 } }, // 266,67 /s
+        { min: 75, max: 95, recharge: 0.29, portee: 5.5, capacite: 6_800, prix: 15_000_000, passif: { zone: 'partout', bonus: 0.15 } }, // 293,10 /s
+        { min: 78, max: 100, recharge: 0.29, portee: 5.8, capacite: 7_500, prix: 25_000_000, passif: { zone: 'partout', bonus: 0.18 } }, // 306,90 /s
+      ],
+    },
+    gant_gardien: {
+      nom: 'Gant du gardien',
+      style: 'legendaire',
+      description: 'Le gant de fer du vieux gardien du phare : chaque geste ramasse tout un coin de plage.',
+      niveaux: [
+        { min: 300, max: 380, recharge: 0.6, portee: 6.0, capacite: 20_000, prix: 5_000_000_000, passif: { zone: 'partout', bonus: 0.15 } }, // 566,67 /s
+        { min: 330, max: 410, recharge: 0.6, portee: 6.0, capacite: 24_000, prix: 1_500_000_000, passif: { zone: 'partout', bonus: 0.18 } }, // 616,67 /s
+        { min: 350, max: 440, recharge: 0.6, portee: 6.3, capacite: 28_000, prix: 2_500_000_000, passif: { zone: 'partout', bonus: 0.20 } }, // 658,33 /s
+      ],
+    },
     aspirateur_dos: {
       nom: 'Aspirateur dorsal',
       style: 'volume',
@@ -399,6 +431,42 @@ export const EQUILIBRAGE = Object.freeze({
     mecaniciens: { nom: 'Mécaniciens bénévoles', categorie: 'association', ile: 'mouettes', prix: 4_500_000, requiert: 'atelier_meca',
       description: 'Des passionnés bichonnent les machines : elles tournent plus vite.',
       effet: { cadence: { machines: 0.15 } } },
+    // ---- Îlot des Tortues (île secrète)
+    boussole: { nom: 'Boussole ancienne', categorie: 'equipement', ile: 'tortues', prix: 800_000,
+      description: 'Elle ne montre pas le nord, mais toujours le chemin le plus court.', effet: { vitesse: 0.35 } },
+    coquillage: { nom: 'Coquillage porte-bonheur', categorie: 'association', ile: 'tortues', prix: 1_500_000,
+      description: 'Accroché au kiosque, il porte chance à toute l\'association.', effet: { double: 0.06 } },
+    // ---- Récif de Corail (île secrète)
+    sac_sans_fond: { nom: 'Sac sans fond', categorie: 'equipement', ile: 'corail', prix: 25_000_000,
+      description: 'On ne sait pas comment, mais il y a toujours de la place dedans.', effet: { capacite: 1.0 } },
+    longue_vue: { nom: 'Longue-vue de corsaire', categorie: 'equipement', ile: 'corail', prix: 15_000_000,
+      description: 'Rien ne t\'échappe, même au bout de la plage.', effet: { portee: 1.5 } },
+    conque: { nom: 'Conque des récifs', categorie: 'association', ile: 'corail', prix: 400_000_000,
+      description: 'Quand elle sonne, toute l\'association accélère : bénévoles, machines, robots.',
+      effet: { cadence: { toutes: 0.10 } } },
+    // ---- Île du Phare oublié (île secrète)
+    moteur_solaire: { nom: 'Moteurs solaires', categorie: 'association', ile: 'phare', prix: 3_000_000_000,
+      description: 'Les plans du gardien : toutes les machines roulent presque sans carburant.', effet: { entretien: 0.4 } },
+    cristal_mer: { nom: 'Cristal de mer', categorie: 'association', ile: 'phare', prix: 60_000_000_000,
+      description: 'Une pierre qui brille au soleil et recharge les batteries des drones et des robots.',
+      effet: { cadence: { robots: 0.15 } } },
+    lanterne: { nom: 'Lanterne du gardien', categorie: 'association', ile: 'phare', prix: 200_000_000_000,
+      description: 'La vieille lanterne du phare éclaire l\'usine jour et nuit.', effet: { cadence: { usine: 0.10 } } },
+  },
+
+  // --- Îles secrètes --------------------------------------------------------------
+  // Petites îles cachées (iles.<id>.secrete), sans déchets, avec un kiosque d'objets
+  // légendaires. Elles ne sont pas visibles d'avance : on les trouve AU HASARD (générateur
+  // à graine de la logique), une à la fois, dans l'ordre des données, dès que l'île
+  // `secrete.apres` a été visitée :
+  //   - une bouteille à la mer en ramassant à la main (chance par action),
+  //   - en mer, pendant une traversée (chance par traversée),
+  //   - sinon, au plus tard après `garantie` secondes de jeu passées à pouvoir la trouver.
+  secrets: {
+    chanceBouteille: 0.0005,
+    chanceTraversee: 0.35,
+    garantie: 2_700, // 45 minutes
+    trajet: { duree: 40, dureeRapide: 8 }, // vers ou depuis une île secrète
   },
 
   // --- Automatisation ------------------------------------------------------------
@@ -541,6 +609,21 @@ export const EQUILIBRAGE = Object.freeze({
       outils: ['tamis', 'crochet', 'hotte', 'epuisette'],
       automatisation: ['benevoles', 'local_repos', 'reserve', 'aspirateur', 'cribleuse'],
     },
+    tortues: {
+      nom: 'Cabane de l\'ermite',
+      outils: ['filet_tortues'],
+      automatisation: [],
+    },
+    corail: {
+      nom: 'Comptoir du récif',
+      outils: ['trident_corail'],
+      automatisation: [],
+    },
+    phare: {
+      nom: 'Atelier du gardien',
+      outils: ['gant_gardien'],
+      automatisation: [],
+    },
     grande: {
       nom: 'Grand comptoir',
       outils: ['aspirateur_dos', 'bottes', 'baudrier'],
@@ -601,6 +684,25 @@ export const EQUILIBRAGE = Object.freeze({
         mangrove: { nom: 'Mangrove', stock: 1_000_000_000 },
         dunes: { nom: 'Dunes', stock: 1_098_800_000 },
       },
+    },
+    // --- Îles secrètes : sans déchets, trouvées au hasard (voir `secrets`) ---
+    tortues: {
+      nom: 'Îlot des Tortues',
+      secrete: { apres: 'village' },
+      efficacite: {},
+      zones: {},
+    },
+    corail: {
+      nom: 'Récif de Corail',
+      secrete: { apres: 'mouettes' },
+      efficacite: {},
+      zones: {},
+    },
+    phare: {
+      nom: 'Île du Phare oublié',
+      secrete: { apres: 'grande' },
+      efficacite: {},
+      zones: {},
     },
   },
 

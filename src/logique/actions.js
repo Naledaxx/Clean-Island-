@@ -7,6 +7,7 @@ import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { creerRng } from './rng.js';
 import { avancerAutomatisation, prochainNiveauAuto, prerequisManquants } from './automatisation.js';
 import { majDecouvertes, avancerVoyage, empechementDepart, dureeTrajet } from './voyage.js';
+import { tenterSecret, avancerSecrets } from './secrets.js';
 import {
   outilActif, statsEffectives, multiplicateurGain, bonusRamassage, chanceDouble, boutiqueIle, prochaineValorisation,
   inventairePlein, placeRestante, capaciteObjet,
@@ -32,12 +33,16 @@ function encaisser(etat, quantite, donnees) {
 }
 
 const GESTIONNAIRES = {
-  tick(etat, { dt }, { donnees }) {
+  tick(etat, { dt }, { rng, donnees }) {
     if (!(dt > 0)) return etat;
     etat.temps += dt;
     etat.recharge = Math.max(0, etat.recharge - dt);
     avancerAutomatisation(etat, dt, donnees);
+    const enMer = Boolean(etat.voyage);
     avancerVoyage(etat, dt);
+    // Fin d'une traversée : en mer, on aperçoit parfois une île secrète.
+    if (enMer && !etat.voyage) tenterSecret(etat, rng, donnees.secrets.chanceTraversee, 'traversee', donnees);
+    avancerSecrets(etat, dt, donnees);
     return etat;
   },
 
@@ -68,6 +73,8 @@ const GESTIONNAIRES = {
     etat.stats.actionsManuelles += 1;
     etat.stats.ramasseManuel += quantite;
     etat.dernierRamassage = { quantite, zone, ile: etat.ileActuelle, temps: etat.temps, double: coupDouble };
+    // Parfois, une bouteille à la mer contient la carte d'une île secrète.
+    tenterSecret(etat, rng, donnees.secrets.chanceBouteille, 'bouteille', donnees);
     return etat;
   },
 

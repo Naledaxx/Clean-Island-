@@ -38,8 +38,9 @@ export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineI
     dernierRattrapage: null, // { secondes, ramasse, carburant } — progression hors ligne
     bateau: false, // bateau de l'association acheté ?
     voyage: null, // { de, vers, duree, ecoule } pendant une traversée
-    derniereDecouverte: null, // { ile, temps } — le radar a détecté une île
+    derniereDecouverte: null, // { ile, temps, secrete?, comment? } — île détectée (radar) ou trouvée (secrète)
     derniereArrivee: null, // { ile, temps } — arrivée sur une île
+    secrets: { attente: 0 }, // secondes passées à pouvoir trouver une île secrète (garantie)
   };
 }
 

@@ -18,6 +18,7 @@ export function nomZone(zone) {
 /** Libellé d'un style d'outil. */
 export const STYLES_OUTILS = {
   volume: 'Gros volume', rapide: 'Rapide', porteur: 'Grande capacité', specialiste: 'Spécialiste', equilibre: 'Polyvalent',
+  legendaire: 'Légendaire',
 };
 
 export function texteFourchette(s) {

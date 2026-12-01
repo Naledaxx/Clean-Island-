@@ -61,6 +61,11 @@ export const PALETTE = Object.freeze({
   vaseSombre: '#6b5d43',
   duneClaire: '#f6e2b4',
   duneOmbre: '#e2c58c',
+  // Îles secrètes
+  corail: '#ff8a8a',
+  corailFonce: '#d9576b',
+  sableBlanc: '#fbf3df',
+  mousse: '#4f8f3a',
 
   // Bois et village
   bois: '#a9794a',

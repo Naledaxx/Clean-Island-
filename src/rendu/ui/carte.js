@@ -3,6 +3,7 @@
 
 import { EQUILIBRAGE } from '../../donnees/equilibrage.js';
 import { fractionNettoyee, conditionRadar, dureeTrajet, empechementDepart } from '../../logique/voyage.js';
+import { compteSecrets } from '../../logique/secrets.js';
 import { formaterNombre, formaterPourcentage } from '../../logique/format.js';
 import { carteArticle, ligneComparaison } from './cartes.js';
 import { icone } from './icones.js';
@@ -23,6 +24,7 @@ export function creerCarte({ envoyer, surFermeture }) {
     const def = EQUILIBRAGE.iles[id];
     const ile = etat.iles[id];
     const ici = etat.ileActuelle === id;
+    if (def.secrete && !ile.decouverte) return ''; // une île secrète n'apparaît qu'une fois trouvée
     if (!ile.decouverte) {
       const c = conditionRadar(etat, id);
       const depuis = EQUILIBRAGE.iles[c?.depuis]?.nom ?? '?';
@@ -34,11 +36,12 @@ export function creerCarte({ envoyer, surFermeture }) {
       });
     }
     const auto = ile.auto;
-    const comparaison = ligneComparaison('Nettoyée', null, formaterPourcentage(fractionNettoyee(etat, id), 1, 2)) +
+    const comparaison = def.secrete ? ligneComparaison('Kiosque', null, EQUILIBRAGE.boutiques[id]?.nom ?? '') : ligneComparaison('Nettoyée', null, formaterPourcentage(fractionNettoyee(etat, id), 1, 2)) +
       ligneComparaison('Déchets restants', null, formaterNombre(restant(etat, id))) +
       (auto?.niveaux.benevoles ? ligneComparaison('Bénévoles', null, `${auto.niveaux.benevoles}`) : '') +
       (auto?.reserve ? ligneComparaison('Réserve à vendre', null, formaterNombre(auto.reserve)) : '');
-    const base = { icone: 'ile', nom: def.nom, description: '', comparaison };
+    const base = { icone: def.secrete ? 'ile_secrete' : 'ile', nom: def.nom, comparaison,
+      description: def.secrete ? 'Île secrète : pas de déchets, mais des objets légendaires.' : '' };
     if (ici) return carteArticle({ ...base, sous: 'tu es ici', etat: 'acquis', badge: 'Tu es ici' });
     const duree = dureeTrajet(etat, id);
     base.sous = duree ? `${duree} s de traversée${ile.visitee ? ' (voyage rapide)' : ''}` : '';
@@ -48,7 +51,15 @@ export function creerCarte({ envoyer, surFermeture }) {
   }
 
   function rendre(etat) {
-    contenu.innerHTML = Object.keys(EQUILIBRAGE.iles).map((id) => carteIle(etat, id)).join('') +
+    const s = compteSecrets(etat);
+    const indice = carteArticle({
+      icone: 'ile_secrete', nom: 'Îles secrètes', sous: `${s.trouvees} / ${s.total} trouvées`,
+      description: s.trouvees < s.total
+        ? 'De petites îles cachées, invisibles sur la carte. Ouvre l\'œil : une bouteille à la mer, une traversée… elles se trouvent au hasard.'
+        : 'Tu as trouvé toutes les îles secrètes !',
+      etat: s.trouvees < s.total ? 'verrouille' : 'acquis', raison: 'Encore cachées', badge: s.trouvees < s.total ? undefined : 'Toutes trouvées',
+    });
+    contenu.innerHTML = Object.keys(EQUILIBRAGE.iles).map((id) => carteIle(etat, id)).join('') + indice +
       (etat.bateau ? '' : `<div class="info-bloquee">${icone('bateau')}<div><b>Pas encore de bateau.</b>
         <p>Achète le bateau de l'association au kiosque (onglet Voyage) pour partir vers les îles détectées par le radar.</p></div></div>`);
     $('carte-titre-sous').textContent = auBateau ? 'Au bateau : choisis ta destination' : 'Pour partir, va au bateau au bout du quai';

@@ -1160,6 +1160,73 @@
       "statut": "provisoire"
     },
     {
+      "id": "outil_filet_tortues",
+      "categorie": "outil",
+      "nom": "Filet des tortues",
+      "description": "Grand filet vert en fibres d'algues, cerceau doré, manche en bois sombre.",
+      "taille": {
+        "largeur": 0.77,
+        "hauteur": 0.42,
+        "profondeur": 1.55
+      },
+      "origine": "poignée",
+      "budgetPolygones": 400,
+      "orientation": "-Z",
+      "animations": [
+        "ramasser"
+      ],
+      "couleurs": [
+        "#3fae6a",
+        "#ffcf4a",
+        "#6b4a2b"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_trident_corail",
+      "categorie": "outil",
+      "nom": "Trident de corail",
+      "description": "Trident rose taillé dans du corail, trois pointes plus foncées.",
+      "taille": {
+        "largeur": 0.28,
+        "hauteur": 0.2,
+        "profondeur": 1.33
+      },
+      "origine": "poignée",
+      "budgetPolygones": 300,
+      "orientation": "-Z",
+      "animations": [
+        "piquer"
+      ],
+      "couleurs": [
+        "#ff8a8a",
+        "#d9576b"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "outil_gant_gardien",
+      "categorie": "outil",
+      "nom": "Gant du gardien",
+      "description": "Gant articulé en fer avec un poignet en cuir jaune.",
+      "taille": {
+        "largeur": 0.16,
+        "hauteur": 0.09,
+        "profondeur": 0.39
+      },
+      "origine": "centre",
+      "budgetPolygones": 400,
+      "orientation": "-Z",
+      "animations": [
+        "saisir"
+      ],
+      "couleurs": [
+        "#c9ced3",
+        "#ffcf4a"
+      ],
+      "statut": "provisoire"
+    },
+    {
       "id": "outil_pelle",
       "categorie": "outil",
       "nom": "Pelle de plage",
@@ -1527,6 +1594,28 @@
       "couleurs": [
         "#b9c27a",
         "#e9c88a"
+      ],
+      "statut": "provisoire"
+    },
+    {
+      "id": "decor_tortue",
+      "categorie": "decor",
+      "nom": "Tortue de mer",
+      "description": "Tortue verte couchée sur le sable, carapace bombée, quatre nageoires.",
+      "taille": {
+        "largeur": 0.74,
+        "hauteur": 0.31,
+        "profondeur": 1.07
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 200,
+      "orientation": "-Z",
+      "animations": [
+        "respirer"
+      ],
+      "couleurs": [
+        "#2f6b3a",
+        "#3fae6a"
       ],
       "statut": "provisoire"
     }

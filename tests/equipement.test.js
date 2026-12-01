@@ -75,7 +75,7 @@ test('équipement : conservé par la sauvegarde ; un identifiant inconnu est ign
 });
 
 test('outils : à chaque palier de prix, plusieurs styles différents (volume, rapide, porteur…)', () => {
-  const styles = new Set(['volume', 'rapide', 'porteur', 'specialiste', 'equilibre']);
+  const styles = new Set(['volume', 'rapide', 'porteur', 'specialiste', 'equilibre', 'legendaire']);
   for (const [id, o] of Object.entries(D.outils)) assert.ok(styles.has(o.style), `${id} : style manquant`);
   // Outils vendus à un prix proche (facteur 1,5) : au moins deux styles différents.
   for (const b of [D.boutiques.village, D.boutiques.mouettes]) {

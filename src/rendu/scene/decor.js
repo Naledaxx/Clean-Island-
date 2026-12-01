@@ -140,6 +140,78 @@ export const ILES_VISUELLES = {
       poser('decor_phare', 300, -20, 0, 1, 2.5);
     },
   },
+  // ---- Îles secrètes : petites, sans déchets, un kiosque d'objets légendaires ----
+  tortues: {
+    depart: { x: 0, z: 20, lacet: Math.PI },
+    quai: { x: -4, z: 27 },
+    shop: { modele: 'shop_mini_ile', x: 6, z: 14, rotation: Math.PI * 1.1, rayon: 2.0 },
+    emplacements: {},
+    plage: { angleMin: Math.PI * 0.15, angleMax: Math.PI * 0.85, dMin: 18, dMax: 25 },
+    toursMachines: {},
+    reposSansLocal: { x: 0, z: 14 },
+    decor(poser, poserEnSerie) {
+      const palmiers = [], tortues = [];
+      for (let i = 0; palmiers.length < 14 && i < 300; i++) {
+        const a = hasard(i + 50) * Math.PI * 2, d = 4 + hasard(i + 60) * 14;
+        const x = Math.cos(a) * d, z = Math.sin(a) * d;
+        if (Math.hypot(x - 6, z - 14) < 5 || Math.hypot(x, z - 20) < 4) continue;
+        palmiers.push({ x, z, rotation: hasard(i) * 6.28, echelle: 0.7 + hasard(i + 1) * 0.5, rayon: 0.35 });
+      }
+      for (let i = 0; tortues.length < 6 && i < 200; i++) { // tortues qui se reposent sur le sable
+        const a = Math.PI * (0.1 + hasard(i + 700) * 1.8), d = 22 + hasard(i + 710) * 4;
+        const x = Math.cos(a) * d, z = Math.sin(a) * d;
+        if (!estMarchable(x, z) || Math.hypot(x + 4, z - 27) < 5) continue;
+        tortues.push({ x, z, rotation: hasard(i + 3) * 6.28, echelle: 0.8 + hasard(i + 4) * 0.5, rayon: 0.5 });
+      }
+      poserEnSerie('decor_palmier', palmiers);
+      poserEnSerie('decor_tortue', tortues);
+      poser('decor_rocher', -16, -14, 1, 1.2, 1.2);
+      poser('decor_rocher', 18, -10, 2, 0.8, 0.8);
+      poser('decor_cabane', -9, 4, 0.6, 0.9, 2.0); // la cabane de l'ermite
+    },
+  },
+  corail: {
+    depart: { x: 0, z: 17, lacet: Math.PI },
+    quai: { x: -4, z: 23 },
+    shop: { modele: 'shop_oceanique', x: 6, z: 11, rotation: Math.PI * 1.1, rayon: 2.0 },
+    emplacements: {},
+    plage: { angleMin: Math.PI * 0.15, angleMax: Math.PI * 0.85, dMin: 14, dMax: 21 },
+    toursMachines: {},
+    reposSansLocal: { x: 0, z: 11 },
+    decor(poser, poserEnSerie) {
+      const palmiers = [];
+      for (let i = 0; palmiers.length < 8 && i < 300; i++) {
+        const a = hasard(i + 150) * Math.PI * 2, d = 3 + hasard(i + 160) * 12;
+        const x = Math.cos(a) * d, z = Math.sin(a) * d;
+        if (Math.hypot(x - 6, z - 11) < 5 || Math.hypot(x, z - 17) < 4) continue;
+        palmiers.push({ x, z, rotation: hasard(i) * 6.28, echelle: 0.6 + hasard(i + 1) * 0.5, rayon: 0.35 });
+      }
+      poserEnSerie('decor_palmier', palmiers);
+      poser('decor_parasol', -6, 12, 0, 1, 0.4);
+      poser('decor_transat', -7.5, 13.5, 0.4, 1, 0.6);
+    },
+  },
+  phare: {
+    depart: { x: 0, z: 26, lacet: Math.PI },
+    quai: { x: -3, z: 32 },
+    shop: { modele: 'shop_mini_ile', x: 7, z: 21, rotation: Math.PI * 1.1, rayon: 2.0 },
+    emplacements: {},
+    plage: { angleMin: Math.PI * 0.3, angleMax: Math.PI * 0.7, dMin: 22, dMax: 28 },
+    toursMachines: {},
+    reposSansLocal: { x: 0, z: 20 },
+    decor(poser, poserEnSerie) {
+      const rochers = [];
+      for (let i = 0; rochers.length < 18 && i < 400; i++) {
+        const a = -Math.PI * (0.05 + hasard(i + 250) * 0.9), d = 18 + hasard(i + 260) * 14;
+        const x = Math.cos(a) * d, z = Math.sin(a) * d;
+        if (!estMarchable(x, z)) continue;
+        rochers.push({ x, z, rotation: hasard(i) * 6.28, echelle: 0.6 + hasard(i + 1) * 1.1, rayon: 0.8 });
+      }
+      poserEnSerie('decor_rocher', rochers);
+      poser('decor_phare', 0, -6, 0, 1, 2.5); // le phare oublié, en haut du rocher
+      poser('decor_cabane', -8, 2, 0.3, 0.9, 2.0); // maison du gardien
+    },
+  },
 };
 
 /** Construit le décor d'une île dans `parent` ; renvoie de quoi le gérer. */

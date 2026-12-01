@@ -240,6 +240,33 @@ const FABRIQUES = {
     return groupe(tube(0.016, 1.1, P.bois, 'z', 0, 0.05, -0.55, 6), maillage(cerceau, P.metal), maillage(poche, P.lagon));
   },
 
+  // ---- Objets légendaires (îles secrètes) ----
+  outil_filet_tortues: () => {
+    const cerceau = new THREE.TorusGeometry(0.36, 0.025, 4, 14);
+    cerceau.rotateX(Math.PI / 2);
+    cerceau.translate(0, 0.05, -1.15);
+    const poche = new THREE.ConeGeometry(0.34, 0.4, 8, 1, true);
+    poche.rotateX(Math.PI);
+    poche.translate(0, -0.15, -1.15);
+    return groupe(tube(0.022, 0.85, P.boisFonce, 'z', 0, 0.05, -0.4, 6), maillage(cerceau, P.jaune), maillage(poche, P.vert));
+  },
+  outil_trident_corail: () => groupe(
+    tube(0.022, 1.2, P.corail, 'z', 0, 0.05, -0.6, 6),
+    boite(0.26, 0.04, 0.04, P.corail, 0, 0.05, -1.2),
+    ...[-0.12, 0, 0.12].map((x) => cone(0.025, 0.18, P.corailFonce, x, 0.05, -1.3)),
+  ),
+  outil_gant_gardien: () => groupe(
+    boite(0.14, 0.06, 0.2, P.metal, 0, 0.03, 0),
+    ...[-0.05, -0.017, 0.017, 0.05].map((x) => boite(0.025, 0.03, 0.11, P.metal, x, 0.03, -0.15)),
+    boite(0.16, 0.08, 0.1, P.jaune, 0, 0.04, 0.14),
+  ),
+  // ---- Décor des îles secrètes ----
+  decor_tortue: () => groupe(
+    boule(0.4, P.feuillageFonce, 0, 0.18, 0, 1, 0.45, 1.2),
+    boule(0.13, P.vert, 0, 0.16, -0.55),
+    ...[[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.32], [0.3, 0.32]].map(([x, z]) => boite(0.14, 0.05, 0.18, P.vert, x, 0.04, z)),
+  ),
+
   // ---- Automatisation ----
   benevole: () => groupe(
     boite(0.16, 0.8, 0.18, P.sombre, -0.1, 0),

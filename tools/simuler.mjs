@@ -117,7 +117,7 @@ function choisirOutil() {
 }
 
 let prochaineDecision = 0;
-const iles = Object.keys(D.iles);
+const iles = Object.keys(D.iles).filter((id) => !D.iles[id].secrete); // îles secrètes : bonus non comptés
 const propre = new Set();
 console.log('Simulation (efficacité manuelle', EFFICACITE_MANUELLE * 100, '%)…\n');
 while (e.temps < HEURES_MAX * 3600 && e.totalRamasse < D.totalDechets) {
@@ -141,7 +141,7 @@ while (e.temps < HEURES_MAX * 3600 && e.totalRamasse < D.totalDechets) {
     for (const id of iles) {
       if (!propre.has(id) && restantIle(e, id) === 0) { propre.add(id); jalon(`${D.iles[id].nom} propre à 100 %`); }
     }
-    const dest = destinations(e).filter((d) => !e.iles[d.id].visitee);
+    const dest = destinations(e).filter((d) => !e.iles[d.id].visitee && !D.iles[d.id].secrete);
     if (dest.length && restantIle(e, ile()) === 0) {
       if (!e.bateau && e.capsules >= D.voyage.prixBateau) { act({ type: 'acheterBateau' }); jalon('bateau acheté'); }
       if (e.bateau) { act({ type: 'partir', vers: dest[0].id }); }

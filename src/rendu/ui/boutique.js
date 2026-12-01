@@ -315,7 +315,11 @@ export function creerBoutique({ envoyer, surFermeture }) {
     else if (onglet === 'valorisation') contenu.innerHTML = cartesValorisation(etat);
     else if (onglet === 'equipement' || onglet === 'association') contenu.innerHTML = cartesEquipement(etat, onglet);
     else if (onglet === 'voyage') contenu.innerHTML = cartesVoyage(etat);
-    else if (!(b?.automatisation ?? []).length) {
+    else if (EQUILIBRAGE.iles[etat.ileActuelle]?.secrete) {
+      contenu.innerHTML = `<div class="info-bloquee">${icone('ile_secrete')}
+        <div><b>Une île trop petite pour des machines.</b>
+        <p>Ici, pas de déchets ni d'automatisation : seulement des objets légendaires, dans les onglets Outils, Équipement et Association.</p></div></div>`;
+    } else if (!(b?.automatisation ?? []).length) {
       // Île 1 : tutoriel manuel, automatisation pas encore disponible.
       contenu.innerHTML = `<div class="info-bloquee">${icone('verrou')}
         <div><b>Pas encore de bénévoles ni de machines ici.</b>

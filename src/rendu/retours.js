@@ -125,10 +125,17 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
     voyage(etat, avant) {
       // (comparaison par valeur : l'état est recopié à chaque action, les objets changent toujours)
       if (etat.derniereDecouverte && etat.derniereDecouverte.ile !== avant.derniereDecouverte?.ile) {
-        const nom = EQUILIBRAGE.iles[etat.derniereDecouverte.ile].nom;
+        const d = etat.derniereDecouverte;
+        const nom = EQUILIBRAGE.iles[d.ile].nom;
+        const partir = etat.bateau ? 'Prends le bateau au bout du quai' : 'Achète le bateau au kiosque';
         audio.jouer('palier');
-        confettis(Math.round(60 * niveau.confettis));
-        hud.annonce(`Radar : nouvelle île détectée — ${nom} ! Achète le bateau au kiosque`, { grande: true, icone: 'radar' });
+        confettis(Math.round((d.secrete ? 90 : 60) * niveau.confettis));
+        if (!d.secrete) hud.annonce(`Radar : nouvelle île détectée — ${nom} ! ${partir}`, { grande: true, icone: 'radar' });
+        else {
+          const comment = { bouteille: 'Une bouteille à la mer ! Dedans, une vieille carte', traversee: 'Terre en vue ! Une île inconnue au loin',
+            garantie: 'Un pêcheur te confie un secret' }[d.comment] ?? 'Île secrète trouvée';
+          hud.annonce(`${comment} : ${nom} ! ${partir}`, { grande: true, icone: d.comment === 'bouteille' ? 'bouteille_mer' : 'ile_secrete' });
+        }
       }
       if (etat.derniereArrivee && etat.derniereArrivee.temps !== avant.derniereArrivee?.temps) {
         audio.jouer('ile', { volume: 0.7 });

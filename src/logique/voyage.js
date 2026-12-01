@@ -16,9 +16,11 @@ export function fractionNettoyee(etat, ile, donnees = EQUILIBRAGE) {
   return stock > 0 ? 1 - restantIle(etat, ile) / stock : 1;
 }
 
-/** Trajet entre deux îles (données), ou null s'il n'existe pas. */
+/** Trajet entre deux îles (données), ou null s'il n'existe pas. Une île secrète est reliée à toutes les autres. */
 export function trajet(a, b, donnees = EQUILIBRAGE) {
-  return donnees.voyage.trajets.find((t) => t.entre.includes(a) && t.entre.includes(b) && a !== b) ?? null;
+  if (a === b || !donnees.iles[a] || !donnees.iles[b]) return null;
+  if (donnees.iles[a].secrete || donnees.iles[b].secrete) return { entre: [a, b], ...donnees.secrets.trajet };
+  return donnees.voyage.trajets.find((t) => t.entre.includes(a) && t.entre.includes(b)) ?? null;
 }
 
 /** Durée du trajet vers `vers` depuis l'île actuelle (voyage rapide si déjà visitée). */
@@ -59,7 +61,7 @@ export function empechementDepart(etat, vers, donnees = EQUILIBRAGE) {
   if (etat.voyage) return 'Déjà en mer';
   if (!etat.bateau) return 'Il faut d\'abord acheter le bateau au kiosque';
   if (vers === etat.ileActuelle) return 'Tu es déjà sur cette île';
-  if (!etat.iles[vers]?.decouverte) return 'Île pas encore détectée par le radar';
+  if (!etat.iles[vers]?.decouverte) return donnees.iles[vers]?.secrete ? 'Île secrète pas encore trouvée' : 'Île pas encore détectée par le radar';
   if (!trajet(etat.ileActuelle, vers, donnees)) return 'Pas de route vers cette île';
   return null;
 }

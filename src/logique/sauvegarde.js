@@ -58,6 +58,7 @@ export function completer(brut, donnees = EQUILIBRAGE) {
   e.derniereDecouverte = null;
   e.derniereArrivee = null;
   e.bateau = Boolean(brut.bateau);
+  e.secrets = { attente: Math.max(0, nombre(brut.secrets?.attente, 0)) };
   // Une traversée interrompue (jeu fermé en mer) se termine à l'arrivée.
   e.voyage = null;
 

@@ -223,6 +223,73 @@ const grande = {
 };
 
 // ============================================================ Pleine mer (traversée)
+// ============================================================ Îles secrètes
+// Petites îles sans déchets (zone() renvoie toujours null) : seulement un kiosque et du décor.
+function petiteIle(rayon, bosses, x, z) {
+  const angle = Math.atan2(z, x);
+  const r = rayon + bosses[0] * Math.sin(3 * angle + bosses[1]) + bosses[2] * Math.sin(5 * angle);
+  return { angle, t: Math.hypot(x, z) / r };
+}
+
+const RAYON_TORTUES = 30;
+const tortues = { // îlot rond : plage dorée, herbe et palmiers au centre
+  hauteur(x, z) {
+    const { t } = petiteIle(RAYON_TORTUES, [3, 0.4, 2], x, z);
+    return 2.2 * (1 - lisse(0.35, 0.85, t)) + 0.5 * (1 - lisse(0.85, 1.02, t)) - 3 * lisse(1.0, 1.4, t)
+      + 0.25 * Math.sin(x * 0.4) * Math.cos(z * 0.35) * (1 - lisse(0.4, 0.7, t));
+  },
+  zone: () => null,
+  typeVisuel: {},
+  couleur(cible, x, z, y) {
+    const n = bruit(x, z);
+    if (y < 0.05) return cible.copy(C.sableFond).lerp(C.lagon, 0.25);
+    if (y > 1.5) return cible.copy(C.herbeFoncee).lerp(C.herbe, n);
+    return couleurSable(cible, n, y);
+  },
+};
+
+const RAYON_CORAIL = 26;
+const corail = { // atoll de sable blanc, couronne de corail rose dans l'eau peu profonde
+  hauteur(x, z) {
+    const { t } = petiteIle(RAYON_CORAIL, [2, 1.1, 1.5], x, z);
+    let h = 1.1 * (1 - lisse(0.4, 0.9, t)) + 0.4 * (1 - lisse(0.9, 1.02, t)) - 1.2 * lisse(1.0, 1.25, t);
+    h += 0.9 * lisse(1.25, 1.45, t) * (1 - lisse(1.55, 1.8, t)); // récif juste sous la surface
+    return h - 2.5 * lisse(1.8, 2.3, t);
+  },
+  zone: () => null,
+  typeVisuel: {},
+  couleur(cible, x, z, y) {
+    const n = bruit(x, z);
+    const { t } = petiteIle(RAYON_CORAIL, [2, 1.1, 1.5], x, z);
+    if (y < 0.05) {
+      if (t > 1.2 && t < 1.85) return cible.copy(C.corailFonce).lerp(C.corail, n); // récif rose
+      return cible.copy(C.sableBlanc).lerp(C.lagon, 0.35);
+    }
+    return cible.copy(C.sableBlanc).lerp(C.sableClair, n * 0.6);
+  },
+};
+
+const RAYON_PHARE = 34;
+const phare = { // rocher escarpé couvert de mousse, crique de sable au sud
+  hauteur(x, z) {
+    const { t, angle } = petiteIle(RAYON_PHARE, [4, 2.2, 2.5], x, z);
+    const crique = Math.max(0, Math.cos(angle - Math.PI / 2)) ** 3; // côté sud (z > 0)
+    const plateau = 6.5 * (1 - crique * 0.8) * (1 - lisse(0.55, 0.9, t));
+    const rugueux = Math.abs(Math.sin(x * 0.7) * Math.cos(z * 0.6)) * 0.9 * (1 - lisse(0.6, 1.0, t));
+    return plateau + rugueux * (1 - crique) + 0.5 * (1 - lisse(0.88, 1.02, t)) - 3.5 * lisse(1.0, 1.35, t)
+      + 0.3 * (1 - lisse(0.3, 0.6, t));
+  },
+  zone: () => null,
+  typeVisuel: {},
+  couleur(cible, x, z, y) {
+    const n = bruit(x, z);
+    if (y < 0.05) return cible.copy(C.sableFond).lerp(C.rocheFoncee, 0.4);
+    if (y < 0.9) return couleurSable(cible, n, y);
+    if (y > 5) return cible.copy(C.mousse).lerp(C.herbeFoncee, n);
+    return cible.copy(C.rocheFoncee).lerp(C.rocheClaire, n).lerp(C.mousse, lisse(3.5, 5.5, y) * 0.6);
+  },
+};
+
 const mer = {
   hauteur: () => -12,
   zone: () => null,
@@ -230,4 +297,4 @@ const mer = {
   couleur: (cible) => cible.copy(C.oceanProfond),
 };
 
-export const FORMES = { village, mouettes, grande, mer };
+export const FORMES = { village, mouettes, grande, tortues, corail, phare, mer };
