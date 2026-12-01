@@ -8,6 +8,12 @@ import { hauteur, estMarchable } from './terrain.js';
 const HAUTEUR_YEUX = 1.65;
 const VITESSE = 5.5; // m/s
 const SENSIBILITE = 0.0022;
+// Souris : Chrome/Electron sous Windows envoie parfois un déplacement énorme et faux
+// (juste après le verrouillage du pointeur, un Alt+Tab, un passage en plein écran, ou
+// sans raison) : la caméra « saute ». On ignore ces mouvements aberrants.
+const PAUSE_APRES_VERROU = 150; // ms pendant lesquelles les mouvements sont ignorés
+const SAUT_MIN = 180; // px : en dessous, un mouvement est toujours accepté
+const SAUT_RAPPORT = 8; // au-dessus de SAUT_MIN : refusé s'il dépasse 8× le mouvement habituel
 
 export function creerJoueur(camera, canvas, obstaclesDepart = []) {
   let obstacles = obstaclesDepart;
@@ -18,14 +24,26 @@ export function creerJoueur(camera, canvas, obstaclesDepart = []) {
   let actif = false;
   let balancement = 0;
 
+  let ignorerJusqua = 0;
+  let habituel = 20; // amplitude moyenne récente des mouvements (px)
+  const ignorerUnInstant = () => { ignorerJusqua = performance.now() + PAUSE_APRES_VERROU; };
   document.addEventListener('pointerlockchange', () => {
     actif = document.pointerLockElement === canvas;
     if (!actif) touches.clear();
+    ignorerUnInstant();
   });
+  for (const ev of ['focus', 'resize']) window.addEventListener(ev, ignorerUnInstant);
+  document.addEventListener('fullscreenchange', ignorerUnInstant);
+  document.addEventListener('visibilitychange', ignorerUnInstant);
   document.addEventListener('mousemove', (e) => {
-    if (!actif) return;
-    lacet -= e.movementX * SENSIBILITE;
-    tangage -= e.movementY * SENSIBILITE;
+    if (!actif || performance.now() < ignorerJusqua) return;
+    const mx = e.movementX, my = e.movementY;
+    if (!Number.isFinite(mx) || !Number.isFinite(my)) return;
+    const amplitude = Math.max(Math.abs(mx), Math.abs(my));
+    if (amplitude > SAUT_MIN && amplitude > habituel * SAUT_RAPPORT) return; // saut faux : ignoré
+    habituel += (Math.max(amplitude, 4) - habituel) * 0.1;
+    lacet -= mx * SENSIBILITE;
+    tangage -= my * SENSIBILITE;
     tangage = Math.max(-1.45, Math.min(1.45, tangage));
   });
   window.addEventListener('keydown', (e) => actif && touches.add(e.code));
@@ -76,8 +94,14 @@ export function creerJoueur(camera, canvas, obstaclesDepart = []) {
     get facteurVitesse() { return facteur; },
     set facteurVitesse(v) { facteur = v > 0 ? v : 1; },
     verrouiller: () => {
-      // Peut échouer (ex. juste après Échap) : l'écran de pause reste alors affiché.
-      try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* ignoré */ }
+      // Mouvement brut de la souris (sans l'accélération de Windows, moins de sauts) si le
+      // navigateur le permet, sinon verrouillage simple. Peut échouer (ex. juste après
+      // Échap) : l'écran de pause reste alors affiché.
+      const simple = () => { try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* ignoré */ } };
+      try {
+        const p = canvas.requestPointerLock({ unadjustedMovement: true });
+        if (p?.catch) p.catch((e) => { if (e?.name === 'NotSupportedError') simple(); });
+      } catch { simple(); }
     },
     liberer: () => document.exitPointerLock(),
     mettreAJour,

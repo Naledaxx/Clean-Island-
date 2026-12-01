@@ -250,6 +250,9 @@ button.icone-seule .icone { width: 18px; height: 18px; }
 .choix-qualite > span { display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; }
 .choix-qualite button { font-size: var(--taille-s); padding: 6px 12px; background: rgba(255, 255, 255, 0.10); color: var(--texte); }
 .choix-qualite button.actif { background: var(--accent); color: #3a2a00; }
+.choix-qualite .plein-ecran { margin-left: 10px; }
+.choix-qualite .plein-ecran.actif { background: rgba(255, 255, 255, 0.18); color: var(--texte); }
+#plein-ecran.cache { display: none; }
 
 /* Fenêtre de menu (shop ; plus tard automatisation, carte, succès, options) */
 .fenetre {

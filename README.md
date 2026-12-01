@@ -75,6 +75,7 @@ connecter depuis Internet ou le réseau.
 | J | succès |
 | T | écrire à l'équipe (multijoueur) |
 | Échap | pause, réglages, sauvegarde |
+| F11 | plein écran (ou bouton « Plein écran » sur l'écran de pause) |
 
 ### Un problème ?
 
