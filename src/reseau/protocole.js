@@ -4,7 +4,9 @@
 //
 // Client → serveur : bonjour, action, position, chat, ping, demandeEtat, demandeTapis.
 // Serveur → client : bienvenue, refus, reponse, etat, changements, joueurs, journal,
-//                    chat, pong, positions, tapis.
+//                    chat, pong, positions, recaler, tapis.
+// Positions : le client envoie la sienne ~10 fois par seconde ; l'hôte la vérifie (vitesse,
+// île) et ne la relaie qu'aux joueurs de la même île assez proches (equilibrage.multijoueur).
 //
 // Tapis de déchets : jamais l'état des tas. Le serveur tient, par île, le journal des
 // ramassages acceptés [clé du tas visé, quantité, couleur de l'auteur], numérotés dans

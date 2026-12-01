@@ -407,6 +407,13 @@ reçoivent l'état.
   En arrivant sur une île, le client rejoue son journal. Bénévoles et machines visibles ne
   font que des retraits cosmétiques locaux (hors journal). `empreinte()` : hachage du tapis
   logique (tests, vérification).
+- Étape 5 (avatars et positions) : chaque client envoie sa position ~10 fois par seconde
+  (message `position` : x, y, z, lacet, tangage, outil). L'hôte la vérifie
+  (`multijoueur.vitesseMaxControle`, `rayonMaxIle`, pas en mer) et renvoie `recaler` sinon ;
+  il ne relaie (`positions`, 10 fois par seconde, seulement si elles ont bougé) que les
+  joueurs de la même île à moins de `distanceRelais`. Rendu : `src/rendu/scene/avatars.js`
+  (modèle `joueur`, anneau et pseudo à la couleur du joueur, mouvement lissé, oublié après
+  2 s sans nouvelles).
 
 ## 13. Technique
 

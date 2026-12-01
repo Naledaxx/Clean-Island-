@@ -32,7 +32,7 @@ export async function connecterPartie({ adresse, pseudo, jeton, version, transpo
   let joueurs = [];
   let latence = null;
   const abonnes = rappels(), journal = rappels(), chat = rappels(), listeJoueurs = rappels(), deconnexion = rappels(), refus = rappels();
-  const tapisRecu = rappels();
+  const tapisRecu = rappels(), positions = rappels(), recaler = rappels();
   const journaux = {}; // île → ramassages du tapis, dans l'ordre du serveur
   let couleur = null;
   const pings = new Map();
@@ -70,6 +70,8 @@ export async function connecterPartie({ adresse, pseudo, jeton, version, transpo
         case 'reponse': if (!m.accepte) refus.appeler(m); break;
         case 'joueurs': joueurs = m.liste ?? []; listeJoueurs.appeler(joueurs); break;
         case 'journal': journal.appeler(m); break;
+        case 'positions': if (Array.isArray(m.liste)) positions.appeler(m.liste); break;
+        case 'recaler': if ([m.x, m.z].every(Number.isFinite)) recaler.appeler(m); break;
         case 'chat': chat.appeler(m); break;
         case 'pong': { const d = pings.get(m.n); if (d) { latence = Math.round(performance.now() - d); pings.delete(m.n); } break; }
         default: break;
@@ -111,6 +113,10 @@ export async function connecterPartie({ adresse, pseudo, jeton, version, transpo
     journalTapis: (ile) => journaux[ile] ?? [],
     /** (ile, ops, complet) : nouveaux ramassages, ou journal complet à rejouer. */
     surTapis: (f) => tapisRecu.ajouter(f),
+    /** Positions des joueurs proches (même île), environ 10 fois par seconde. */
+    surPositions: (f) => positions.ajouter(f),
+    /** L'hôte a refusé un déplacement (trop rapide, hors de l'île) : revenir à cette position. */
+    surRecaler: (f) => recaler.ajouter(f),
     surJournal: (f) => journal.ajouter(f),
     surChat: (f) => chat.ajouter(f),
     surJoueurs: (f) => listeJoueurs.ajouter(f),

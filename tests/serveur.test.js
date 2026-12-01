@@ -220,3 +220,36 @@ test('tapis : chaque ramassage part à tous dans le même ordre ; un retardatair
   await Promise.all([a, b, c].map((x) => x.fermer()));
   await s.arreter();
 });
+
+test('positions : relayées aux joueurs proches de la même île, triche de vitesse replacée', async () => {
+  const { s, port, avancer } = await serveur();
+  const a = await client(port, { pseudo: 'Alex', k: 1 });
+  const b = await client(port, { pseudo: 'Bo', k: 2 });
+  await a.attendre((m) => m.t === 'etat');
+  await b.attendre((m) => m.t === 'etat');
+  const pos = (x, z) => ({ t: 'position', x, y: 2, z, lacet: 0.5, tangage: 0, outil: 0 });
+  a.envoyer(pos(0, 40));
+  b.envoyer(pos(5, 38));
+  await attendre(100);
+  s._relayerPositions();
+  const recuB = await b.attendre((m) => m.t === 'positions' && m.liste.length === 1);
+  assert.equal(recuB.liste[0].id, a.id);
+  assert.equal(recuB.liste[0].x, 0);
+  // Déplacement normal : accepté ; téléportation de 100 m en 0,1 s : replacée.
+  avancer(500);
+  a.envoyer(pos(2, 40));
+  await attendre(60);
+  avancer(100);
+  a.envoyer(pos(102, 40));
+  const recaler = await a.attendre((m) => m.t === 'recaler');
+  assert.equal(recaler.x, 2, 'replacé à sa dernière position valide');
+  // Trop loin (au-delà de la distance de relais) : B ne voit plus A.
+  avancer(20_000);
+  a.envoyer(pos(-200, 150));
+  await attendre(300); // le serveur relaie de lui-même, 10 fois par seconde
+  const derniere = b.recus.filter((m) => m.t === 'positions').at(-1);
+  assert.equal(derniere.liste.length, 0, 'joueur lointain non relayé');
+  assert.equal(a.recus.filter((m) => m.t === 'recaler').length, 1);
+  await Promise.all([a.fermer(), b.fermer()]);
+  await s.arreter();
+});

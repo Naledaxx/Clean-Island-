@@ -216,8 +216,47 @@ export function creerServeurMulti({
         diffuser({ t: 'chat', de: c.id, pseudo: partie.joueurs[c.id].pseudo, couleur: partie.joueurs[c.id].couleur, texte: m.texte });
         break;
       }
-      case 'position': c.position = m; break; // relais des positions : étape 5
+      case 'position': surPosition(ws, c, m); break;
       default: break;
+    }
+  }
+
+  // ---------------------------------------------------------------- positions (avatars)
+  /** Vérifie une position : sur l'île du joueur, pas en mer, vitesse plausible ; sinon replace. */
+  function surPosition(ws, c, m) {
+    const e = partie.joueurs[c.id]?.etat;
+    if (!e || e.voyage) { c.position = null; return; }
+    const reglages = donnees.multijoueur;
+    const t = maintenant() / 1000;
+    const p = c.position;
+    if (Math.hypot(m.x, m.z) > reglages.rayonMaxIle) { envoyer(ws, { t: 'recaler', ...(p ?? { x: 0, y: 0, z: 0 }) }); return; }
+    // Nouvelle île (arrivée en bateau) : la première position est acceptée telle quelle.
+    if (p && p.ile === e.ileActuelle) {
+      const dt = Math.max(0.05, t - p.t);
+      if (Math.hypot(m.x - p.x, m.z - p.z) / dt > reglages.vitesseMaxControle) {
+        envoyer(ws, { t: 'recaler', x: p.x, y: p.y, z: p.z });
+        return;
+      }
+    }
+    c.position = { x: m.x, y: m.y, z: m.z, lacet: m.lacet, tangage: m.tangage, outil: m.outil, ile: e.ileActuelle, t };
+    c.positionChangee = true;
+  }
+
+  /** Envoie à chacun les positions des joueurs proches sur la même île (si elles ont bougé). */
+  function relayerPositions() {
+    const d2 = donnees.multijoueur.distanceRelais ** 2;
+    const liste = [...clients.values()].filter((c) => c.id && c.position);
+    for (const [ws, c] of clients) {
+      if (!c.id) continue;
+      const moi = c.position;
+      const ile = partie.joueurs[c.id]?.etat.ileActuelle;
+      const proches = liste.filter((o) => o !== c && o.position.ile === ile && !partie.joueurs[o.id]?.etat.voyage
+        && (!moi || (o.position.x - moi.x) ** 2 + (o.position.z - moi.z) ** 2 <= d2));
+      const signature = proches.map((o) => `${o.id}:${o.position.t}`).join('|');
+      if (signature === c.dernieresPositions) continue;
+      c.dernieresPositions = signature;
+      envoyer(ws, { t: 'positions', liste: proches.map((o) => ({ id: o.id, x: o.position.x, y: o.position.y, z: o.position.z,
+        lacet: o.position.lacet, tangage: o.position.tangage, outil: o.position.outil })) });
     }
   }
 
@@ -265,6 +304,7 @@ export function creerServeurMulti({
         ws.on('error', () => {});
       });
       dernierTick = maintenant();
+      minuteries.push(setInterval(relayerPositions, 1000 / donnees.multijoueur.positionsParSeconde));
       minuteries.push(setInterval(tick, PERIODE_TICK), setInterval(envoyerTous, PERIODE_ENVOI),
         setInterval(sauvegarder, PERIODE_SAUVEGARDE), setInterval(verifierVie, PERIODE_VIE));
       journal(`Serveur multijoueur prêt (port ${wss.address().port}).`);
@@ -284,6 +324,7 @@ export function creerServeurMulti({
     sauvegarder,
     /** Pour les tests : calculer un tick tout de suite. */
     _tick: tick,
+    _relayerPositions: () => relayerPositions(),
   };
 }
 

@@ -546,6 +546,14 @@ export const EQUILIBRAGE = Object.freeze({
     // répartis à parts égales entre les joueurs connectés ; hors ligne, entre tous.
     repartition: 'egale',
     pasTickServeur: 0.1, // secondes de jeu calculées à chaque tick du serveur
+    // Positions des joueurs (avatars) : envoyées et relayées 10 fois par seconde, seulement
+    // aux joueurs de la même île à moins de `distanceRelais` mètres.
+    positionsParSeconde: 10,
+    distanceRelais: 150,
+    // Contrôle des déplacements par l'hôte (m/s, large : course + meilleur équipement +
+    // latence) et limite de l'île (m du centre) ; au-delà, le joueur est replacé.
+    vitesseMaxControle: 30,
+    rayonMaxIle: 450,
   },
 
   // --- Îles secrètes --------------------------------------------------------------

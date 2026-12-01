@@ -276,6 +276,14 @@ const FABRIQUES = {
     cyl(0.15, 0.15, 0.07, P.vert, 0, 1.62, 0, 8),
     boite(0.1, 0.03, 0.14, P.vert, 0, 1.63, -0.15),
   ),
+  // ---- Multijoueur : les autres joueurs (pseudo et couleur ajoutés par le jeu) ----
+  joueur: () => groupe(
+    boite(0.17, 0.85, 0.19, P.bleuVif, -0.1, 0),
+    boite(0.17, 0.85, 0.19, P.bleuVif, 0.1, 0),
+    boite(0.46, 0.62, 0.26, P.blancCasse, 0, 0.85),
+    boite(0.3, 0.4, 0.16, P.orange, 0, 0.95, 0.2),
+    boule(0.14, P.peau, 0, 1.62, 0),
+  ),
   local_repos: () => groupe(
     boite(3.0, 2.4, 3.0, P.sableDore, 0, 0, 0.4),
     boite(4.0, 0.15, 4.0, P.dechetFilet, 0, 2.6, 0),

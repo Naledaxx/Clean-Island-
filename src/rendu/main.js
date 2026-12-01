@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { creerMoteur } from './moteur.js';
+import { creerAvatars } from './scene/avatars.js';
 import { connecterPartie, jetonDuPc, versionDuJeu } from './reseau/moteurReseau.js';
 import { partieDemandee, brancherMenuMulti, brancherPartieMulti, afficherEchecConnexion } from './ui/multijoueur.js';
 import { appliquerThemeCss } from './theme.js';
@@ -90,6 +91,7 @@ const environnement = creerEnvironnement(scene, renderer, qualite);
 const joueur = creerJoueur(camera, canvas, []);
 const dechets = creerDechets(scene, qualite);
 const particules = creerParticules(scene);
+const avatars = creerAvatars(scene); // les autres joueurs (multijoueur)
 const audio = creerAudio();
 const bateauTraversee = obtenirModele('bateau_1'); // le bateau sous nos pieds pendant la traversée
 bateauTraversee.visible = false;
@@ -113,6 +115,7 @@ function construireIle(id) {
   scene.add(terrain);
   dechets.reinitialiser();
   rejouerTapis(id);
+  avatars.vider();
   environnement.changerIle();
   if (id === 'mer') {
     monde = { id, terrain, decor: null, auto: null };
@@ -342,6 +345,7 @@ function majTraversee(etat) {
 
 // ---------------------------------------------------------------- boucle
 const horloge = new THREE.Timer();
+let envoiPosition = 0;
 function boucle(t) {
   horloge.update(t);
   const dt = Math.min(horloge.getDelta(), 0.1);
@@ -384,6 +388,17 @@ function boucle(t) {
   hud.cible(Boolean(cible));
 
   particules.mettreAJour(dt);
+  avatars.animer(dt);
+  // Multijoueur : ma position, ~10 fois par seconde (l'hôte la vérifie et la relaie aux proches).
+  if (moteur.multijoueur && !etat.voyage) {
+    envoiPosition += dt;
+    if (envoiPosition >= 1 / EQUILIBRAGE.multijoueur.positionsParSeconde) {
+      envoiPosition = 0;
+      const p = joueur.position;
+      moteur.envoyerPosition({ x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2),
+        lacet: +joueur.lacet.toFixed(3), tangage: +joueur.tangage.toFixed(3), outil: etat.emplacementActif });
+    }
+  }
   // Sons d'ambiance (pluie, machines de l'île…) et musique de la saison.
   const nivAuto = etat.iles[etat.ileActuelle].auto?.niveaux ?? {};
   const machines = Object.entries(nivAuto).reduce((n, [id, k]) => n + (EQUILIBRAGE.automatisation[id]?.cadence && id !== 'benevoles' ? k : 0), 0);
@@ -404,6 +419,8 @@ if (moteur.multijoueur) {
   brancherPartieMulti({ moteur, demande: demandeMulti, joueur });
   moteur.surRefus(() => { ramassageEnAttente = null; });
   // Tapis partagé : chaque ramassage accepté par l'hôte est rejoué ici, dans le même ordre.
+  moteur.surPositions((liste) => { if (!moteur.etat.voyage) avatars.maj(liste, moteur.joueurs); });
+  moteur.surRecaler((p) => joueur.placer(p.x, p.z, joueur.lacet, monde?.decor?.obstacles ?? []));
   moteur.surTapis((ile, ops, complet) => {
     if (ile !== monde?.id) return; // une autre île : rejouée en y arrivant
     if (complet) { dechets.reinitialiser(); for (const [cle, q] of ops) dechets.appliquerOp(cle, q); return; }
@@ -434,5 +451,5 @@ window.__plagePropre = {
   get decor() { return modeDev ? monde.decor : undefined; },
   envoyer: modeDev ? envoyer : undefined,
   sauvegarder: modeDev && partie ? () => partie.sauvegarder() : undefined,
-  get multijoueur() { return moteur.multijoueur ? { id: moteur.id, joueurs: moteur.joueurs, latence: moteur.latence, tapis: dechets.empreinte() } : null; },
+  get multijoueur() { return moteur.multijoueur ? { id: moteur.id, joueurs: moteur.joueurs, latence: moteur.latence, tapis: dechets.empreinte(), avatars: avatars.compter() } : null; },
 };

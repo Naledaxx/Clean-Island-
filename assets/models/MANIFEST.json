@@ -267,6 +267,32 @@
       "statut": "provisoire"
     },
     {
+      "id": "joueur",
+      "categorie": "automatisation",
+      "nom": "Joueur (multijoueur)",
+      "description": "Jeune en t-shirt blanc, short bleu et petit sac à dos orange. Le jeu ajoute au-dessus un anneau et le pseudo à la couleur du joueur : garder le t-shirt clair.",
+      "taille": {
+        "largeur": 0.5,
+        "hauteur": 1.76,
+        "profondeur": 0.45
+      },
+      "origine": "au sol, centré",
+      "budgetPolygones": 1500,
+      "orientation": "-Z",
+      "animations": [
+        "idle",
+        "marche",
+        "ramasser"
+      ],
+      "couleurs": [
+        "#f6f1e4",
+        "#2f7fd1",
+        "#ff8c42",
+        "#f2c9a0"
+      ],
+      "statut": "provisoire"
+    },
+    {
       "id": "local_repos",
       "categorie": "automatisation",
       "nom": "Local de repos",
