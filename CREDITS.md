@@ -20,9 +20,40 @@ et sa licence. Règle du projet : uniquement des ressources **libres de droits**
 
 | Identifiant | Fichier | Auteur / source | Licence | Statut |
 |---|---|---|---|---|
-| tous | — | Formes provisoires générées par le code (`src/rendu/modeles/formesProvisoires.js`) | Propriété du projet | provisoire |
+| tous les autres | — | Formes provisoires générées par le code (`src/rendu/modeles/formesProvisoires.js`) | Propriété du projet | provisoire |
+| `outil_mains` | `assets/models/outil_mains.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_pince` | `assets/models/outil_pince.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_gants` | `assets/models/outil_gants.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_rateau` | `assets/models/outil_rateau.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_sac` | `assets/models/outil_sac.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_filet` | `assets/models/outil_filet.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `dechet_bouteille` | `assets/models/dechet_bouteille.glb` (source : `source/blender/lot1_dechets.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `dechet_sac` | `assets/models/dechet_sac.glb` (source : `source/blender/lot1_dechets.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `dechet_canette` | `assets/models/dechet_canette.glb` (source : `source/blender/lot1_dechets.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `dechet_filet` | `assets/models/dechet_filet.glb` (source : `source/blender/lot1_dechets.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `dechet_bouchon` | `assets/models/dechet_bouchon.glb` (source : `source/blender/lot1_dechets.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_tamis` | `assets/models/outil_tamis.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_aspirateur_dos` | `assets/models/outil_aspirateur_dos.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_bottes` | `assets/models/outil_bottes.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_baudrier` | `assets/models/outil_baudrier.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_filet_tortues` | `assets/models/outil_filet_tortues.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_trident_corail` | `assets/models/outil_trident_corail.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_gant_gardien` | `assets/models/outil_gant_gardien.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_pelle` | `assets/models/outil_pelle.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_pique` | `assets/models/outil_pique.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_seau` | `assets/models/outil_seau.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_telescopique` | `assets/models/outil_telescopique.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_pince_double` | `assets/models/outil_pince_double.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_brouette` | `assets/models/outil_brouette.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_crible` | `assets/models/outil_crible.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_pince_pro` | `assets/models/outil_pince_pro.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_chariot` | `assets/models/outil_chariot.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_crochet` | `assets/models/outil_crochet.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_hotte` | `assets/models/outil_hotte.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
+| `outil_epuisette` | `assets/models/outil_epuisette.glb` (source : `source/blender/lot1_outils.py`, `.blend`) | Créé avec Claude et Blender | Propriété du projet | final |
 
-Les modèles Blender finaux seront ajoutés ici au fur et à mesure (voir CLAUDE.md, conventions Blender).
+Les modèles Blender sont ajoutés ici lot par lot (voir CLAUDE.md, conventions Blender, et
+`source/blender/README.md`). Aucun modèle extérieur n'est utilisé.
 
 ## Textures
 

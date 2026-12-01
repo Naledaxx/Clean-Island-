@@ -17,7 +17,7 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
   - 11 : `.exe` publié : release **v1.0.1** sur GitHub (installateur + portable), 01/12/2026.
 - **À faire** :
   - fusionner dans `main` la correction du workflow (une seule release par tag) avant la prochaine version ;
-  - modèles Blender (session séparée).
+  - modèles Blender (session séparée) : **lot 1 fait** (30 / 73 modèles), voir plus bas.
 
 ## Règles codées aujourd'hui
 - **Économie** :
@@ -81,6 +81,36 @@ Jeu incrémental 3D de nettoyage, vue à la première personne, Electron + Three
 - `src/electron/` : fenêtre et sauvegarde disque (fichier + copie de secours).
 - `assets/models/MANIFEST.json` : 73 modèles, tous provisoires (fiches prêtes pour la session Blender). `assets/sons/` : sons de synthèse.
 - `tests/` : 86 tests. `tools/simuler.mjs` : partie complète simulée.
+
+## Modèles Blender (session séparée)
+Sources dans `source/blender/` (scripts Python + `.blend`, « créé avec Claude et Blender »),
+palette dans `assets/models/PALETTE.md`, mode d'emploi dans `source/blender/README.md`.
+Branche `modeles-blender-lot1` (depuis `main`), en attente de validation.
+- **Lot 1 — fait (01/12/2026)** : 30 modèles finaux, 331 Ko de `.glb` au total.
+  - 5 déchets du tapis : 20 à 36 triangles, 1 maillage, 1 matériau (couleurs de sommets).
+    Le tapis garde ≈ 25 triangles par tas en moyenne, comme les formes provisoires.
+  - 25 outils (dont les 3 légendaires) : 56 à 288 triangles, pièces mobiles séparées
+    (mâchoires, roues, doigts, segment télescopique) notées dans `piecesMobiles` du manifeste,
+    animations du manifeste (jouées dans la galerie F3).
+- **Restent 43 modèles** :
+  - lot 2 : `benevole`, `local_repos`, `poubelle_tri`, `shop_village` ;
+  - lot 3 (village, Île aux Mouettes) : `decor_palmier`, `decor_rocher`, `decor_cabane`,
+    `decor_quai`, `decor_parasol`, `decor_transat`, `shop_falaises`, `radar`, `coffre`, `bouee` ;
+  - lot 4 : `aspirateur_plage`, `cribleuse`, `camion`, `bateau_collecteur`, `bateau_1` à `bateau_4`,
+    `drone`, `robot`, `borne_recharge`, `centrale_solaire`, `usine_recyclage` ;
+  - lot 5 (Grande Île) : `decor_falaise`, `decor_grue`, `decor_conteneur`, `decor_immeuble`,
+    `decor_paletuvier`, `decor_oyat`, `decor_arbre_tropical`, `shop_port`, `shop_touristique` ;
+  - lot 6 (îles secrètes) : `decor_tortue`, `decor_phare`, `shop_mini_ile`, `shop_oceanique`,
+    `mini_ile_banc`, `mini_ile_atoll`, `mini_ile_epave` ;
+  - lot 7 : avatar de joueur — **absent du manifeste** (à ajouter avant ce lot).
+- **Constats à trancher** (code non modifié par la session Blender) :
+  - les outils ne sont affichés nulle part en jeu (seulement dans la galerie F3) ;
+  - non utilisés par le jeu : `bateau_2`, `bateau_3`, `bateau_4` (le bateau n'a plus
+    d'améliorations), `coffre`, `bouee`, `mini_ile_banc`, `mini_ile_atoll`, `mini_ile_epave` ;
+  - dans le navigateur (`npm run jouer`), aucun `.glb` n'est chargé et F3 n'existe pas :
+    `window.plateforme` n'est défini que par Electron ;
+  - la Grande Île n'a pas encore d'éléments modulaires (pans de falaise, quais, cabanes,
+    racines, rochers, dunes) au manifeste : `decor_falaise` est un bloc unique de 20 m.
 
 ## Commandes
 `npm install` · `npm run dev` (F3 : galerie des modèles) · `npm test` · `npm run simuler` · `npm run jouer` ou `Jouer.bat` (navigateur) · `npm run dist` (`.exe`) · `npm run sons`.

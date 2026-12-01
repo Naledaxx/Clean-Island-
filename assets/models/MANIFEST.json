@@ -124,11 +124,34 @@
         "ramasser"
       ],
       "couleurs": [
-        "#9be07a",
-        "#f2c9a0"
+        "#f2c9a0",
+        "#9be07a"
       ],
-      "statut": "provisoire",
-      "note": "Affiché dans la vue du joueur."
+      "statut": "final",
+      "note": "Affiché dans la vue du joueur.",
+      "polygonesReels": 208,
+      "piecesMobiles": [
+        {
+          "objet": "main_droite",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "objet": "main_gauche",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            -0.34,
+            0,
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "outil_pince",
@@ -147,11 +170,34 @@
         "pincer"
       ],
       "couleurs": [
-        "#c9ced3",
         "#ffcf4a",
-        "#222"
+        "#c9ced3",
+        "#2b3a44"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 116,
+      "piecesMobiles": [
+        {
+          "objet": "machoire_gauche",
+          "mouvement": "rotation",
+          "axe": "Y",
+          "pivot": [
+            -0.008,
+            0.08,
+            -0.72
+          ]
+        },
+        {
+          "objet": "machoire_droite",
+          "mouvement": "rotation",
+          "axe": "Y",
+          "pivot": [
+            0.008,
+            0.08,
+            -0.72
+          ]
+        }
+      ]
     },
     {
       "id": "outil_gants",
@@ -173,7 +219,30 @@
         "#ff8c42",
         "#8d8f94"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 180,
+      "piecesMobiles": [
+        {
+          "objet": "gant_droit",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            0.09,
+            0,
+            0
+          ]
+        },
+        {
+          "objet": "gant_gauche",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            -0.09,
+            0,
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "outil_rateau",
@@ -195,7 +264,8 @@
         "#a9794a",
         "#c9ced3"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 152
     },
     {
       "id": "outil_sac",
@@ -213,9 +283,10 @@
       "animations": [],
       "couleurs": [
         "#3aa6d8",
-        "#f6f1e4"
+        "#fbf8ef"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 176
     },
     {
       "id": "outil_filet",
@@ -234,11 +305,12 @@
         "balayer"
       ],
       "couleurs": [
-        "#2f9a6e",
+        "#a9794a",
         "#c9ced3",
-        "#a9794a"
+        "#2f9a6e"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 200
     },
     {
       "id": "benevole",
@@ -688,8 +760,9 @@
         "#5ec4e8",
         "#f6f4ee"
       ],
-      "statut": "provisoire",
-      "note": "Couchée, axe le long de X. Affichée ×1,5 en jeu."
+      "statut": "final",
+      "note": "Couchée, axe le long de X. Affichée ×1,5 en jeu.",
+      "polygonesReels": 36
     },
     {
       "id": "dechet_sac",
@@ -708,8 +781,9 @@
       "couleurs": [
         "#f6f4ee"
       ],
-      "statut": "provisoire",
-      "note": "Affiché ×1,5 en jeu."
+      "statut": "final",
+      "note": "Affiché ×1,5 en jeu.",
+      "polygonesReels": 20
     },
     {
       "id": "dechet_canette",
@@ -729,8 +803,9 @@
         "#e0463c",
         "#c9ced3"
       ],
-      "statut": "provisoire",
-      "note": "Couchée, axe le long de X. Affichée ×1,5 en jeu."
+      "statut": "final",
+      "note": "Couchée, axe le long de X. Affichée ×1,5 en jeu.",
+      "polygonesReels": 20
     },
     {
       "id": "dechet_filet",
@@ -747,10 +822,12 @@
       "orientation": "-Z",
       "animations": [],
       "couleurs": [
-        "#2f9a6e"
+        "#2f9a6e",
+        "#ff9d2e"
       ],
-      "statut": "provisoire",
-      "note": "Affiché ×1,5 en jeu."
+      "statut": "final",
+      "note": "Affiché ×1,5 en jeu.",
+      "polygonesReels": 22
     },
     {
       "id": "dechet_bouchon",
@@ -769,8 +846,9 @@
       "couleurs": [
         "#ff9d2e"
       ],
-      "statut": "provisoire",
-      "note": "Affiché ×1,5 en jeu."
+      "statut": "final",
+      "note": "Affiché ×1,5 en jeu.",
+      "polygonesReels": 20
     },
     {
       "id": "decor_palmier",
@@ -1083,7 +1161,7 @@
         "hauteur": 0.07,
         "profondeur": 0.7
       },
-      "origine": "poignée",
+      "origine": "centre du tamis (entre les deux poignées)",
       "budgetPolygones": 300,
       "orientation": "-Z",
       "animations": [
@@ -1093,7 +1171,8 @@
         "#a9794a",
         "#c9ced3"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 192
     },
     {
       "id": "outil_aspirateur_dos",
@@ -1116,7 +1195,20 @@
         "#2b3a44",
         "#c9ced3"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 256,
+      "piecesMobiles": [
+        {
+          "objet": "buse",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "outil_bottes",
@@ -1136,7 +1228,8 @@
         "#2f9a6e",
         "#2b3a44"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 224
     },
     {
       "id": "outil_baudrier",
@@ -1155,9 +1248,10 @@
       "couleurs": [
         "#e8513f",
         "#ffcf4a",
-        "#f6f1e4"
+        "#fbf8ef"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 284
     },
     {
       "id": "outil_filet_tortues",
@@ -1176,11 +1270,12 @@
         "ramasser"
       ],
       "couleurs": [
-        "#3fae6a",
+        "#6e4a2c",
         "#ffcf4a",
-        "#6b4a2b"
+        "#3fae4f"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 284
     },
     {
       "id": "outil_trident_corail",
@@ -1202,7 +1297,8 @@
         "#ff8a8a",
         "#d9576b"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 220
     },
     {
       "id": "outil_gant_gardien",
@@ -1221,10 +1317,23 @@
         "saisir"
       ],
       "couleurs": [
-        "#c9ced3",
-        "#ffcf4a"
+        "#ffcf4a",
+        "#c9ced3"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 244,
+      "piecesMobiles": [
+        {
+          "objet": "doigts",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            0,
+            0.0,
+            -0.015
+          ]
+        }
+      ]
     },
     {
       "id": "outil_pelle",
@@ -1246,7 +1355,8 @@
         "#a9794a",
         "#c9ced3"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 72
     },
     {
       "id": "outil_pique",
@@ -1268,7 +1378,8 @@
         "#a9794a",
         "#c9ced3"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 56
     },
     {
       "id": "outil_seau",
@@ -1285,10 +1396,12 @@
       "orientation": "-Z",
       "animations": [],
       "couleurs": [
-        "#2f7fd1",
+        "#2391c4",
+        "#145f94",
         "#c9ced3"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 190
     },
     {
       "id": "outil_telescopique",
@@ -1307,10 +1420,43 @@
         "attraper"
       ],
       "couleurs": [
-        "#c9ced3",
-        "#ffcf4a"
+        "#ffcf4a",
+        "#c9ced3"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 152,
+      "piecesMobiles": [
+        {
+          "objet": "segment",
+          "mouvement": "translation",
+          "axe": "Z",
+          "pivot": [
+            0,
+            0.04,
+            -0.69
+          ]
+        },
+        {
+          "objet": "machoire_gauche",
+          "mouvement": "rotation",
+          "axe": "Y",
+          "pivot": [
+            -0.008,
+            0.052,
+            -1.335
+          ]
+        },
+        {
+          "objet": "machoire_droite",
+          "mouvement": "rotation",
+          "axe": "Y",
+          "pivot": [
+            0.008,
+            0.052,
+            -1.335
+          ]
+        }
+      ]
     },
     {
       "id": "outil_pince_double",
@@ -1332,7 +1478,30 @@
         "#a9794a",
         "#c9ced3"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 124,
+      "piecesMobiles": [
+        {
+          "objet": "machoires_gauche",
+          "mouvement": "rotation",
+          "axe": "Y",
+          "pivot": [
+            -0.07,
+            0.07,
+            -0.92
+          ]
+        },
+        {
+          "objet": "machoires_droite",
+          "mouvement": "rotation",
+          "axe": "Y",
+          "pivot": [
+            0.07,
+            0.07,
+            -0.92
+          ]
+        }
+      ]
     },
     {
       "id": "outil_brouette",
@@ -1351,11 +1520,26 @@
         "rouler"
       ],
       "couleurs": [
-        "#3fae6a",
+        "#3fae4f",
+        "#2b8f43",
+        "#a9794a",
         "#2b3a44",
-        "#a9794a"
+        "#c9ced3"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 164,
+      "piecesMobiles": [
+        {
+          "objet": "roue",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            0,
+            0.18,
+            -0.6
+          ]
+        }
+      ]
     },
     {
       "id": "outil_crible",
@@ -1367,7 +1551,7 @@
         "hauteur": 0.06,
         "profondeur": 0.5
       },
-      "origine": "poignée",
+      "origine": "centre du crible (entre les deux poignées)",
       "budgetPolygones": 200,
       "orientation": "-Z",
       "animations": [
@@ -1377,7 +1561,8 @@
         "#a9794a",
         "#c9ced3"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 168
     },
     {
       "id": "outil_pince_pro",
@@ -1399,7 +1584,30 @@
         "#ff8c42",
         "#c9ced3"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 116,
+      "piecesMobiles": [
+        {
+          "objet": "machoire_gauche",
+          "mouvement": "rotation",
+          "axe": "Y",
+          "pivot": [
+            -0.006,
+            0.04,
+            -1.08
+          ]
+        },
+        {
+          "objet": "machoire_droite",
+          "mouvement": "rotation",
+          "axe": "Y",
+          "pivot": [
+            0.006,
+            0.04,
+            -1.08
+          ]
+        }
+      ]
     },
     {
       "id": "outil_chariot",
@@ -1418,11 +1626,35 @@
         "rouler"
       ],
       "couleurs": [
-        "#2f7fd1",
-        "#2b3a44",
-        "#c9ced3"
+        "#2391c4",
+        "#145f94",
+        "#c9ced3",
+        "#2b3a44"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 288,
+      "piecesMobiles": [
+        {
+          "objet": "roue_gauche",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            -0.47,
+            0.22,
+            0.05
+          ]
+        },
+        {
+          "objet": "roue_droite",
+          "mouvement": "rotation",
+          "axe": "X",
+          "pivot": [
+            0.47,
+            0.22,
+            0.05
+          ]
+        }
+      ]
     },
     {
       "id": "outil_crochet",
@@ -1444,7 +1676,8 @@
         "#a9794a",
         "#c9ced3"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 124
     },
     {
       "id": "outil_hotte",
@@ -1462,9 +1695,10 @@
       "animations": [],
       "couleurs": [
         "#a9794a",
-        "#6b4a2b"
+        "#6e4a2c"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 204
     },
     {
       "id": "outil_epuisette",
@@ -1485,9 +1719,10 @@
       "couleurs": [
         "#a9794a",
         "#c9ced3",
-        "#3fb7c4"
+        "#5fd6cf"
       ],
-      "statut": "provisoire"
+      "statut": "final",
+      "polygonesReels": 176
     },
     {
       "id": "borne_recharge",
