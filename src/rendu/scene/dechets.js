@@ -19,11 +19,12 @@ import { hauteurAffichee as hauteur, zoneA, typeVisuelZone, rayonMaxActif } from
 
 const TYPES = ['dechet_bouteille', 'dechet_sac', 'dechet_canette', 'dechet_filet', 'dechet_bouchon'];
 const CELLULE = 4; // mètres
-const MAX_PAR_CELLULE = 32; // emplacements calculés par cellule (la qualité en utilise une partie)
-const PAR_CELLULE = { basse: 16, moyenne: 24, haute: 32 }; // ≈ 1 à 2 tas par m² : un vrai tapis
+const MAX_PAR_CELLULE = 96; // emplacements calculés par cellule (la qualité en utilise une partie)
+const PAR_CELLULE = { basse: 48, moyenne: 72, haute: 96 }; // ≈ 3 à 6 tas par m² : un vrai tapis (densité triplée le 02/12/2026)
 const RAYONS = { basse: 45, moyenne: 60, haute: 80 }; // tapis affiché autour du joueur (m) — les petites îles sont couvertes en entier
-const CAPACITE = 32000; // instances max par type
-const MAX_CELLULES_EN_CACHE = 9000;
+const CAPACITE = 70000; // instances max par type
+const MAX_EMPLACEMENTS_EN_CACHE = 400_000; // au-delà, les cellules les plus anciennes sont oubliées
+const DEPLACEMENT_RECONSTRUCTION = 8; // Grande Île : le tapis suit le joueur tous les 8 m
 const PETITE_ILE = 140; // île dont tout le tapis est affiché d'un coup (village, Mouettes…)
 const K_MAX = 30; // un tas affiché ne représente jamais plus de 30 déchets quand on le ramasse
 const DISTANCE_SANS_APPARITION = 50; // aucun déchet n'apparaît plus près que ça dans le champ de vision
@@ -78,7 +79,7 @@ function decalages(rayon) {
 
 export function creerDechets(scene, qualite = 'moyenne') {
   let rayon = RAYONS[qualite] ?? 60;
-  let parCellule = PAR_CELLULE[qualite] ?? 24;
+  let parCellule = PAR_CELLULE[qualite] ?? 72;
   let ordre = decalages(rayon);
   const maillages = TYPES.map((id) => {
     const { geometrie, materiau } = geometrieInstanciable(id);
@@ -101,9 +102,12 @@ export function creerDechets(scene, qualite = 'moyenne') {
   const frustum = new THREE.Frustum();
   const pv = new THREE.Matrix4();
   const cache = new Map(); // « cx,cz » → emplacements de la cellule (calculés une fois)
+  let enCache = 0;
+  let occupants = TYPES.map(() => []); // par type : instance n → emplacement affiché
+  let petiteIle = false;
+  let centreX = Infinity, centreZ = Infinity; // position du dernier recalcul
   const grille = new Map(); // « cx,cz » → emplacements visibles de la cellule (requêtes proches)
   let nbVisibles = 0;
-  let derniereCellule = '';
   let derniereSignature = '';
   let sale = true;
   const m = new THREE.Matrix4();
@@ -134,8 +138,13 @@ export function creerDechets(scene, qualite = 'moyenne') {
       liste.push({ cle: `${cx},${cz},${i}`, i, x, y: p.y, z, zone, t, type: TYPES[t], rang: hash(cx, cz, i * 3 + 3), matrice,
         quat: q.toArray(), echelle: s.x });
     }
-    if (cache.size > MAX_CELLULES_EN_CACHE) cache.delete(cache.keys().next().value); // oublie les plus anciennes
+    while (enCache > MAX_EMPLACEMENTS_EN_CACHE && cache.size) { // oublie les cellules les plus anciennes
+      const [k0, l0] = cache.entries().next().value;
+      enCache -= l0.length;
+      cache.delete(k0);
+    }
     cache.set(k, liste);
+    enCache += liste.length;
     return liste;
   }
 
@@ -175,8 +184,43 @@ export function creerDechets(scene, qualite = 'moyenne') {
     return frustum.containsPoint(v);
   }
 
+  /** Écrit la matrice d'un tas dans son instance (plus petit s'il est entamé). */
+  function ecrireMatrice(e, n) {
+    const im = maillages[e.t];
+    const reste = tas.get(e.cle);
+    if (reste === undefined) im.instanceMatrix.array.set(e.matrice, n * 16);
+    else {
+      const f = Math.max(ECHELLE_MIN_TAS, Math.sqrt(reste / dechetsParTas(e.zone)));
+      m.compose(p.set(e.x, e.y, e.z), q.fromArray(e.quat), s.setScalar(e.echelle * f)).toArray(im.instanceMatrix.array, n * 16);
+    }
+  }
+
+  /** Cache un tas affiché sans tout recalculer : la dernière instance prend sa place. */
+  function cacher(e) {
+    const im = maillages[e.t];
+    const n = e.slot;
+    if (n === undefined || occupants[e.t][n] !== e) return;
+    const dernier = im.count - 1;
+    const remplacant = occupants[e.t][dernier];
+    if (n !== dernier) {
+      im.instanceMatrix.array.copyWithin(n * 16, dernier * 16, dernier * 16 + 16);
+      occupants[e.t][n] = remplacant;
+      remplacant.slot = n;
+    }
+    occupants[e.t].length = dernier;
+    im.count = dernier;
+    e.slot = undefined;
+    im.instanceMatrix.needsUpdate = true;
+    const k = `${Math.floor(e.x / CELLULE)},${Math.floor(e.z / CELLULE)}`;
+    const liste = grille.get(k);
+    if (liste) { const i = liste.indexOf(e); if (i >= 0) liste.splice(i, 1); }
+    montres.delete(e.cle);
+    nbVisibles--;
+  }
+
   function reconstruire(position, densites, restants, camera) {
     for (const im of maillages) im.count = 0;
+    occupants = TYPES.map(() => []);
     grille.clear();
     nbVisibles = 0;
     if (camera) frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -196,11 +240,9 @@ export function creerDechets(scene, qualite = 'moyenne') {
         const im = maillages[e.t];
         if (im.count >= CAPACITE) continue;
         const reste = tas.get(e.cle);
-        if (reste === undefined) im.instanceMatrix.array.set(e.matrice, im.count * 16);
-        else { // tas entamé : plus petit
-          const f = Math.max(ECHELLE_MIN_TAS, Math.sqrt(reste / dechetsParTas(e.zone)));
-          m.compose(p.set(e.x, e.y, e.z), q.fromArray(e.quat), s.setScalar(e.echelle * f)).toArray(im.instanceMatrix.array, im.count * 16);
-        }
+        ecrireMatrice(e, im.count);
+        occupants[e.t][im.count] = e;
+        e.slot = im.count;
         im.count++;
         nouveauxMontres.add(e.cle);
         (visiblesCellule ??= []).push(e);
@@ -234,8 +276,8 @@ export function creerDechets(scene, qualite = 'moyenne') {
       ramasses.add(e.cle);
       tas.delete(e.cle);
       retiresParZone[e.zone] = (retiresParZone[e.zone] ?? 0) + 1;
+      cacher(e);
     }
-    if (liste.length) sale = true;
   }
 
   const raycaster = new THREE.Raycaster();
@@ -263,6 +305,9 @@ export function creerDechets(scene, qualite = 'moyenne') {
       stocks = {};
       for (const k of Object.keys(retiresParZone)) delete retiresParZone[k];
       cache.clear();
+      enCache = 0;
+      occupants = TYPES.map(() => []);
+      centreX = Infinity; centreZ = Infinity;
       grille.clear();
       for (const im of maillages) im.count = 0;
       nbVisibles = 0;
@@ -278,7 +323,7 @@ export function creerDechets(scene, qualite = 'moyenne') {
     /** Qualité graphique : rayon et densité du tapis, ombres portées. */
     appliquerQualite(qu) {
       rayon = RAYONS[qu] ?? 60;
-      parCellule = PAR_CELLULE[qu] ?? 24;
+      parCellule = PAR_CELLULE[qu] ?? 72;
       ordre = decalages(rayon);
       ordre.rayon = rayon;
       for (const im of maillages) im.castShadow = qu === 'haute';
@@ -292,17 +337,19 @@ export function creerDechets(scene, qualite = 'moyenne') {
       if (!surfaces) {
         surfaces = estimerSurfaces();
         // Petite île : tout le tapis est affiché, où que soit le joueur.
-        const r = rayonMaxActif() <= PETITE_ILE ? PETITE_ILE : rayon;
+        petiteIle = rayonMaxActif() <= PETITE_ILE;
+        const r = petiteIle ? PETITE_ILE : rayon;
         if (ordre.rayon !== r) { ordre = decalages(r); ordre.rayon = r; }
       }
       for (const z of Object.keys(restants)) if (densites[z] > 0) stocks[z] = restants[z] / densites[z];
-      const cellule = `${Math.floor(position.x / CELLULE)},${Math.floor(position.z / CELLULE)}`;
-      // Le tapis ne change que si le joueur change de cellule, si l'on ramasse, ou si un
-      // stock a assez baissé pour masquer des emplacements (pas à chaque déchet).
+      // Le tapis n'est recalculé que si le joueur s'est assez déplacé (Grande Île : le tapis
+      // le suit ; petite île : tout est déjà affiché) ou si un stock a assez baissé pour
+      // masquer des emplacements. Un ramassage ne fait que cacher ou rétrécir des tas.
+      const loin = !petiteIle && Math.hypot(position.x - centreX, position.z - centreZ) > DEPLACEMENT_RECONSTRUCTION;
       const signature = Object.keys(restants).map((z) => `${z}:${Math.round(seuil(z, densites) * 2000)}:${restants[z] > 0 ? 1 : 0}`).join('|');
-      if (sale || cellule !== derniereCellule || signature !== derniereSignature) {
+      if (sale || loin || signature !== derniereSignature) {
         reconstruire(position, densites, restants, camera);
-        derniereCellule = cellule;
+        centreX = position.x; centreZ = position.z;
         derniereSignature = signature;
         sale = false;
       }
@@ -372,10 +419,12 @@ export function creerDechets(scene, qualite = 'moyenne') {
         reste -= pris;
         touches.push({ x: e.x, y: e.y, z: e.z, type: e.type });
         if (pris >= dans - 1e-9) vides.push(e);
-        else tas.set(e.cle, dans - pris);
+        else { // tas entamé : il rétrécit sur place
+          tas.set(e.cle, dans - pris);
+          if (e.slot !== undefined && occupants[e.t][e.slot] === e) { ecrireMatrice(e, e.slot); maillages[e.t].instanceMatrix.needsUpdate = true; }
+        }
       }
       enlever(vides);
-      sale = true; // un tas entamé change de taille
       return touches;
     },
   };

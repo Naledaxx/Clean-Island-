@@ -218,7 +218,10 @@ Mise en œuvre (étape 9) :
   petit tas qui vaut K déchets du stock (30 au plus) : il rétrécit sous un petit outil et
   disparaît quand il est vide. Le tapis s'éclaircit avec le stock restant (rang fixe par
   emplacement). **Aucun déchet n'apparaît dans le champ de vision à moins de 50 m**, et
-  un tas ramassé ne revient jamais.
+  un tas ramassé ne revient jamais. Densité **triplée** le 02/12/2026 (≈ 40 000 tas sur
+  le village, ≈ 5 déchets par tas) : un ramassage cache ou rétrécit les tas sans
+  recalculer le tapis ; recalcul complet seulement quand le stock d'une zone a assez
+  baissé, ou tous les 8 m sur la Grande Île.
 - Style : **3D low poly simple et colorée**, éclairage doux, ciel et mer animés,
   ambiance différente selon la saison et la météo.
 - Option de **qualité graphique** (basse, moyenne, haute).
