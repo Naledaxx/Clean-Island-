@@ -59,6 +59,19 @@ export function completer(brut, donnees = EQUILIBRAGE) {
   e.derniereArrivee = null;
   e.bateau = Boolean(brut.bateau);
   e.secrets = { attente: Math.max(0, nombre(brut.secrets?.attente, 0)) };
+  // Gestion : météo connue, sinon valeurs de départ ; événement en cours gardé s'il est valide.
+  const g = brut.gestion ?? {};
+  e.gestion = {
+    meteo: donnees.gestion?.meteo.types[g.meteo] ? g.meteo : base.gestion.meteo,
+    meteoFin: nombre(g.meteoFin, base.gestion.meteoFin),
+    evenement: g.evenement && donnees.gestion?.evenements.types[g.evenement.id]
+      ? { id: g.evenement.id, debut: nombre(g.evenement.debut, 0), fin: nombre(g.evenement.fin, 0) } : null,
+    prochainEvenement: nombre(g.prochainEvenement, base.gestion.prochainEvenement),
+  };
+  e.succes = Object.fromEntries(Object.entries(brut.succes ?? {})
+    .filter(([id, t]) => (donnees.succes ?? []).some((s) => s.id === id) && Number.isFinite(t)));
+  e.dernierSucces = brut.dernierSucces && e.succes[brut.dernierSucces.id] !== undefined
+    ? { id: brut.dernierSucces.id, temps: nombre(brut.dernierSucces.temps, 0) } : null;
   // Une traversée interrompue (jeu fermé en mer) se termine à l'arrivée.
   e.voyage = null;
 

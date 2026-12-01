@@ -31,6 +31,14 @@
           <span id="portes" class="chiffre">0</span>
           <span class="petit">à vendre au kiosque</span>
         </div>
+        <div class="panneau" id="gestion-boite" data-infobulle="">
+          <span id="saison-icone"></span><span id="saison-texte"></span>
+          <span id="meteo-icone"></span><span id="meteo-texte" class="petit"></span>
+        </div>
+        <div class="panneau cache" id="evenement-boite">
+          <div class="ligne-titre"><span id="evenement-icone"></span><span id="evenement-texte"></span><span id="evenement-temps" class="chiffre"></span></div>
+          <div class="barre"><div id="evenement-barre" class="remplissage"></div></div>
+        </div>
       </div>
 
       <div class="panneau" id="ile-panneau">
@@ -64,7 +72,7 @@
     <div id="bas">
       <div id="outil-detail" class="panneau"></div>
       <div id="inventaire"></div>
-      <div id="raccourcis"><kbd>1</kbd>–<kbd>5</kbd> ou molette : changer d'objet · <kbd>B</kbd> : kiosque (vendre, acheter) · <kbd>Échap</kbd> : pause</div>
+      <div id="raccourcis"><kbd>1</kbd>–<kbd>5</kbd> ou molette : changer d'objet · <kbd>B</kbd> : kiosque (vendre, acheter) · <kbd>J</kbd> : succès · <kbd>Échap</kbd> : pause</div>
     </div>
   </div>
 
@@ -103,6 +111,7 @@
         <li><kbd>1</kbd>–<kbd>5</kbd> / <kbd>molette</kbd> changer d'objet</li>
         <li><kbd>B</kbd> kiosque : <b>vendre tes déchets</b> contre des capsules, acheter</li>
         <li><kbd>M</kbd> carte des îles · <kbd>E</kbd> monter dans le bateau (au bout du quai)</li>
+        <li><kbd>J</kbd> succès</li>
         <li><kbd>Échap</kbd> pause</li>
         <li class="dev-seulement"><kbd>F3</kbd> galerie des modèles (mode développeur)</li>
       </ul>
@@ -154,6 +163,23 @@
       </header>
       <div id="carte-contenu" class="articles"></div>
       <footer><span data-icone="info"></span>Bénévoles et machines continuent de travailler sur chaque île quand tu es ailleurs. La réserve d'une île se vend sur cette île.</footer>
+    </div>
+  </div>
+
+  <div id="succes" class="ecran cache">
+    <div class="fenetre" role="dialog" aria-labelledby="succes-titre">
+      <header>
+        <div class="titre">
+          <span data-icone="trophee"></span>
+          <div>
+            <h2 id="succes-titre">Succès</h2>
+            <span class="petit" id="succes-compte"></span>
+          </div>
+        </div>
+        <button class="icone-seule" id="succes-fermer" data-infobulle="Fermer (J)" aria-label="Fermer"><span data-icone="fermer"></span></button>
+      </header>
+      <div id="succes-contenu" class="articles"></div>
+      <footer><span data-icone="info"></span>Les succès sont honorifiques : ils ne changent rien au jeu, mais ils racontent ton aventure.</footer>
     </div>
   </div>
 

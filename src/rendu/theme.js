@@ -66,6 +66,9 @@ export const PALETTE = Object.freeze({
   corailFonce: '#d9576b',
   sableBlanc: '#fbf3df',
   mousse: '#4f8f3a',
+  // Météo
+  pluie: '#d6e8f5',
+  eclair: '#f4f7ff',
 
   // Bois et village
   bois: '#a9794a',
@@ -122,6 +125,24 @@ export const LUMIERE = Object.freeze({
   ambianteCouleur: '#ffe2bd',
   ambianteIntensite: 0.25,
   brouillardDensite: 0.0042,
+});
+
+// Ambiance selon la météo et la saison (lue par scene/environnement.js) : couleurs du
+// ciel et de la brume, densité du brouillard et lumière du soleil (facteurs), pluie.
+export const AMBIANCES = Object.freeze({
+  meteo: {
+    soleil: { zenith: PALETTE.cielZenith, horizon: PALETTE.cielHorizon, brume: PALETTE.brume, brouillard: 1, soleil: 1, nuages: PALETTE.nuage, pluie: 0 },
+    nuageux: { zenith: '#6f9cc0', horizon: '#c6d5df', brume: '#c2d0d8', brouillard: 1.35, soleil: 0.72, nuages: '#e4e8eb', pluie: 0 },
+    pluie: { zenith: '#56738a', horizon: '#9db0bb', brume: '#9cacb5', brouillard: 2.1, soleil: 0.45, nuages: '#aab4bb', pluie: 1 },
+    tempete: { zenith: '#34444f', horizon: '#6b7a84', brume: '#6c7a83', brouillard: 3, soleil: 0.25, nuages: '#77828a', pluie: 2.2, eclairs: true },
+  },
+  // Teinte de la lumière du soleil et du ciel selon la saison (mélange avec `force`).
+  saisons: {
+    printemps: { teinte: '#ffffff', force: 0 },
+    ete: { teinte: '#fff0cf', force: 0.18 },
+    automne: { teinte: '#ffcf96', force: 0.22 },
+    hiver: { teinte: '#cfe0ff', force: 0.3 },
+  },
 });
 
 // Interface : variables CSS injectées sur :root (style.css les utilise).

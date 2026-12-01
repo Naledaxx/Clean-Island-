@@ -8,6 +8,8 @@ import { creerRng } from './rng.js';
 import { avancerAutomatisation, prochainNiveauAuto, prerequisManquants } from './automatisation.js';
 import { majDecouvertes, avancerVoyage, empechementDepart, dureeTrajet } from './voyage.js';
 import { tenterSecret, avancerSecrets } from './secrets.js';
+import { avancerGestion, facteursGestion } from './gestion.js';
+import { majSucces } from './succes.js';
 import {
   outilActif, statsEffectives, multiplicateurGain, bonusRamassage, chanceDouble, boutiqueIle, prochaineValorisation,
   inventairePlein, placeRestante, capaciteObjet,
@@ -43,6 +45,7 @@ const GESTIONNAIRES = {
     // Fin d'une traversée : en mer, on aperçoit parfois une île secrète.
     if (enMer && !etat.voyage) tenterSecret(etat, rng, donnees.secrets.chanceTraversee, 'traversee', donnees);
     avancerSecrets(etat, dt, donnees);
+    avancerGestion(etat, rng, donnees);
     return etat;
   },
 
@@ -58,12 +61,13 @@ const GESTIONNAIRES = {
 
     // Quantité tirée dans la fourchette, puis bonus passifs de l'inventaire.
     // La partie décimale devient une chance d'un déchet en plus.
-    const brute = rng.entier(stats.min, stats.max) * (1 + bonusRamassage(etat, zone, donnees));
+    // Saison et événement (marée de déchets…) multiplient aussi la quantité.
+    const brute = rng.entier(stats.min, stats.max) * (1 + bonusRamassage(etat, zone, donnees)) * facteursGestion(etat, donnees).ramassage;
     let tiree = Math.floor(brute) + (rng.suivant() < brute - Math.floor(brute) ? 1 : 0);
     // Association : petite chance de ramasser le double (tirage seulement si la chance existe).
     const double = chanceDouble(etat, donnees);
     const coupDouble = double > 0 && rng.suivant() < double;
-    if (coupDouble) tiree *= 2;
+    if (coupDouble) { tiree *= 2; etat.stats.coupsDoubles = (etat.stats.coupsDoubles ?? 0) + 1; }
     const quantite = Math.min(z.restant, tiree, place);
     z.restant -= quantite;
     etat.totalRamasse += quantite;
@@ -202,8 +206,11 @@ const GESTIONNAIRES = {
   /** Part en bateau vers une île découverte. Le trajet avance avec le temps (tick). */
   partir(etat, { vers }, { donnees }) {
     if (empechementDepart(etat, vers, donnees)) return etat;
-    const duree = dureeTrajet(etat, vers, donnees);
+    // Pluie et tempête rallongent la traversée.
+    const f = facteursGestion(etat, donnees);
+    const duree = dureeTrajet(etat, vers, donnees) * f.trajet;
     etat.voyage = { de: etat.ileActuelle, vers, duree, ecoule: 0 };
+    if (etat.gestion?.meteo === 'tempete') etat.stats.traverseesTempete = (etat.stats.traverseesTempete ?? 0) + 1;
     etat.recharge = 0;
     return etat;
   },
@@ -232,6 +239,7 @@ export function appliquerAction(etat, action, ctx = {}) {
   const copie = structuredClone(etat);
   const resultat = gestion(copie, action, { rng, donnees, dev: Boolean(ctx.dev) });
   majDecouvertes(resultat, donnees); // radar : une île propre révèle la suivante
+  majSucces(resultat, donnees);
   resultat.graine = rng.etat();
   return resultat;
 }

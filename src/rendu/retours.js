@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { ileNettoyee } from '../logique/etat.js';
 import { capaciteReserve } from '../logique/automatisation.js';
+import { saison, meteo, evenementEnCours } from '../logique/gestion.js';
 import { formaterNombre, formaterDecimal } from '../logique/format.js';
 import { PALETTE, COULEURS_DECHETS } from './theme.js';
 import { hauteur } from './scene/terrain.js';
@@ -140,6 +141,30 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
       if (etat.derniereArrivee && etat.derniereArrivee.temps !== avant.derniereArrivee?.temps) {
         audio.jouer('ile', { volume: 0.7 });
         hud.annonce(`Bienvenue sur ${EQUILIBRAGE.iles[etat.derniereArrivee.ile].nom} !`, { grande: true, icone: 'ile' });
+      }
+    },
+
+    /** Gestion : nouvelle saison, tempête, événements, succès débloqués. */
+    gestion(etat, avant) {
+      const sa = saison(etat), sb = saison(avant);
+      if (sa && sb && sa.id !== sb.id) hud.annonce(`C'est ${sa.id === 'ete' ? 'l\'été' : sa.id === 'hiver' ? 'l\'hiver' : sa.id === 'automne' ? 'l\'automne' : 'le printemps'} !${sa.ramassage > 1 ? ' Plus de déchets sur les plages.' : sa.ramassage < 1 ? ' Les tempêtes arrivent.' : ''}`, { icone: sa.id });
+      const ma = meteo(etat), mb = meteo(avant);
+      if (ma && mb && ma.id !== mb.id && (ma.id === 'tempete' || mb.id === 'tempete')) {
+        hud.annonce(ma.id === 'tempete' ? 'Tempête ! Bateaux et véhicules ralentis' : 'La tempête est passée', { icone: ma.id, alerte: ma.id === 'tempete' });
+      }
+      const ea = evenementEnCours(etat), eb = evenementEnCours(avant);
+      if (ea && ea.id !== eb?.id) {
+        audio.jouer('palier', { volume: 0.8 });
+        hud.annonce(`${ea.nom} ! ${ea.description}`, { grande: true, icone: ea.id });
+      } else if (!ea && eb) hud.annonce(`Fin de l'événement : ${eb.nom}`, { icone: eb.id });
+      const s = etat.dernierSucces;
+      if (s && s.id !== avant.dernierSucces?.id) {
+        const def = EQUILIBRAGE.succes.find((x) => x.id === s.id);
+        if (def) {
+          audio.jouer('palier');
+          confettis(Math.round(40 * niveau.confettis));
+          hud.annonce(`Succès débloqué : ${def.nom}`, { grande: true, icone: 'trophee' });
+        }
       }
     },
 

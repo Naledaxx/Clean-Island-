@@ -4,8 +4,9 @@
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { creerAutomatisation } from './automatisation.js';
 import { effetsEquipement } from './equipement.js';
+import { creerGestion, facteursGestion } from './gestion.js';
 
-export const VERSION_ETAT = 5; // 2 : déchets portés par objet ; 3 : automatisation par île ; 4 : voyage ; 5 : équipement
+export const VERSION_ETAT = 6; // 2 : déchets portés par objet ; 3 : automatisation par île ; 4 : voyage ; 5 : équipement ; 6 : gestion
 
 export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineInitiale) {
   const iles = {};
@@ -32,7 +33,8 @@ export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineI
     equipements: [], // équipement du joueur et améliorations de l'association achetés
     recharge: 0, // secondes restantes avant la prochaine action manuelle
     rechargeMax: 0, // durée totale de la recharge en cours (pour la barre)
-    stats: { actionsManuelles: 0, ramasseManuel: 0, capsulesDepensees: 0, achats: 0, vendus: 0, capsulesGagnees: 0 },
+    stats: { actionsManuelles: 0, ramasseManuel: 0, capsulesDepensees: 0, achats: 0, vendus: 0, capsulesGagnees: 0,
+      coupsDoubles: 0, evenements: 0, traverseesTempete: 0 },
     dernierRamassage: null, // { quantite, zone, ile, temps } — lu par le rendu
     derniereVente: null, // { quantite, gain, temps } — lu par le rendu
     dernierRattrapage: null, // { secondes, ramasse, carburant } — progression hors ligne
@@ -41,6 +43,9 @@ export function creerEtatInitial(donnees = EQUILIBRAGE, graine = donnees.graineI
     derniereDecouverte: null, // { ile, temps, secrete?, comment? } — île détectée (radar) ou trouvée (secrète)
     derniereArrivee: null, // { ile, temps } — arrivée sur une île
     secrets: { attente: 0 }, // secondes passées à pouvoir trouver une île secrète (garantie)
+    gestion: creerGestion(donnees), // météo et événements (la saison vient du temps de jeu)
+    succes: {}, // { id: temps de jeu du déblocage }
+    dernierSucces: null, // { id, temps } — lu par le rendu
   };
 }
 
@@ -78,7 +83,7 @@ export function statsEffectives(etat, objet, donnees = EQUILIBRAGE, niveau = obj
   return {
     ...s,
     capacite: Math.round(s.capacite * (1 + e.capacite)),
-    recharge: s.recharge * e.recharge,
+    recharge: s.recharge * e.recharge * facteursGestion(etat, donnees).recharge,
     portee: s.portee + e.portee,
   };
 }
@@ -108,7 +113,7 @@ export function bonusRamassage(etat, zone, donnees = EQUILIBRAGE) {
 
 /** Chance qu'une action manuelle ramasse le double (association). */
 export function chanceDouble(etat, donnees = EQUILIBRAGE) {
-  return Math.min(1, effetsEquipement(etat, donnees).double);
+  return Math.min(1, effetsEquipement(etat, donnees).double + facteursGestion(etat, donnees).double);
 }
 
 /** Vitesse de marche relative (1 = normale), avec l'équipement. */

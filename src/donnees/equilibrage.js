@@ -454,6 +454,86 @@ export const EQUILIBRAGE = Object.freeze({
       description: 'La vieille lanterne du phare éclaire l\'usine jour et nuit.', effet: { cadence: { usine: 0.10 } } },
   },
 
+  // --- Gestion : saisons, météo, événements ---------------------------------------
+  // Le temps de jeu fait tourner les saisons ; la météo change au hasard (générateur à
+  // graine) selon la saison ; des événements aléatoires donnent un bonus temporaire.
+  // Rien ici ne change le prix de vente (seule la Valorisation le fait).
+  //   ramassage : multiplie les déchets ramassés (à la main et par l'automatisation)
+  //   vehicules / bateau : cadence des véhicules (camion) et du bateau collecteur
+  //   solaire : énergie de la centrale solaire ; trajet : durée des traversées
+  gestion: {
+    dureeSaison: 900, // secondes de jeu par saison (une année = 1 heure)
+    saisons: [
+      { id: 'printemps', nom: 'Printemps', ramassage: 1,
+        meteo: { soleil: 0.5, nuageux: 0.3, pluie: 0.2, tempete: 0 } },
+      { id: 'ete', nom: 'Été', ramassage: 1.15, // les vacanciers laissent plus de déchets sur les plages
+        meteo: { soleil: 0.75, nuageux: 0.2, pluie: 0.05, tempete: 0 } },
+      { id: 'automne', nom: 'Automne', ramassage: 1,
+        meteo: { soleil: 0.3, nuageux: 0.35, pluie: 0.3, tempete: 0.05 } },
+      { id: 'hiver', nom: 'Hiver', ramassage: 0.9,
+        meteo: { soleil: 0.2, nuageux: 0.35, pluie: 0.25, tempete: 0.2 } },
+    ],
+    meteo: {
+      dureeMin: 120, dureeMax: 300, // secondes avant le prochain changement de temps
+      types: {
+        soleil: { nom: 'Grand soleil', vehicules: 1, bateau: 1, solaire: 1, trajet: 1 },
+        nuageux: { nom: 'Nuageux', vehicules: 1, bateau: 1, solaire: 0.85, trajet: 1 },
+        pluie: { nom: 'Pluie', vehicules: 0.85, bateau: 0.8, solaire: 0.7, trajet: 1.15 },
+        tempete: { nom: 'Tempête', vehicules: 0.6, bateau: 0.35, solaire: 0.5, trajet: 1.6 },
+      },
+    },
+    evenements: {
+      premier: 240, // secondes de jeu avant le premier événement
+      intervalleMin: 360, intervalleMax: 720, // entre la fin d'un événement et le suivant
+      types: {
+        maree: { nom: 'Marée de déchets', duree: 90, effet: { ramassage: 1.5 },
+          description: 'La marée a déposé des tas de déchets sur la plage : tout le monde ramasse plus !' },
+        fete_mer: { nom: 'Fête de la mer', duree: 75, effet: { double: 0.2 },
+          description: 'Tout le village vient aider : beaucoup de coups doubles !' },
+        vent_frais: { nom: 'Petit vent frais', duree: 120, effet: { recharge: 0.8 },
+          description: 'Il fait bon : tes gestes sont plus rapides.' },
+        sponsor: { nom: 'Sponsor', duree: 150, effet: { cadence: 1.5 }, requiertAuto: true,
+          description: 'Une entreprise locale offre du carburant et des goûters : l\'automatisation tourne à plein régime.' },
+      },
+    },
+  },
+
+  // --- Succès ------------------------------------------------------------------------
+  // Purement honorifiques (aucun bonus). Conditions :
+  //   total (déchets ramassés), gagne (capsules gagnées), propre (île nettoyée),
+  //   secrets (îles secrètes trouvées), auto (niveau d'un article d'automatisation sur
+  //   une île), valorisations, equipements, legendaire (objet légendaire possédé),
+  //   stat (compteur de etat.stats), annees (années de jeu), fin (jeu terminé).
+  succes: [
+    { id: 'premier_dechet', nom: 'Premier geste', description: 'Ramasser ton premier déchet.', condition: { type: 'total', valeur: 1 } },
+    { id: 'mille', nom: 'Mille déchets', description: 'Ramasser 1 000 déchets.', condition: { type: 'total', valeur: 1_000 } },
+    { id: 'cent_mille', nom: 'Plage en vue', description: 'Ramasser 100 000 déchets.', condition: { type: 'total', valeur: 100_000 } },
+    { id: 'million', nom: 'Millionnaire du propre', description: 'Ramasser 1 million de déchets.', condition: { type: 'total', valeur: 1_000_000 } },
+    { id: 'cent_millions', nom: 'Raz-de-marée vert', description: 'Ramasser 100 millions de déchets.', condition: { type: 'total', valeur: 100_000_000 } },
+    { id: 'milliard', nom: 'Un milliard !', description: 'Ramasser 1 milliard de déchets.', condition: { type: 'total', valeur: 1_000_000_000 } },
+    { id: 'premiere_vente', nom: 'Première vente', description: 'Vendre des déchets au kiosque.', condition: { type: 'gagne', valeur: 1 } },
+    { id: 'riche', nom: 'Trésorier', description: 'Gagner 1 million de capsules au total.', condition: { type: 'gagne', valeur: 1_000_000 } },
+    { id: 'tres_riche', nom: 'Grand mécène', description: 'Gagner 1 000 milliards de capsules au total.', condition: { type: 'gagne', valeur: 1_000_000_000_000 } },
+    { id: 'village_propre', nom: 'Le village respire', description: 'Nettoyer la plage du village à 100 %.', condition: { type: 'propre', ile: 'village' } },
+    { id: 'mouettes_propre', nom: 'Les mouettes disent merci', description: 'Nettoyer l\'Île aux Mouettes à 100 %.', condition: { type: 'propre', ile: 'mouettes' } },
+    { id: 'secret_1', nom: 'Bouteille à la mer', description: 'Trouver une île secrète.', condition: { type: 'secrets', valeur: 1 } },
+    { id: 'secret_3', nom: 'Explorateur', description: 'Trouver les trois îles secrètes.', condition: { type: 'secrets', valeur: 3 } },
+    { id: 'legendaire', nom: 'Légende des plages', description: 'Posséder un objet légendaire.', condition: { type: 'legendaire' } },
+    { id: 'benevole', nom: 'L\'union fait la force', description: 'Recruter un premier bénévole.', condition: { type: 'auto', id: 'benevoles', valeur: 1 } },
+    { id: 'dix_benevoles', nom: 'Une vraie équipe', description: 'Avoir 10 bénévoles sur une île.', condition: { type: 'auto', id: 'benevoles', valeur: 10 } },
+    { id: 'premiere_machine', nom: 'Vroum !', description: 'Acheter un aspirateur à plage.', condition: { type: 'auto', id: 'aspirateur', valeur: 1 } },
+    { id: 'drone', nom: 'Vue d\'en haut', description: 'Acheter un drone de collecte.', condition: { type: 'auto', id: 'drone', valeur: 1 } },
+    { id: 'robot', nom: 'Les robots arrivent', description: 'Acheter un robot de plage.', condition: { type: 'auto', id: 'robot', valeur: 1 } },
+    { id: 'usine', nom: 'Usine verte', description: 'Construire l\'usine de recyclage automatisée.', condition: { type: 'auto', id: 'usine_recyclage', valeur: 1 } },
+    { id: 'valorisation', nom: 'Rien ne se perd', description: 'Acheter tous les paliers de valorisation.', condition: { type: 'valorisations', valeur: 10 } },
+    { id: 'equipe', nom: 'Bien équipé', description: 'Acheter 10 articles d\'équipement ou de l\'association.', condition: { type: 'equipements', valeur: 10 } },
+    { id: 'coup_double', nom: 'Coup double', description: 'Réussir 100 coups doubles.', condition: { type: 'stat', stat: 'coupsDoubles', valeur: 100 } },
+    { id: 'evenements', nom: 'Toujours là', description: 'Vivre 10 événements.', condition: { type: 'stat', stat: 'evenements', valeur: 10 } },
+    { id: 'tempete', nom: 'Loup de mer', description: 'Traverser la mer pendant une tempête.', condition: { type: 'stat', stat: 'traverseesTempete', valeur: 1 } },
+    { id: 'une_annee', nom: 'Quatre saisons', description: 'Passer une année entière sur les îles.', condition: { type: 'annees', valeur: 1 } },
+    { id: 'fin', nom: 'Clean Island', description: 'Ramasser les 5,5 milliards de déchets.', condition: { type: 'fin' } },
+  ],
+
   // --- Îles secrètes --------------------------------------------------------------
   // Petites îles cachées (iles.<id>.secrete), sans déchets, avec un kiosque d'objets
   // légendaires. Elles ne sont pas visibles d'avance : on les trouve AU HASARD (générateur
@@ -526,8 +606,8 @@ export const EQUILIBRAGE = Object.freeze({
       requiert: { cribleuse: 3 },
       cadence: 90,
       entretien: 10, // carburant (la météo et les saisons arriveront à l'étape 9)
-      niveaux: [{ prix: 3_000_000 }, { prix: 4_250_000 }, { prix: 6_000_000 }, { prix: 8_500_000 },
-        { prix: 12_000_000 }, { prix: 17_000_000 }],
+      niveaux: [{ prix: 4_100_000 }, { prix: 5_700_000 }, { prix: 8_100_000 }, { prix: 11_000_000 },
+        { prix: 16_000_000 }, { prix: 23_000_000 }],
     },
     bateau_collecteur: {
       nom: 'Bateau collecteur', categorie: 'vehicules', modele: 'bateau_collecteur',
@@ -536,8 +616,8 @@ export const EQUILIBRAGE = Object.freeze({
       requiert: { camion: 3 },
       cadence: 400,
       entretien: 35,
-      niveaux: [{ prix: 40_000_000 }, { prix: 55_000_000 }, { prix: 75_000_000 }, { prix: 105_000_000 },
-        { prix: 145_000_000 }, { prix: 200_000_000 }],
+      niveaux: [{ prix: 54_000_000 }, { prix: 74_000_000 }, { prix: 100_000_000 }, { prix: 140_000_000 },
+        { prix: 200_000_000 }, { prix: 270_000_000 }],
     },
     drone: {
       nom: 'Drone de collecte', categorie: 'robots', modele: 'drone',
@@ -546,8 +626,8 @@ export const EQUILIBRAGE = Object.freeze({
       requiert: { bateau_collecteur: 2 },
       cadence: 2_500,
       cycle: 'batterie',
-      niveaux: [{ prix: 750_000_000 }, { prix: 1_050_000_000 }, { prix: 1_450_000_000 }, { prix: 2_000_000_000 },
-        { prix: 2_800_000_000 }, { prix: 3_900_000_000 }, { prix: 5_500_000_000 }, { prix: 7_500_000_000 }],
+      niveaux: [{ prix: 1_000_000_000 }, { prix: 1_400_000_000 }, { prix: 2_000_000_000 }, { prix: 2_700_000_000 },
+        { prix: 3_800_000_000 }, { prix: 5_300_000_000 }, { prix: 7_400_000_000 }, { prix: 10_000_000_000 }],
     },
     robot: {
       nom: 'Robot de plage', categorie: 'robots', modele: 'robot',
@@ -556,21 +636,21 @@ export const EQUILIBRAGE = Object.freeze({
       requiert: { drone: 4 },
       cadence: 12_000,
       cycle: 'batterie',
-      niveaux: [{ prix: 15_000_000_000 }, { prix: 21_000_000_000 }, { prix: 29_500_000_000 }, { prix: 41_000_000_000 },
-        { prix: 57_500_000_000 }, { prix: 80_000_000_000 }, { prix: 112_500_000_000 }, { prix: 157_500_000_000 }],
+      niveaux: [{ prix: 20_000_000_000 }, { prix: 28_000_000_000 }, { prix: 40_000_000_000 }, { prix: 55_000_000_000 },
+        { prix: 78_000_000_000 }, { prix: 110_000_000_000 }, { prix: 150_000_000_000 }, { prix: 210_000_000_000 }],
     },
     bornes_recharge: {
       nom: 'Bornes de recharge', categorie: 'robots', modele: 'borne_recharge',
       description: 'Des bornes solaires : drones et robots rechargent leur batterie plus vite.',
       requiert: { drone: 1 },
-      niveaux: [{ prix: 1_250_000_000, repos: 55 }, { prix: 10_000_000_000, repos: 30 }, { prix: 75_000_000_000, repos: 12 }],
+      niveaux: [{ prix: 1_700_000_000, repos: 55 }, { prix: 14_000_000_000, repos: 30 }, { prix: 100_000_000_000, repos: 12 }],
     },
     centrale_solaire: {
       nom: 'Centrale solaire', categorie: 'usine', modele: 'centrale_solaire',
       description: 'Des champs de panneaux solaires qui alimentent l\'usine de recyclage.',
       requiert: { robot: 2 },
-      niveaux: [{ prix: 50_000_000_000, energie: 10 }, { prix: 87_500_000_000, energie: 20 },
-        { prix: 150_000_000_000, energie: 35 }, { prix: 250_000_000_000, energie: 55 }],
+      niveaux: [{ prix: 68_000_000_000, energie: 10 }, { prix: 120_000_000_000, energie: 20 },
+        { prix: 200_000_000_000, energie: 35 }, { prix: 340_000_000_000, energie: 55 }],
     },
     usine_recyclage: {
       nom: 'Usine de recyclage automatisée', categorie: 'usine', modele: 'usine_recyclage',
@@ -579,8 +659,8 @@ export const EQUILIBRAGE = Object.freeze({
       requiert: { robot: 4, centrale_solaire: 1 },
       cadence: 50_000,
       besoinEnergie: 10, // par usine ; sans assez d'énergie, elle ralentit
-      niveaux: [{ prix: 100_000_000_000 }, { prix: 162_500_000_000 }, { prix: 262_500_000_000 },
-        { prix: 412_500_000_000 }, { prix: 650_000_000_000 }],
+      niveaux: [{ prix: 140_000_000_000 }, { prix: 220_000_000_000 }, { prix: 350_000_000_000 },
+        { prix: 560_000_000_000 }, { prix: 880_000_000_000 }],
     },
     vente_automatique: {
       nom: 'Vente automatique', categorie: 'reserve', modele: 'camion',

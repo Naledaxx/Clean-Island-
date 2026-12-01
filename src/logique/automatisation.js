@@ -12,6 +12,7 @@
 
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import { effetsEquipement, bonusCadence } from './equipement.js';
+import { facteursGestion, facteurAuto } from './gestion.js';
 
 /** Articles qui ramassent (ont une cadence). */
 export function idsUnites(donnees = EQUILIBRAGE) {
@@ -68,25 +69,25 @@ export function bonusDesBenevoles(etat, ile, donnees = EQUILIBRAGE) {
 }
 
 /** Énergie fournie et demandée sur une île (usine). */
-function bilanEnergie(niveaux, donnees) {
+function bilanEnergie(niveaux, donnees, solaire = 1) {
   let fournie = 0, besoin = 0;
   for (const [id, def] of Object.entries(donnees.automatisation)) {
     const n = niveaux[id] ?? 0;
     if (!n) continue;
-    if (def.niveaux[0].energie !== undefined) fournie += def.niveaux[n - 1].energie;
+    if (def.niveaux[0].energie !== undefined) fournie += def.niveaux[n - 1].energie * solaire; // nuages et pluie : moins de soleil
     if (def.besoinEnergie) besoin += n * def.besoinEnergie;
   }
   return { fournie, besoin, facteur: besoin > 0 ? Math.min(1, fournie / besoin) : 1 };
 }
 
 /** Débit plein (déchets/s) d'un article sur une île, sans repos ni panne. */
-function debitPlein(id, niveaux, ile, donnees, effets) {
+function debitPlein(id, niveaux, ile, donnees, effets, gestion = null) {
   const def = donnees.automatisation[id];
   const n = niveaux[id] ?? 0;
   if (!n || !def.cadence) return 0;
   const eff = donnees.iles[ile]?.efficacite?.[def.categorie] ?? 1;
   const bonus = def.categorie === 'benevoles' ? 1 : 1 + (niveaux.benevoles ?? 0) * donnees.bonusBenevole;
-  return n * def.cadence * eff * bonus * (1 + bonusCadence(effets, def.categorie));
+  return n * def.cadence * eff * bonus * (1 + bonusCadence(effets, def.categorie)) * (gestion ? facteurAuto(gestion, id, def) : 1);
 }
 
 /**
@@ -96,13 +97,14 @@ function debitPlein(id, niveaux, ile, donnees, effets) {
  * entretien (capsules/s), energie { fournie, besoin, facteur }, moyen (déchets/s moyens).
  */
 export function debitsAuto(etat, ile, donnees = EQUILIBRAGE, niveaux = etat.iles[ile]?.auto?.niveaux ?? {}) {
-  const energie = bilanEnergie(niveaux, donnees);
+  const gestion = facteursGestion(etat, donnees);
+  const energie = bilanEnergie(niveaux, donnees, gestion.solaire);
   const effets = effetsEquipement(etat, donnees);
   const parId = {};
   let benevolesPlein = 0, benevolesMoyen = 0, machines = 0, entretien = 0;
   for (const id of idsUnites(donnees)) {
     const def = donnees.automatisation[id];
-    const plein = debitPlein(id, niveaux, ile, donnees, effets);
+    const plein = debitPlein(id, niveaux, ile, donnees, effets, gestion);
     if (!plein) continue;
     let moyen = plein;
     if (def.cycle) {
@@ -181,6 +183,7 @@ export function avancerAutomatisation(etat, dt, donnees = EQUILIBRAGE) {
   const A = donnees.automatisation;
   const unites = idsUnites(donnees);
   const effets = effetsEquipement(etat, donnees);
+  const gestion = facteursGestion(etat, donnees);
   for (const [idIle, ileEtat] of Object.entries(etat.iles)) {
     const auto = ileEtat.auto;
     if (!auto) continue;
@@ -200,10 +203,10 @@ export function avancerAutomatisation(etat, dt, donnees = EQUILIBRAGE) {
     if (place <= 0) { auto.panne = false; venteAuto(etat, auto, niveaux, donnees); continue; }
 
     // --- Production potentielle pendant dt, séparée selon le carburant
-    const { facteur: facteurEnergie } = bilanEnergie(niveaux, donnees);
+    const { facteur: facteurEnergie } = bilanEnergie(niveaux, donnees, gestion.solaire);
     let sansCarburant = 0, avecCarburant = 0, cout = 0;
     for (const id of unites) {
-      const plein = debitPlein(id, niveaux, idIle, donnees, effets);
+      const plein = debitPlein(id, niveaux, idIle, donnees, effets, gestion);
       if (!plein) continue;
       const def = A[id];
       const temps = def.cycle ? travailParCycle[def.cycle] : dt;

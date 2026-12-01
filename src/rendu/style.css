@@ -475,3 +475,18 @@ body:not(.mode-dev) .dev-seulement { display: none; }
 #traversee .ligne-titre { font-size: 17px; }
 #traversee .barre { margin-top: 8px; height: 8px; }
 body.en-mer #inventaire, body.en-mer #outil-detail, body.en-mer #viseur, body.en-mer #recharge { opacity: 0.25; }
+
+/* ---- Gestion : saison, météo, événement en cours (étape 9) ---- */
+#gestion-boite { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 9px; border-radius: 99px; font-size: var(--taille-s); font-weight: 800; }
+#gestion-boite .icone { width: 18px; height: 18px; color: var(--accent); }
+#gestion-boite #meteo-icone .icone { color: var(--bleu); margin-left: 4px; }
+#gestion-boite.tempete #meteo-icone .icone, #gestion-boite.tempete #meteo-texte { color: var(--rouge); }
+#evenement-boite { padding: 6px 12px 8px; border-radius: 14px; min-width: 220px; animation: evenement-arrive 0.5s ease-out; }
+#evenement-boite.cache { display: none; }
+#evenement-boite .ligne-titre { display: flex; align-items: center; gap: 6px; font-size: var(--taille-s); font-weight: 900; color: var(--accent); }
+#evenement-boite .icone { width: 18px; height: 18px; }
+#evenement-boite .chiffre { margin-left: auto; color: var(--texte); }
+#evenement-boite .barre { margin-top: 5px; height: 5px; }
+@keyframes evenement-arrive { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+#succes .article.etat-acquis .vignette { color: var(--accent); }
+#succes .article .pied { display: none; } /* pas de bouton : les succès se débloquent en jouant */

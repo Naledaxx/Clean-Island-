@@ -185,6 +185,22 @@ spéciaux liés à son thème. Catégories :
 ralentissent les bateaux), **événements aléatoires** (marée de déchets, sponsor avec bonus
 temporaire), **succès** à débloquer.
 
+Mise en œuvre (étape 9) :
+- `src/logique/gestion.js` (pur) : **saison** tirée du temps de jeu (`gestion.dureeSaison`,
+  une année = 1 h ; été ×1,15 de ramassage, hiver ×0,9) ; **météo** tirée au hasard
+  (`ctx.rng`) selon la saison (soleil, nuageux, pluie, tempête) : ralentit véhicules et
+  bateaux collecteurs, la centrale solaire, et rallonge les traversées ; **événements**
+  (marée de déchets, fête de la mer, petit vent frais, sponsor — ce dernier seulement avec
+  de l'automatisation), bonus temporaires. `facteursGestion(etat)` réunit tout ;
+  `etat.gestion` = { meteo, meteoFin, evenement, prochainEvenement }. **Jamais** d'effet
+  sur le prix de vente. Sans `donnees.gestion`, tout vaut 1 (tests).
+- `src/logique/succes.js` : succès honorifiques (données `succes`), vérifiés après chaque
+  action (`etat.succes`, `etat.dernierSucces`) ; écran **J** (`src/rendu/ui/succes.js`).
+- Rendu : HUD saison/météo/événement, annonces (`retours.gestion`), ambiance du ciel, de
+  la brume et de la lumière selon météo et saison (`AMBIANCES` dans `theme.js`,
+  `environnement.ambiance()`), pluie et éclairs ; plus de déchets visibles en été et
+  pendant une marée.
+
 ## 9. Rendu 3D et vue
 
 - Première personne : souris pour regarder, **ZQSD/WASD** pour se déplacer (codes

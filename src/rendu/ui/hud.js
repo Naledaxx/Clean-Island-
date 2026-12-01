@@ -3,6 +3,7 @@
 import { formaterNombre, formaterEntier, formaterPourcentage } from '../../logique/format.js';
 import { progression, fractionRecharge, aVendre } from '../../logique/etat.js';
 import { capaciteReserve, dureeRepos } from '../../logique/automatisation.js';
+import { saison, meteo, evenementEnCours } from '../../logique/gestion.js';
 import { icone } from './icones.js';
 
 const $ = (id) => document.getElementById(id);
@@ -15,6 +16,7 @@ function creerEcrivain() {
     if (cache.get(cle) === valeur) return;
     cache.set(cle, valeur);
     if (prop === 'texte') el.textContent = valeur;
+    else if (prop === 'infobulle') el.dataset.infobulle = valeur;
     else if (prop === 'html') el.innerHTML = valeur;
     else el.style[prop] = valeur;
   };
@@ -45,6 +47,16 @@ export function creerHud() {
     rechargeBarre: $('recharge-barre'),
     bulles: $('bulles'),
     annonces: $('annonces'),
+    gestion: $('gestion-boite'),
+    saisonIcone: $('saison-icone'),
+    saisonTexte: $('saison-texte'),
+    meteoIcone: $('meteo-icone'),
+    meteoTexte: $('meteo-texte'),
+    evenement: $('evenement-boite'),
+    evenementIcone: $('evenement-icone'),
+    evenementTexte: $('evenement-texte'),
+    evenementTemps: $('evenement-temps'),
+    evenementBarre: $('evenement-barre'),
   };
   const zonesEl = new Map();
   let ileZones = null; // île dont les zones sont affichées
@@ -86,6 +98,27 @@ export function creerHud() {
         const alerte = auto.reserve >= cap ? ' · <span class="alerte">réserve pleine</span>'
           : auto.panne ? ' · <span class="alerte">machines en panne</span>' : '';
         ecrire(el.autoTexte, 'html', `${nb} bénévole${nb >= 2 ? 's' : ''} ${etatB} · réserve ${formaterNombre(auto.reserve)}/${formaterNombre(cap)}${alerte}`);
+      }
+
+      // Saison, météo et événement en cours
+      const sa = saison(etat), me = meteo(etat);
+      if (sa && me) {
+        ecrire(el.saisonIcone, 'html', icone(sa.id));
+        ecrire(el.saisonTexte, 'texte', sa.nom);
+        ecrire(el.meteoIcone, 'html', icone(me.id));
+        ecrire(el.meteoTexte, 'texte', me.nom);
+        el.gestion.classList.toggle('tempete', me.id === 'tempete');
+        const effets = [sa.ramassage !== 1 ? `ramassage ${sa.ramassage > 1 ? '+' : '−'}${Math.round(Math.abs(sa.ramassage - 1) * 100)} %` : '',
+          me.bateau < 1 ? 'bateaux et véhicules ralentis' : '', me.solaire < 1 ? 'moins d\'énergie solaire' : ''].filter(Boolean);
+        ecrire(el.gestion, 'infobulle', `${sa.nom}, année ${sa.annee + 1}${effets.length ? ' — ' + effets.join(', ') : ''}`);
+      }
+      const ev = evenementEnCours(etat);
+      el.evenement.classList.toggle('cache', !ev);
+      if (ev) {
+        ecrire(el.evenementIcone, 'html', icone(ev.id));
+        ecrire(el.evenementTexte, 'texte', ev.nom);
+        ecrire(el.evenementTemps, 'texte', `${Math.ceil(ev.restant)} s`);
+        ecrire(el.evenementBarre, 'width', `${(ev.restant / ev.duree) * 100}%`);
       }
 
       // Île actuelle

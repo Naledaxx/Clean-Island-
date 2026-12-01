@@ -24,6 +24,8 @@ import { creerInventaire } from './ui/inventaire.js';
 import { creerBoutique } from './ui/boutique.js';
 import { creerStockage } from './stockage.js';
 import { chargerPartie, brancherPartie } from './ui/partie.js';
+import { saison, meteo, facteursGestion } from '../logique/gestion.js';
+import { creerSucces } from './ui/succes.js';
 import { outilActif, statsOutil, statsEffectives, restantZone, stockInitialZone, jeuTermine, placeRestante, facteurVitesse } from '../logique/etat.js';
 
 appliquerThemeCss();
@@ -111,6 +113,7 @@ const inventaire = creerInventaire({ envoyer });
 const boutique = creerBoutique({ envoyer, surFermeture: (reprendre) => fermerMenu(reprendre) });
 const retours = creerRetours({ audio, hud, particules, camera, qualite });
 const carte = creerCarte({ envoyer, surFermeture: (motif) => fermerMenu(motif === true) });
+const ecranSucces = creerSucces({ surFermeture: (reprendre) => fermerMenu(reprendre) });
 hud.afficher(moteur.etat);
 inventaire.afficher(moteur.etat);
 joueur.facteurVitesse = facteurVitesse(moteur.etat);
@@ -122,7 +125,9 @@ moteur.abonner((etat, avant, action) => {
   if (action.type !== 'tick') retours.changement(etat, avant); // achats, ventes, paliers…
   else retours.automatisation(etat, avant); // réserve pleine, panne
   retours.voyage(etat, avant); // radar, arrivée sur une île
+  retours.gestion(etat, avant); // saison, tempête, événements, succès
   carte.afficher(etat);
+  ecranSucces.afficher(etat);
   if (jeuTermine(etat) && !jeuTermine(avant)) {
     document.getElementById('fin').classList.remove('cache');
     joueur.liberer();
@@ -131,9 +136,10 @@ moteur.abonner((etat, avant, action) => {
 
 function lectureZones(etat) {
   const densites = {}, restants = {};
+  const saisonEtMaree = facteursGestion(etat).ramassage; // été, marée de déchets : plus de déchets visibles
   for (const id of Object.keys(etat.iles[etat.ileActuelle].zones)) {
     restants[id] = restantZone(etat, etat.ileActuelle, id);
-    densites[id] = restants[id] / Math.max(1, stockInitialZone(etat.ileActuelle, id));
+    densites[id] = (restants[id] / Math.max(1, stockInitialZone(etat.ileActuelle, id))) * saisonEtMaree;
   }
   return { densites, restants };
 }
@@ -143,7 +149,7 @@ function lectureZones(etat) {
 const accueil = document.getElementById('accueil');
 const boutonJouer = document.getElementById('jouer');
 const ecranFin = document.getElementById('fin');
-let menuOuvert = null; // 'boutique' | 'carte' | 'galerie' | null
+let menuOuvert = null; // 'boutique' | 'carte' | 'succes' | 'galerie' | null
 
 function majAccueil() {
   const fini = !ecranFin.classList.contains('cache');
@@ -166,6 +172,13 @@ function ouvrirCarte(auBateau) {
   majAccueil();
 }
 
+function ouvrirSucces() {
+  menuOuvert = 'succes';
+  ecranSucces.ouvrir(moteur.etat);
+  joueur.liberer();
+  majAccueil();
+}
+
 // Mode développeur : galerie des modèles (F3), seulement avec --dev.
 const galerie = modeDev ? creerGalerie(renderer) : null;
 document.body.classList.toggle('mode-dev', modeDev);
@@ -181,6 +194,7 @@ function ouvrirGalerie() {
 function fermerMenu(reprendre) {
   boutique.fermer();
   carte.fermer();
+  ecranSucces.fermer();
   galerie?.fermer();
   document.body.classList.remove('mode-galerie');
   menuOuvert = null;
@@ -229,12 +243,17 @@ window.addEventListener('keydown', (e) => {
     else if (joueur.actif || (!menuOuvert && moteur.etat.voyage)) ouvrirCarte(false);
     return;
   }
+  if (e.code === 'KeyJ') {
+    if (menuOuvert === 'succes') fermerMenu(true);
+    else if (joueur.actif) ouvrirSucces();
+    return;
+  }
   if (e.code === 'KeyE' && joueur.actif && pretAEmbarquer) {
     ouvrirCarte(true);
     return;
   }
   if (e.code === 'KeyB') {
-    if (menuOuvert === 'galerie' || menuOuvert === 'carte' || moteur.etat.voyage) return;
+    if (menuOuvert === 'galerie' || menuOuvert === 'carte' || menuOuvert === 'succes' || moteur.etat.voyage) return;
     if (menuOuvert === 'boutique') fermerMenu(true);
     else if (joueur.actif) ouvrirBoutique();
     return;
@@ -340,6 +359,7 @@ function boucle(t) {
 
   particules.mettreAJour(dt);
   retours.ambiance(joueur.position, joueur.actif);
+  environnement.ambiance(meteo(etat)?.id, saison(etat)?.id);
   environnement.mettreAJour(dt, etat.voyage ? POS_TRAVERSEE : joueur.position);
   if (galerie?.actif) galerie.rendre(dt);
   else renderer.render(scene, camera);
