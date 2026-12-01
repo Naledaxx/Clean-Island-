@@ -189,3 +189,34 @@ test('serveur : partie créée depuis le solo de l\'hôte (le premier joueur rep
   await Promise.all([hote.fermer(), ami.fermer()]);
   await s.arreter();
 });
+
+test('tapis : chaque ramassage part à tous dans le même ordre ; un retardataire reçoit tout le journal', async () => {
+  const { s, port, avancer } = await serveur();
+  const a = await client(port, { pseudo: 'Alex', k: 1 });
+  const b = await client(port, { pseudo: 'Bo', k: 2 });
+  await a.attendre((m) => m.t === 'etat');
+  await b.attendre((m) => m.t === 'etat');
+  const cles = ['0,10,5', '1,10,7', '-2,9,30'];
+  for (let i = 0; i < cles.length; i++) {
+    const x = i % 2 ? b : a;
+    x.envoyer({ t: 'action', n: 100 + i, action: { type: 'ramasser', zone: 'sable', cible: cles[i] } });
+    await x.attendre((m) => m.t === 'reponse' && m.n === 100 + i);
+    avancer(1000); s._tick(); // la recharge passe
+  }
+  a.envoyer({ t: 'action', n: 200, action: { type: 'ramasser', zone: 'sable', cible: 'pas une clé' } });
+  await attendre(200);
+  const opsDe = (x) => x.recus.filter((m) => m.t === 'tapis' && m.ile === 'village').flatMap((m) => m.ops);
+  assert.equal(opsDe(a).length, 3);
+  assert.deepEqual(opsDe(a), opsDe(b), 'même journal, même ordre');
+  assert.deepEqual(opsDe(a).map((o) => o[0]), cles);
+  assert.ok(!a.recus.some((m) => m.t === 'reponse' && m.n === 200), 'clé de tas invalide : action ignorée');
+  const c = await client(port, { pseudo: 'Cy', k: 3 });
+  const complet = await c.attendre((m) => m.t === 'tapis' && m.ile === 'village');
+  assert.equal(complet.debut, 0);
+  assert.deepEqual(complet.ops, opsDe(a));
+  c.envoyer({ t: 'demandeTapis', ile: 'village' });
+  await attendre(150);
+  assert.equal(c.recus.filter((m) => m.t === 'tapis').length, 2, 'journal renvoyé sur demande');
+  await Promise.all([a, b, c].map((x) => x.fermer()));
+  await s.arreter();
+});

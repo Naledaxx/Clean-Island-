@@ -394,6 +394,19 @@ reçoivent l'état.
   l'archive du .exe), sauvegarde `multijoueur.json`, arrêt propre en quittant. Les tas
   ramassés disparaissent à la confirmation de l'hôte (`dernierRamassage`). Navigateur :
   `/version.json` sert la version du jeu (`tools/serveur.mjs`).
+- Étape 4 (tapis synchronisé) : **jamais l'état des tas sur le réseau**. Le tapis est un
+  modèle logique déterministe (`scene/dechets.js`) : 96 emplacements par cellule de 4 m,
+  rang fixe, taille d'un tas K calculée à densité logique fixe et stock initial des
+  données ; la qualité graphique n'affiche qu'une partie des emplacements. Un ramassage =
+  `appliquerOp(clé du tas visé, quantité)` : le tas visé puis les voisins de la même zone
+  (3 m) rangés par rang puis clé — même résultat chez tous, quelle que soit la position, la
+  qualité ou le champ de vision. L'action `ramasser` porte `cible` (clé « cx,cz,i ») ;
+  l'hôte ajoute [clé, quantité, couleur] au journal de l'île (sauvegardé avec la partie),
+  numéroté dans l'ordre de réception, et le diffuse (message `tapis`). À la connexion :
+  journal complet de chaque île ; trou détecté → `demandeTapis` (journal complet rejoué).
+  En arrivant sur une île, le client rejoue son journal. Bénévoles et machines visibles ne
+  font que des retraits cosmétiques locaux (hors journal). `empreinte()` : hachage du tapis
+  logique (tests, vérification).
 
 ## 13. Technique
 

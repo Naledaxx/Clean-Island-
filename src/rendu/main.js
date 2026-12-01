@@ -97,6 +97,11 @@ scene.add(bateauTraversee);
 let monde = null; // { id, terrain, decor, auto }
 const POS_TRAVERSEE = new THREE.Vector3(0, 0, 150); // où se trouve la barque pendant la traversée
 
+// Multijoueur : le tapis de l'île est redessiné à partir du journal des ramassages.
+const rejouerTapis = (id) => {
+  if (moteur.multijoueur) for (const [cle, q] of moteur.journalTapis(id)) dechets.appliquerOp(cle, q);
+};
+
 function construireIle(id) {
   if (monde) {
     scene.remove(monde.terrain);
@@ -107,6 +112,7 @@ function construireIle(id) {
   const terrain = creerTerrain(qualite);
   scene.add(terrain);
   dechets.reinitialiser();
+  rejouerTapis(id);
   environnement.changerIle();
   if (id === 'mer') {
     monde = { id, terrain, decor: null, auto: null };
@@ -144,10 +150,10 @@ moteur.abonner((etat, avant, action) => {
   if (action.type === 'tick' || action.type === 'reseau') retours.automatisation(etat, avant); // réserve pleine, panne
   // Ramassage confirmé (tout de suite en solo, à la réponse de l'hôte en multijoueur) :
   // les tas visés disparaissent ou rétrécissent.
+  // (En multijoueur, les tas tombent avec le journal du tapis envoyé par l'hôte : voir surTapis.)
   const r = etat.dernierRamassage;
   if (ramassageEnAttente && r && r.quantite > 0 && JSON.stringify(r) !== JSON.stringify(avant.dernierRamassage)) {
-    const retires = dechets.retirer(ramassageEnAttente.cible, r.quantite);
-    retours.ramassage(retires, r.quantite, r.double);
+    if (!moteur.multijoueur) retours.ramassage(dechets.retirer(ramassageEnAttente.cible, r.quantite), r.quantite, r.double);
     ramassageEnAttente = null;
     cible = null;
   }
@@ -310,7 +316,7 @@ canvas.addEventListener('mousedown', (e) => {
   if (placeRestante(objet, undefined, moteur.etat) <= 0) { hud.refus(); retours.plein(statsOutil(objet).nom); return; } // objet plein
   if (!cible) return;
   ramassageEnAttente = { cible };
-  moteur.envoyer({ type: 'ramasser', zone: cible.zone });
+  moteur.envoyer({ type: 'ramasser', zone: cible.zone, cible: cible.cle });
 });
 
 // ---------------------------------------------------------------- voyage
@@ -397,6 +403,16 @@ let partie = null;
 if (moteur.multijoueur) {
   brancherPartieMulti({ moteur, demande: demandeMulti, joueur });
   moteur.surRefus(() => { ramassageEnAttente = null; });
+  // Tapis partagé : chaque ramassage accepté par l'hôte est rejoué ici, dans le même ordre.
+  moteur.surTapis((ile, ops, complet) => {
+    if (ile !== monde?.id) return; // une autre île : rejouée en y arrivant
+    if (complet) { dechets.reinitialiser(); for (const [cle, q] of ops) dechets.appliquerOp(cle, q); return; }
+    for (const [cle, q, couleur] of ops) {
+      const retires = dechets.appliquerOp(cle, q);
+      if (couleur === moteur.couleur) retours.ramassage(retires, q, moteur.etat.dernierRamassage?.double);
+      else retours.ramassageAutre(retires);
+    }
+  });
 } else {
   partie = brancherPartie({ moteur, stockage });
   partie.rattraper(partieChargee.enregistreLe, partieChargee.avertissement);
@@ -418,5 +434,5 @@ window.__plagePropre = {
   get decor() { return modeDev ? monde.decor : undefined; },
   envoyer: modeDev ? envoyer : undefined,
   sauvegarder: modeDev && partie ? () => partie.sauvegarder() : undefined,
-  get multijoueur() { return moteur.multijoueur ? { id: moteur.id, joueurs: moteur.joueurs, latence: moteur.latence } : null; },
+  get multijoueur() { return moteur.multijoueur ? { id: moteur.id, joueurs: moteur.joueurs, latence: moteur.latence, tapis: dechets.empreinte() } : null; },
 };

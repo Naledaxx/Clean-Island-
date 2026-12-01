@@ -58,6 +58,14 @@ export function creerRetours({ audio, hud, particules, camera, qualite = 'moyenn
       hud.bulle(double ? `Coup double ! +${formaterNombre(quantite)}` : `+${formaterNombre(quantite)}`, 'dechet');
     },
 
+    /** Ramassage d'un autre joueur (multijoueur) : quelques particules, sans son ni compteur. */
+    ramassageAutre(retires) {
+      retires.forEach((d, i) => {
+        const couleur = COULEURS_DECHETS[d.type] ?? PALETTE.blancCasse;
+        particules.emettre(d, [couleur, PALETTE.sable], Math.round((i === 0 ? 6 : 2) * niveau.particules));
+      });
+    },
+
     /** Clic avec un objet plein : rappel (au plus toutes les 4 s) d'aller vendre. */
     plein(nomObjet) {
       audio.jouer('refus', { volume: 0.6 });

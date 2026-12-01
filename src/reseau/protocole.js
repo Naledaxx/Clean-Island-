@@ -2,9 +2,15 @@
 // les clients. Module pur, utilisé par le serveur (Node) ET par le client (navigateur,
 // Electron) : aucun accès au réseau, à l'affichage ni au disque ici.
 //
-// Client → serveur : bonjour, action, position, chat, ping, demandeEtat.
+// Client → serveur : bonjour, action, position, chat, ping, demandeEtat, demandeTapis.
 // Serveur → client : bienvenue, refus, reponse, etat, changements, joueurs, journal,
-//                    chat, pong, positions.
+//                    chat, pong, positions, tapis.
+//
+// Tapis de déchets : jamais l'état des tas. Le serveur tient, par île, le journal des
+// ramassages acceptés [clé du tas visé, quantité, couleur de l'auteur], numérotés dans
+// l'ordre de réception ; chaque client les rejoue avec la même règle (scene/dechets.js).
+// Message « tapis » : { ile, debut, ops } ; un client qui voit un trou demande le journal
+// complet de l'île (« demandeTapis »).
 // Toute donnée reçue est vérifiée (types, longueurs, bornes) avant usage ; les champs
 // inconnus sont ignorés ; rien n'est jamais exécuté.
 
@@ -24,10 +30,12 @@ const estTexte = (v, max) => typeof v === 'string' && v.length <= max;
 const estEntier = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const estNombre = (v, borne) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= borne;
 const JETON = /^[A-Za-z0-9_-]{16,64}$/;
+export const CLE_TAS = /^-?\d{1,5},-?\d{1,5},\d{1,2}$/;
 
 /** Paramètres permis pour chaque action d'un joueur (type → vérification). */
 const PARAMETRES = {
-  ramasser: (a) => estTexte(a.zone, 32) && { zone: a.zone },
+  ramasser: (a) => estTexte(a.zone, 32) && (a.cible === undefined || (estTexte(a.cible, 20) && CLE_TAS.test(a.cible)))
+    && { zone: a.zone, ...(a.cible !== undefined ? { cible: a.cible } : {}) },
   vendre: () => ({}),
   acheterOutil: (a) => estTexte(a.outil, 32) && (a.remplacer === undefined || estEntier(a.remplacer, 0, 4))
     && { outil: a.outil, ...(a.remplacer !== undefined ? { remplacer: a.remplacer } : {}) },
@@ -83,6 +91,8 @@ export function lireMessageClient(texte) {
       return estEntier(m.n, 0, Number.MAX_SAFE_INTEGER) ? { ok: true, message: { t: 'ping', n: m.n } } : { ok: false, raison: 'Ping invalide' };
     case 'demandeEtat':
       return { ok: true, message: { t: 'demandeEtat' } };
+    case 'demandeTapis':
+      return estTexte(m.ile, 32) ? { ok: true, message: { t: 'demandeTapis', ile: m.ile } } : { ok: false, raison: 'Demande invalide' };
     default:
       return { ok: false, raison: 'Type de message inconnu' };
   }

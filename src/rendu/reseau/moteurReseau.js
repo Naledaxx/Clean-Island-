@@ -32,6 +32,9 @@ export async function connecterPartie({ adresse, pseudo, jeton, version, transpo
   let joueurs = [];
   let latence = null;
   const abonnes = rappels(), journal = rappels(), chat = rappels(), listeJoueurs = rappels(), deconnexion = rappels(), refus = rappels();
+  const tapisRecu = rappels();
+  const journaux = {}; // île → ramassages du tapis, dans l'ordre du serveur
+  let couleur = null;
   const pings = new Map();
 
   function nouvelEtat(suivant) {
@@ -43,7 +46,15 @@ export async function connecterPartie({ adresse, pseudo, jeton, version, transpo
   const pret = new Promise((ok, ko) => {
     t.surMessage = (m) => {
       switch (m?.t) {
-        case 'bienvenue': id = m.id; joueurs = m.joueurs ?? []; break;
+        case 'bienvenue': id = m.id; couleur = m.couleur; joueurs = m.joueurs ?? []; break;
+        case 'tapis': {
+          if (typeof m.ile !== 'string' || !Array.isArray(m.ops) || !Number.isInteger(m.debut)) return;
+          const j = (journaux[m.ile] ??= []);
+          if (m.debut === 0) { journaux[m.ile] = [...m.ops]; tapisRecu.appeler(m.ile, journaux[m.ile], true); } // journal complet
+          else if (m.debut === j.length) { j.push(...m.ops); tapisRecu.appeler(m.ile, m.ops, false); }
+          else if (m.debut > j.length) t.envoyer({ t: 'demandeTapis', ile: m.ile }); // trou : tout reprendre
+          break;
+        }
         case 'refus': ko(new Error(m.raison ?? 'Connexion refusée par l\'hôte.')); break;
         case 'etat':
           numero = m.numero;
@@ -95,6 +106,11 @@ export async function connecterPartie({ adresse, pseudo, jeton, version, transpo
       return etat;
     },
     abonner: (f) => abonnes.ajouter(f),
+    get couleur() { return couleur; },
+    /** Ramassages du tapis d'une île (pour la redessiner en y arrivant). */
+    journalTapis: (ile) => journaux[ile] ?? [],
+    /** (ile, ops, complet) : nouveaux ramassages, ou journal complet à rejouer. */
+    surTapis: (f) => tapisRecu.ajouter(f),
     surJournal: (f) => journal.ajouter(f),
     surChat: (f) => chat.ajouter(f),
     surJoueurs: (f) => listeJoueurs.ajouter(f),

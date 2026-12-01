@@ -40,6 +40,7 @@ export function creerServeurMulti({
 }) {
   let partie = null;
   let acces = {}; // empreinte du jeton → id du joueur (jamais envoyé aux clients)
+  let tapis = {}; // île → journal des ramassages [clé du tas, quantité, couleur de l'auteur]
   let wss = null;
   const clients = new Map(); // ws → { id, jeton, vue, envois, seau, dernierChat, vivant, ping }
   const minuteries = [];
@@ -54,7 +55,9 @@ export function creerServeurMulti({
         if (texte) {
           const r = relirePartie(texte, donnees);
           partie = r.partie;
-          acces = JSON.parse(texte).acces ?? {};
+          const brut = JSON.parse(texte);
+          acces = brut.acces ?? {};
+          tapis = brut.tapis && typeof brut.tapis === 'object' ? brut.tapis : {};
           // L'automatisation a continué pendant l'absence de l'hôte (plafonné) : revenus pour tous.
           const absence = Math.max(0, (maintenant() - r.enregistreLe) / 1000);
           if (absence > 1) partie = rattraperPartie(partie, absence, { donnees });
@@ -67,6 +70,7 @@ export function creerServeurMulti({
     }
     partie = creerPartie({ depuisSolo, donnees });
     acces = {};
+    tapis = {};
     if (depuisSolo) ficheHote = creerPartie({ hote: { id: '_', pseudo: '_' }, depuisSolo, donnees }).joueurs._.etat;
     journal(depuisSolo ? 'Nouvelle partie multijoueur, à partir de la partie solo de l\'hôte.' : 'Nouvelle partie multijoueur.');
   }
@@ -74,7 +78,7 @@ export function creerServeurMulti({
   async function sauvegarder() {
     if (!stockage || !partie) return;
     const texte = serialiserPartie(partie, maintenant());
-    const avecAcces = JSON.stringify({ ...JSON.parse(texte), acces });
+    const avecAcces = JSON.stringify({ ...JSON.parse(texte), acces, tapis });
     try { await stockage.ecrire(avecAcces); } catch (e) { journal(`Échec de la sauvegarde multijoueur : ${e.message}`); }
   }
 
@@ -163,6 +167,7 @@ export function creerServeurMulti({
     c.id = id;
     envoyer(ws, { t: 'bienvenue', id, version, couleur: partie.joueurs[id].couleur, joueurs: listeJoueurs() });
     envoyerVue(ws, c, true);
+    for (const ile of Object.keys(tapis)) envoyerTapis(ws, ile); // journaux complets des îles
     annoncerJoueurs();
   }
 
@@ -174,6 +179,20 @@ export function creerServeurMulti({
     partie = r.partie;
     decrireChangements(avant, partie, partie.joueurs[c.id].pseudo);
     envoyerVue(ws, c); // l'auteur voit tout de suite le résultat de son action
+    // Ramassage : on ajoute l'opération au journal du tapis et on la diffuse à tous.
+    const dr = partie.joueurs[c.id].etat.dernierRamassage;
+    if (m.action.type === 'ramasser' && m.action.cible && dr?.quantite > 0) {
+      const journalIle = (tapis[dr.ile] ??= []);
+      const op = [m.action.cible, dr.quantite, partie.joueurs[c.id].couleur];
+      journalIle.push(op);
+      diffuser({ t: 'tapis', ile: dr.ile, debut: journalIle.length - 1, ops: [op] });
+    }
+  }
+
+  /** Journal complet du tapis d'une île (connexion, ou trou détecté par le client). */
+  function envoyerTapis(ws, ile) {
+    if (!Object.hasOwn(tapis, ile)) return;
+    envoyer(ws, { t: 'tapis', ile, debut: 0, ops: tapis[ile] });
   }
 
   function surMessage(ws, c, brut) {
@@ -189,6 +208,7 @@ export function creerServeurMulti({
     switch (m.t) {
       case 'action': surAction(ws, c, m); break;
       case 'demandeEtat': envoyerVue(ws, c, true); break;
+      case 'demandeTapis': envoyerTapis(ws, m.ile); break;
       case 'chat': {
         const t = maintenant() / 1000;
         if (t - c.dernierChat < LIMITES.chatIntervalle) { envoyer(ws, { t: 'journal', texte: 'Doucement : un message toutes les 2 secondes.', temps: partie.monde.temps }); return; }
