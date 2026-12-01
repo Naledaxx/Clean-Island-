@@ -145,7 +145,9 @@ Pour jouer avec des amis ailleurs, deux solutions :
    invite ses amis dans son « tailnet » ; ZeroTier : tout le monde entre le même
    identifiant de réseau). L'hôte donne alors son adresse Tailscale (`100.x.y.z`) ou
    ZeroTier, suivie de `:4747`, par exemple `100.101.102.103:4747`. Rien n'est ouvert
-   sur Internet.
+   sur Internet. **Si la connexion échoue** : Windows voit parfois ce réseau comme
+   « public » ; sur l'alerte du pare-feu, coche aussi **Réseaux publics** (ou, dans
+   « Pare-feu Windows → Autoriser une application », coche Clean Island pour les deux).
 2. **Ouvrir un port sur la box de l'hôte** (plus technique) : dans l'interface de la
    box, rediriger le port **TCP 4747** vers l'adresse locale du PC de l'hôte
    (`192.168…`), puis donner aux amis l'**adresse IP publique** de la box (par exemple
@@ -155,6 +157,12 @@ Pour jouer avec des amis ailleurs, deux solutions :
    quand vous avez fini de jouer**.
 
 ### Tester le multijoueur sur un seul PC
+
+- **Le .exe héberge, le navigateur rejoint** : dans le .exe, **Héberger une partie**
+  puis **Entrer dans la partie** ; ensuite double-clique sur `Jouer.bat` et, dans le
+  navigateur, **Rejoindre une partie** avec un autre pseudo et l'adresse
+  `127.0.0.1:4747`. Deux joueurs dans la même partie, sans second PC (le pare-feu et le
+  réseau ne sont pas testés ainsi).
 
 - **Navigateur, 2 à 4 joueurs d'un coup** (dans le dossier du jeu) :
   ```

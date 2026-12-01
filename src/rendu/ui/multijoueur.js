@@ -74,8 +74,11 @@ export function brancherMenuMulti() {
       <span class="petit">Adresse à donner à tes amis :</span>
       ${reseau.map((a) => `<span class="adresse">${echapper(a)}</span>`).join('')}
       <div class="conseil"><b>Si Windows affiche « Le Pare-feu Windows a bloqué certaines fonctionnalités »</b> :
-        coche <b>Réseaux privés</b>, puis clique sur <b>Autoriser l'accès</b>. Sinon tes amis ne pourront pas se connecter.
-        Tes amis doivent être sur le même réseau (même box), ou utiliser un VPN comme Tailscale (voir le README).</div>`;
+        coche <b>Réseaux privés</b> (et aussi <b>Réseaux publics</b> si vous passez par Tailscale ou ZeroTier), puis clique sur
+        <b>Autoriser l'accès</b>. Sinon tes amis ne pourront pas se connecter.
+        Tes amis doivent être sur le même réseau (même box), ou utiliser un VPN comme Tailscale (voir le README).</div>
+      <div class="conseil"><b>Pour tester seul</b> : ouvre aussi la version navigateur (Jouer.bat) sur ce PC,
+        puis <b>Rejoindre une partie</b> avec l'adresse <b>127.0.0.1:${echapper(String(r.port))}</b>.</div>`;
     $('multi-resultat').classList.remove('cache');
     $('multi-form-heberger').classList.add('cache');
     $('multi-valider').textContent = 'Entrer dans la partie';
