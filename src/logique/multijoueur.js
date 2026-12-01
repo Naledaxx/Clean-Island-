@@ -240,6 +240,19 @@ export function rattraperPartie(partie, secondes, { donnees = EQUILIBRAGE } = {}
   return p;
 }
 
+/**
+ * Retire de la partie un joueur absent (décision de l'hôte) : sa fiche (capsules, outils…)
+ * disparaît, ce qu'il a fait pour le monde reste, sa place et sa couleur se libèrent.
+ * Renvoie la nouvelle partie, ou null si ce joueur n'existe pas ou est connecté.
+ */
+export function retirerJoueur(partie, id) {
+  const j = partie.joueurs[id];
+  if (!j || j.connecte) return null;
+  const joueurs = { ...partie.joueurs };
+  delete joueurs[id];
+  return { ...partie, joueurs, ordre: partie.ordre.filter((x) => x !== id) };
+}
+
 /** Marque un joueur connecté ou non (il garde tout ; ses machines continuent). */
 export function definirConnexion(partie, id, connecte) {
   if (!partie.joueurs[id]) return partie;

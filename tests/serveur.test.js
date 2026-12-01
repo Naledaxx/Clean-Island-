@@ -15,8 +15,8 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const jeton = (k) => `jeton-de-test-${String(k).padStart(4, '0')}-abcdef`;
 
 /** Client de test : garde sa vue à jour comme le fera le vrai jeu. */
-async function client(port, { pseudo = 'J', k = 1, version = VERSION } = {}) {
-  const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+async function client(port, { pseudo = 'J', k = 1, version = VERSION, hote = false } = {}) {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}`, hote ? { headers: { 'x-test-hote': '1' } } : {});
   const c = { ws, recus: [], vue: null, id: null, ferme: false };
   ws.on('message', (d) => {
     const m = JSON.parse(String(d));
@@ -251,5 +251,42 @@ test('positions : relayées aux joueurs proches de la même île, triche de vite
   assert.equal(derniere.liste.length, 0, 'joueur lointain non relayé');
   assert.equal(a.recus.filter((m) => m.t === 'recaler').length, 1);
   await Promise.all([a.fermer(), b.fermer()]);
+  await s.arreter();
+});
+
+test('hôte : retire un joueur absent (place libérée), jamais un connecté ; les autres ne peuvent pas', async () => {
+  // Dans ce test, l'hôte est le client qui envoie l'en-tête de test (en vrai : connecté depuis le PC du serveur).
+  const { s, port } = await serveur({ estHote: (req) => req.headers['x-test-hote'] === '1' });
+  const h = await client(port, { pseudo: 'Hote', k: 1, hote: true });
+  const b = await client(port, { pseudo: 'Bo', k: 2 });
+  const c = await client(port, { pseudo: 'Cy', k: 3 });
+  for (const x of [h, b, c]) await x.attendre((m) => m.t === 'etat');
+  assert.equal(h.recus.find((m) => m.t === 'bienvenue').hote, true);
+  assert.equal(b.recus.find((m) => m.t === 'bienvenue').hote, false);
+
+  // Un joueur connecté ne peut pas être retiré, et un non-hôte ne peut rien retirer.
+  h.envoyer({ t: 'retirer', id: c.id });
+  await h.attendre((m) => m.t === 'journal' && /connecté/.test(m.texte));
+  const idC = c.id;
+  await c.fermer();
+  await attendre(80);
+  b.envoyer({ t: 'retirer', id: idC });
+  await b.attendre((m) => m.t === 'journal' && /Seul l'hôte/.test(m.texte));
+  assert.ok(s.partie.joueurs[idC], 'toujours dans la partie');
+
+  // L'hôte retire l'absent : place et couleur libérées, son jeton ne vaut plus rien.
+  const couleurC = s.partie.joueurs[idC].couleur;
+  h.envoyer({ t: 'retirer', id: idC });
+  await b.attendre((m) => m.t === 'journal' && /retiré/.test(m.texte));
+  assert.equal(s.partie.joueurs[idC], undefined);
+  assert.deepEqual(s.partie.ordre.length, 2);
+  const listes = b.recus.filter((m) => m.t === 'joueurs');
+  assert.equal(listes.at(-1).liste.length, 2);
+  // Cy revient avec son ancien jeton : c'est un nouveau joueur, qui repart de zéro.
+  const c2 = await client(port, { pseudo: 'Cy', k: 3 });
+  await c2.attendre((m) => m.t === 'etat');
+  assert.notEqual(c2.id, idC);
+  assert.equal(c2.recus.find((m) => m.t === 'bienvenue').couleur, couleurC);
+  for (const x of [h, b, c2]) await x.fermer();
   await s.arreter();
 });

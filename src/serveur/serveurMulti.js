@@ -12,7 +12,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { EQUILIBRAGE } from '../donnees/equilibrage.js';
 import {
   creerPartie, ajouterJoueur, vueJoueur, appliquerActionJoueur, tickPartie, rattraperPartie,
-  definirConnexion, serialiserPartie, relirePartie, FORMAT_MULTI,
+  definirConnexion, retirerJoueur, serialiserPartie, relirePartie, FORMAT_MULTI,
 } from '../logique/multijoueur.js';
 import { lireMessageClient, diffVue, LIMITES, TAILLE_MAX_MESSAGE, PORT_PAR_DEFAUT } from '../reseau/protocole.js';
 
@@ -24,6 +24,9 @@ const ETAT_COMPLET_TOUS_LES = 40; // envois : un état complet de temps en temps
 
 const empreinte = (jeton) => createHash('sha256').update(jeton).digest('hex');
 
+/** L'hôte = un joueur connecté depuis le PC qui fait tourner le serveur. */
+const depuisCePc = (req) => /^(127\.|::1$|::ffff:127\.)/.test(req?.socket?.remoteAddress ?? '');
+
 /**
  * @param {object} o
  * @param {string} o.version        version du jeu (package.json) : les clients doivent avoir la même
@@ -33,10 +36,11 @@ const empreinte = (jeton) => createHash('sha256').update(jeton).digest('hex');
  * @param {object} [o.depuisSolo]   état solo de l'hôte pour démarrer une nouvelle partie à partir de lui
  * @param {boolean} [o.nouvelle]    ignorer la sauvegarde existante et commencer une partie neuve
  * @param {function} [o.journal]    (texte) => void : journal côté hôte (console, fenêtre…)
+ * @param {function} [o.estHote]    (requête de connexion) => boolean : droits de l'hôte (retirer un absent)
  */
 export function creerServeurMulti({
   version, port = PORT_PAR_DEFAUT, hoteAdresse = '0.0.0.0', stockage = null, depuisSolo = null,
-  nouvelle = false, journal = () => {}, donnees = EQUILIBRAGE, maintenant = () => Date.now(),
+  nouvelle = false, journal = () => {}, donnees = EQUILIBRAGE, maintenant = () => Date.now(), estHote = depuisCePc,
 }) {
   let partie = null;
   let acces = {}; // empreinte du jeton → id du joueur (jamais envoyé aux clients)
@@ -165,7 +169,7 @@ export function creerServeurMulti({
     }
     partie = definirConnexion(partie, id, true);
     c.id = id;
-    envoyer(ws, { t: 'bienvenue', id, version, couleur: partie.joueurs[id].couleur, joueurs: listeJoueurs() });
+    envoyer(ws, { t: 'bienvenue', id, version, couleur: partie.joueurs[id].couleur, hote: c.hote, joueurs: listeJoueurs() });
     envoyerVue(ws, c, true);
     for (const ile of Object.keys(tapis)) envoyerTapis(ws, ile); // journaux complets des îles
     annoncerJoueurs();
@@ -187,6 +191,20 @@ export function creerServeurMulti({
       journalIle.push(op);
       diffuser({ t: 'tapis', ile: dr.ile, debut: journalIle.length - 1, ops: [op] });
     }
+  }
+
+  /** L'hôte retire un joueur absent : sa fiche disparaît, sa place se libère. */
+  function surRetirer(ws, c, m) {
+    const refus = (texte) => envoyer(ws, { t: 'journal', texte, temps: partie.monde.temps });
+    if (!c.hote) return refus('Seul l\'hôte peut retirer un joueur.');
+    const pseudo = partie.joueurs[m.id]?.pseudo;
+    const suivante = retirerJoueur(partie, m.id);
+    if (!suivante) return refus(pseudo ? `${pseudo} est connecté : impossible de le retirer.` : 'Ce joueur n\'est plus dans la partie.');
+    partie = suivante;
+    for (const [cle, id] of Object.entries(acces)) if (id === m.id) delete acces[cle]; // son jeton ne vaut plus rien
+    annoncer(`${pseudo} a été retiré de la partie par l'hôte (place libérée).`);
+    annoncerJoueurs();
+    sauvegarder();
   }
 
   /** Journal complet du tapis d'une île (connexion, ou trou détecté par le client). */
@@ -217,6 +235,7 @@ export function creerServeurMulti({
         break;
       }
       case 'position': surPosition(ws, c, m); break;
+      case 'retirer': surRetirer(ws, c, m); break;
       default: break;
     }
   }
@@ -294,8 +313,8 @@ export function creerServeurMulti({
       await chargerOuCreer();
       wss = new WebSocketServer({ port, host: hoteAdresse, maxPayload: TAILLE_MAX_MESSAGE });
       await new Promise((ok, ko) => { wss.once('listening', ok); wss.once('error', ko); });
-      wss.on('connection', (ws) => {
-        const c = { ws, id: null, vue: null, envois: 0, numero: 0, seau: LIMITES.rafale, seauT: maintenant() / 1000,
+      wss.on('connection', (ws, req) => {
+        const c = { ws, id: null, hote: Boolean(estHote(req)), vue: null, envois: 0, numero: 0, seau: LIMITES.rafale, seauT: maintenant() / 1000,
           refuses: 0, dernierChat: -Infinity, vivant: true, ping: null };
         clients.set(ws, c);
         ws.on('message', (d) => surMessage(ws, c, d));

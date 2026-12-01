@@ -414,6 +414,12 @@ reçoivent l'état.
   joueurs de la même île à moins de `distanceRelais`. Rendu : `src/rendu/scene/avatars.js`
   (modèle `joueur`, anneau et pseudo à la couleur du joueur, mouvement lissé, oublié après
   2 s sans nouvelles).
+- **Retirer un joueur absent** *(décision de l'utilisateur du 01/12/2026)* : l'hôte =
+  joueur connecté depuis le PC du serveur (adresse locale ; option `estHote` du serveur).
+  Dans la salle d'attente, bouton « Retirer » (deux clics) à côté d'un absent : message
+  `retirer`, `retirerJoueur` (logique) — sa fiche disparaît, ce qu'il a fait pour le monde
+  reste, sa place et sa couleur se libèrent, son jeton ne vaut plus rien. Jamais un joueur
+  connecté.
 
 ## 13. Technique
 

@@ -108,9 +108,13 @@ export function brancherPartieMulti({ moteur, demande, joueur }) {
   $('multi-arreter').classList.toggle('cache', !(demande.hote && window.plateforme?.multi));
 
   function majJoueurs(liste) {
+    // L'hôte peut retirer un joueur absent (sa place se libère) : deux clics pour confirmer.
+    const retirable = (j) => moteur.hote && !j.connecte && j.id !== moteur.id;
     $('multi-salle-joueurs').innerHTML = liste.map((j) => `<li class="${j.connecte ? '' : 'absent'}">
       <span class="pastille j${j.couleur}"></span>${echapper(j.pseudo)}${j.id === moteur.id ? ' (toi)' : ''}
-      <span class="petit">${j.connecte ? (j.ile ? echapper(nomIle(j.ile)) : '') : 'absent'}</span></li>`).join('');
+      <span class="petit">${j.connecte ? (j.ile ? echapper(nomIle(j.ile)) : '') : 'absent'}</span>
+      ${retirable(j) ? `<button class="secondaire petit-bouton retirer" data-id="${echapper(j.id)}"
+        data-infobulle="Libère sa place. Ses capsules et ses outils sont perdus ; ce qu'il a fait pour l'équipe reste.">Retirer</button>` : ''}</li>`).join('');
     const n = liste.filter((j) => j.connecte).length;
     $('multi-joueurs').textContent = `${n} joueur${n > 1 ? 's' : ''}`;
   }
@@ -122,6 +126,13 @@ export function brancherPartieMulti({ moteur, demande, joueur }) {
   });
   majJoueurs(moteur.joueurs);
   moteur.surJoueurs(majJoueurs);
+  $('multi-salle-joueurs').addEventListener('click', (e) => {
+    const b = e.target.closest('button.retirer');
+    if (!b) return;
+    if (!b.classList.contains('confirmer')) { b.classList.add('confirmer'); b.textContent = 'Confirmer ?'; return; }
+    b.disabled = true;
+    moteur.retirerJoueur(b.dataset.id);
+  });
 
   // Journal en direct et chat : les dernières lignes s'effacent toutes seules.
   function ligne(html, classe = '') {

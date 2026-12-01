@@ -35,6 +35,7 @@ export async function connecterPartie({ adresse, pseudo, jeton, version, transpo
   const tapisRecu = rappels(), positions = rappels(), recaler = rappels();
   const journaux = {}; // île → ramassages du tapis, dans l'ordre du serveur
   let couleur = null;
+  let hote = false; // droits de l'hôte (retirer un joueur absent)
   const pings = new Map();
 
   function nouvelEtat(suivant) {
@@ -46,7 +47,7 @@ export async function connecterPartie({ adresse, pseudo, jeton, version, transpo
   const pret = new Promise((ok, ko) => {
     t.surMessage = (m) => {
       switch (m?.t) {
-        case 'bienvenue': id = m.id; couleur = m.couleur; joueurs = m.joueurs ?? []; break;
+        case 'bienvenue': id = m.id; couleur = m.couleur; hote = m.hote === true; joueurs = m.joueurs ?? []; break;
         case 'tapis': {
           if (typeof m.ile !== 'string' || !Array.isArray(m.ops) || !Number.isInteger(m.debut)) return;
           const j = (journaux[m.ile] ??= []);
@@ -109,6 +110,7 @@ export async function connecterPartie({ adresse, pseudo, jeton, version, transpo
     },
     abonner: (f) => abonnes.ajouter(f),
     get couleur() { return couleur; },
+    get hote() { return hote; },
     /** Ramassages du tapis d'une île (pour la redessiner en y arrivant). */
     journalTapis: (ile) => journaux[ile] ?? [],
     /** (ile, ops, complet) : nouveaux ramassages, ou journal complet à rejouer. */
@@ -123,6 +125,8 @@ export async function connecterPartie({ adresse, pseudo, jeton, version, transpo
     surRefus: (f) => refus.ajouter(f),
     surDeconnexion: (f) => deconnexion.ajouter(f),
     envoyerChat(texte) { t.envoyer({ t: 'chat', texte: String(texte).slice(0, 200) }); },
+    /** Hôte : retirer un joueur absent de la partie (libère sa place). */
+    retirerJoueur(idJoueur) { t.envoyer({ t: 'retirer', id: idJoueur }); },
     envoyerPosition(p) { t.envoyer({ t: 'position', ...p }); },
     fermer() { clearInterval(minuterie); t.fermer(); },
   };

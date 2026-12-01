@@ -5,7 +5,7 @@ import { creerEtatInitial, multiplicateurGain } from '../src/logique/etat.js';
 import { appliquerAction } from '../src/logique/actions.js';
 import {
   separer, assembler, creerPartie, ajouterJoueur, vueJoueur, appliquerActionJoueur, tickPartie,
-  rattraperPartie, definirConnexion, serialiserPartie, relirePartie,
+  rattraperPartie, definirConnexion, retirerJoueur, serialiserPartie, relirePartie,
 } from '../src/logique/multijoueur.js';
 
 const trier = (e) => ({ ...e, equipements: [...e.equipements].sort() });
@@ -191,4 +191,17 @@ test('partir de la partie solo de l\'hôte ; sauvegarde multijoueur relue à l\'
   }
   assert.throws(() => relirePartie('{"format":"clean-island"}'), /pas une partie multijoueur/);
   assert.equal(multiplicateurGain({ valorisations: [] }), 1);
+});
+
+test('retirer un joueur absent : place libérée, monde intact ; jamais un joueur connecté', () => {
+  const p = creerPartie({ hote: { id: 'a', pseudo: 'Alex' } });
+  for (const id of ['b', 'c', 'd']) ajouterJoueur(p, id, { pseudo: id });
+  assert.equal(retirerJoueur(p, 'c'), null, 'connecté');
+  assert.equal(retirerJoueur(p, 'zz'), null, 'inconnu');
+  const q = retirerJoueur(definirConnexion(p, 'c', false), 'c');
+  assert.deepEqual(q.ordre, ['a', 'b', 'd']);
+  assert.equal(q.joueurs.c, undefined);
+  assert.equal(q.monde, p.monde);
+  assert.ok(p.joueurs.c, 'partie d\'origine intacte');
+  assert.equal(ajouterJoueur(q, 'e', { pseudo: 'e' }).couleur, 2, 'couleur libérée reprise');
 });

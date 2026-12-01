@@ -2,7 +2,8 @@
 // les clients. Module pur, utilisé par le serveur (Node) ET par le client (navigateur,
 // Electron) : aucun accès au réseau, à l'affichage ni au disque ici.
 //
-// Client → serveur : bonjour, action, position, chat, ping, demandeEtat, demandeTapis.
+// Client → serveur : bonjour, action, position, chat, ping, demandeEtat, demandeTapis,
+//                    retirer (hôte seulement : retirer un joueur absent).
 // Serveur → client : bienvenue, refus, reponse, etat, changements, joueurs, journal,
 //                    chat, pong, positions, recaler, tapis.
 // Positions : le client envoie la sienne ~10 fois par seconde ; l'hôte la vérifie (vitesse,
@@ -32,6 +33,7 @@ const estTexte = (v, max) => typeof v === 'string' && v.length <= max;
 const estEntier = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const estNombre = (v, borne) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= borne;
 const JETON = /^[A-Za-z0-9_-]{16,64}$/;
+export const ID_JOUEUR = /^[0-9a-f]{12}$/;
 export const CLE_TAS = /^-?\d{1,5},-?\d{1,5},\d{1,2}$/;
 
 /** Paramètres permis pour chaque action d'un joueur (type → vérification). */
@@ -95,6 +97,8 @@ export function lireMessageClient(texte) {
       return { ok: true, message: { t: 'demandeEtat' } };
     case 'demandeTapis':
       return estTexte(m.ile, 32) ? { ok: true, message: { t: 'demandeTapis', ile: m.ile } } : { ok: false, raison: 'Demande invalide' };
+    case 'retirer':
+      return estTexte(m.id, 12) && ID_JOUEUR.test(m.id) ? { ok: true, message: { t: 'retirer', id: m.id } } : { ok: false, raison: 'Joueur invalide' };
     default:
       return { ok: false, raison: 'Type de message inconnu' };
   }
